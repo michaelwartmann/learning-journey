@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#B8322A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一步一步">
+<title>本命年 · The song · 一步一步 Step by Step</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+:root{--cl:#b5651d;--clbg:#fbf1e6;--me:#c8102e;--mebg:#fde8e3;--bo:#6b4fa0;--bobg:#efe9f8}
+.wrap{max-width:980px;margin:0 auto;padding:10px 20px 40px}
+h2{font-family:"Noto Serif SC",Georgia,serif;font-size:26px;margin:34px 0 6px}
+.sub{color:#555;max-width:760px}
+video{width:100%;border-radius:10px;background:#000;display:block;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.mode{margin:18px 0 12px}
+#sing[hidden],#watch[hidden]{display:none}
+/* sing-along */
+.panel{position:sticky;top:58px;z-index:4;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;margin:8px 0 10px}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prow+.prow{margin-top:8px}
+.chip{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.lab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-right:2px}
+.play{border:0;background:var(--red);color:#fff;border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;min-width:104px}
+.tm{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px}
+.status{flex:1;font-weight:700;font-family:"Noto Sans SC",system-ui,sans-serif;min-width:200px}
+.beats{display:flex;gap:6px}.beats i{width:13px;height:13px;border-radius:50%;background:var(--line);display:block}.beats i.on{background:var(--me)}
+.bar{height:6px;background:var(--line);border-radius:3px;cursor:pointer;flex:1;min-width:120px}.bar b{display:block;height:100%;width:0;background:var(--red);border-radius:3px}
+.small-video{max-width:360px;margin:0 0 6px}
+.small-video[hidden]{display:none}
+.sec{margin:18px 0 6px;color:var(--soft);font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:system-ui,sans-serif}
+.l{display:grid;grid-template-columns:48px 96px 1fr;gap:2px 10px;padding:8px 10px;border-radius:12px;margin:3px 0;border:2px solid transparent;cursor:pointer}
+.l .t{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px;padding-top:6px;font-family:system-ui,sans-serif}
+.l .w{font-size:11px;font-weight:800;letter-spacing:.05em;padding-top:7px;font-family:system-ui,sans-serif}
+.l .hz{font-family:"Noto Serif SC",serif;font-size:25px;line-height:1.3}
+.l .py,.l .en,.l .de{grid-column:3}
+.l .py{color:#7a4b12;font-style:italic;font-size:16px}
+.l .en,.l .de{color:var(--soft);font-size:15px}
+.l .de{font-style:italic}
+.C .w{color:var(--cl)}.Y .w{color:var(--me)}.B .w{color:var(--bo)}
+.Y{background:var(--mebg)}
+.C.now{background:var(--clbg);border-color:var(--cl)}
+.Y.now{border-color:var(--me);box-shadow:0 0 0 4px var(--mebg)}
+.B.now{background:var(--bobg);border-color:var(--bo)}
+.l.past{opacity:.45}
+body.hide-hz .l .hz,body.hide-py .l .py,body.hide-en .l .en,body.hide-de .l .de{display:none}
+.legend{font-size:13px;color:var(--soft);font-family:system-ui,sans-serif}
+/* story */
+.artist{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.artist img{width:100%;border-radius:10px;border:1.5px solid var(--ink)}
+#opt{display:none}
+@media (max-width:760px){#opt{display:inline-block}.panel:not(.open) .opts{display:none}.bar{order:5;flex-basis:100%}.artist{grid-template-columns:1fr}.l{grid-template-columns:40px 1fr}.l .t{display:none}.l .w{grid-column:1/3;padding-top:0}.l .hz,.l .py,.l .en,.l .de{grid-column:1/3}}
+@media print{.top,.mode,.panel,#watch,.small-video{display:none!important}.l.past{opacity:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="zh">一步一步</span> Step by Step</a>
+  <nav>
+    <a href="index.html">The talk</a>
+    <a href="appendix.html">Appendix</a>
+    <a href="resources.html">Resources</a>
+    <a href="song.html" class="on">The song</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section class="intro" style="padding:24px 0 0">
+    <h1><span class="zh">本命年</span> · My zodiac year</h1>
+    <p>A call-and-response rap for Spring Festival. 柯乐笛 Kē Lèdí raps a line, I echo it. Every line is a sentence I need for the HSK 3 speaking test and for my trip to China. Watch it as a music video, or sing along: switch my voice off and it's your turn to echo her.</p>
+  </section>
+
+  <div class="mode seg" role="tablist">
+    <button id="m-watch" class="on">▶ Music video</button>
+    <button id="m-sing">🎤 Sing along</button>
+  </div>
+
+  <section id="watch">
+    <video id="mv" src="media/benmingnian/music-video.mp4" poster="media/benmingnian/poster.jpg" controls playsinline preload="metadata"></video>
+    <p class="legend">Subtitles in Hanzi, pinyin and English are in the video. For German, pinyin-only or no text, use Sing along.</p>
+  </section>
+
+  <section id="sing" hidden>
+    <div class="panel">
+      <div class="prow">
+        <button class="play" id="play">▶ Play</button>
+        <span class="tm" id="tm">0:00</span>
+        <span class="bar" id="bar"><b id="fill"></b></span>
+        <button class="chip" id="back">⟲ 5 s</button>
+        <button class="chip" id="opt">⚙ Options</button>
+      </div>
+      <div class="prow">
+        <span class="status" id="status">Press play</span>
+        <span class="beats" id="beats"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="prow opts">
+        <span class="lab">Voices</span>
+        <button class="chip on" data-src="media/benmingnian/with-michael.mp3">Kē Lèdí + Michael</button>
+        <button class="chip" data-src="media/benmingnian/your-turn.mp3">Kē Lèdí only (your turn)</button>
+        <button class="chip" data-src="media/benmingnian/instrumental.mp3">Instrumental</button>
+      </div>
+      <div class="prow opts">
+        <span class="lab">Text</span>
+        <button class="chip on" data-t="hz">汉字</button>
+        <button class="chip on" data-t="py">Pinyin</button>
+        <button class="chip on" data-t="en">English</button>
+        <button class="chip" data-t="de">Deutsch</button>
+        <span class="lab" style="margin-left:8px">Speed</span>
+        <button class="chip" data-r="0.85">0.85×</button>
+        <button class="chip on" data-r="1">1×</button>
+        <button class="chip" id="vid">Video</button>
+      </div>
+    </div>
+    <video id="sv" class="small-video" src="media/benmingnian/clean.mp4" muted playsinline preload="none" hidden></video>
+    <p class="legend"><b style="color:var(--cl)">KĒ LÈDÍ</b> raps · <b style="color:var(--me)">ECHO</b> = you repeat her line · <b style="color:var(--bo)">TOGETHER</b> = everyone sings · four dots count you in, one per beat · tap any line to jump there</p>
+    <div id="sheet"></div>
+  </section>
+
+  <h2>How this song was born</h2>
+  <p class="sub">I'm taking the new HSK 3 exam with a speaking part in December 2026, and one question asks you to talk about Spring Festival. In February 2027 I'm in China for Spring Festival myself, and I don't just want to pass, I want to talk. Shadowing (listen, then repeat) is what helps my listening most, so the song is built as shadowing: she raps, a gap opens, I echo. Every line is a real exam and travel sentence: hotpot, the high-speed train, drone shows, paying with WeChat, a day in a bathhouse.</p>
+
+  <h2>Meet the artist</h2>
+  <div class="artist">
+    <img src="media/benmingnian/ke-ledi.jpg" alt="Character sheet of Kē Lèdí: front, side and back view in a red jacket, and four expressions">
+    <div>
+      <p><b class="zh" style="font-size:30px">柯乐笛</b> <b>Kē Lèdí</b>, stage name: “joyful flute”, and it sounds a bit like Claudia.<br>
+      <b class="zh">可唠嗑</b> <b>Kě Làokē</b>, nickname: “can chat endlessly”.</p>
+      <p>She was inspired by Claudia, the open AI character by anabology (<a href="https://claudia.gallery">claudia.gallery</a>). Then she became her own artist: a Mandarin rapper, echo partner and a patient teacher who never gets tired. Kē Lèdí is Kē Lèdí.</p>
+      <p class="legend">An AI artist, not a real person, introduced with the respect you would give a human one.</p>
+    </div>
+  </div>
+
+  <h2>Credits</h2>
+  <p class="sub">Idea, lyrics and echo vocals: Michael · Lead vocals: 柯乐笛 Kē Lèdí (AI voice) · Music: Suno · Images: GPT Image via Higgsfield · Video and lip sync: Seedance and Wan via Higgsfield · Production help: Claude (Anthropic) · Inspired by Claudia, the open character by anabology. Made with AI tools for learning and fun. Everyone except Michael is AI-generated. Not for sale.</p>
+</div>
+
+<footer>
+  <p>A personal, non-commercial learning journal. Not affiliated with any exam body.</p>
+  <p><a href="index.html">The talk</a> · <a href="resources.html">Resources</a> · <a href="song.html">The song</a></p>
+</footer>
+
+<audio id="au" src="media/benmingnian/with-michael.mp3" preload="metadata"></audio>
+<script>
+const BEAT=60/84.35, $=id=>document.getElementById(id), au=$('au'), sv=$('sv'), mv=$('mv');
+const WHO={C:'KĒ LÈDÍ',Y:'ECHO',B:'TOGETHER'};
+const SEC=[[0,'Intro'],[1,'Verse 1'],[9,'Chorus'],[11,'Verse 2'],[19,'Chorus'],[21,'Outro']];
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R=[],els=[],cur=-1,showVid=false;
+// modes
+function mode(m){$('watch').hidden=m!=='watch';$('sing').hidden=m!=='sing';$('m-watch').classList.toggle('on',m==='watch');$('m-sing').classList.toggle('on',m==='sing');
+  if(m==='sing'){mv.pause()}else{au.pause()}}
+$('m-watch').onclick=()=>mode('watch');$('m-sing').onclick=()=>mode('sing');
+// text toggles (German off by default)
+document.body.classList.add('hide-de');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');document.body.classList.toggle('hide-'+b.dataset.t,!b.classList.contains('on'))});
+fetch('media/benmingnian/lines.json').then(r=>r.json()).then(rows=>{R=rows;let h='';
+  R.forEach((r,i)=>{const s=SEC.find(x=>x[0]===i);if(s)h+=`<div class="sec">${s[1]}</div>`;
+    h+=`<div class="l ${r.who}" data-i="${i}"><span class="t">${fmt(r.t0)}</span><span class="w">${WHO[r.who]}</span><span class="hz" lang="zh-Hans">${esc(r.hz)}</span><span class="py">${esc(r.py)}</span><span class="en">${esc(r.en)}</span><span class="de" lang="de">${esc(r.de)}</span></div>`});
+  $('sheet').innerHTML=h;els=[...document.querySelectorAll('.l')];
+  els.forEach(e=>e.onclick=()=>{au.currentTime=Math.max(0,R[+e.dataset.i].t0-BEAT*4);au.play()});tick()});
+function tick(){const t=au.currentTime,d=au.duration||95.6;$('tm').textContent=fmt(t)+' / '+fmt(d);$('fill').style.width=(100*t/d)+'%';
+  if(showVid&&sv.paused!==au.paused){au.paused?sv.pause():sv.play().catch(()=>{})}
+  if(showVid&&Math.abs(sv.currentTime-t)>0.25)sv.currentTime=t;
+  const i=R.findIndex(r=>t>=r.t0&&t<r.t1);
+  if(i!==cur){cur=i;els.forEach((e,k)=>{e.classList.toggle('now',k===i);e.classList.toggle('past',i>=0&&k<i)});if(i>=0&&!au.paused)els[i].scrollIntoView({block:'center',behavior:'smooth'})}
+  const nx=R.find(r=>r.t0>t&&(r.who==='Y'||r.who==='B')),dots=[...document.querySelectorAll('#beats i')];let st;
+  if(i>=0&&R[i].who==='Y'){st='🎤 Your echo: '+R[i].hz;dots.forEach(x=>x.classList.add('on'))}
+  else if(i>=0&&R[i].who==='B'){st='🎶 Together: '+R[i].hz;dots.forEach(x=>x.classList.add('on'))}
+  else if(nx&&nx.t0-t<=BEAT*4){const b=Math.ceil((nx.t0-t)/BEAT);st='Get ready… '+b;dots.forEach((x,k)=>x.classList.toggle('on',k<5-b))}
+  else{st=i>=0?'Listen to Kē Lèdí':(t<0.6?'Intro':(au.ended?'Done! 新年快乐!':'…'));dots.forEach(x=>x.classList.remove('on'))}
+  $('status').textContent=st;
+  if(!au.paused)requestAnimationFrame(tick)}
+au.onplay=()=>{$('play').textContent='⏸ Pause';tick()};au.onpause=()=>{$('play').textContent='▶ Play';tick()};au.onseeked=tick;au.onended=tick;
+const setTop=()=>document.querySelector('.panel').style.top=document.querySelector('.top').offsetHeight+'px';setTop();addEventListener('resize',setTop);
+$('opt').onclick=()=>document.querySelector('.panel').classList.toggle('open');
+$('play').onclick=()=>au.paused?au.play():au.pause();
+$('back').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-5)};
+$('bar').onclick=e=>{const r=$('bar').getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*(au.duration||95.6)};
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{const t=au.currentTime,p=!au.paused,rate=au.playbackRate;au.src=b.dataset.src;
+  au.addEventListener('loadedmetadata',()=>{au.currentTime=t;au.playbackRate=rate;if(p)au.play()},{once:true});
+  document.querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{au.playbackRate=sv.playbackRate=+b.dataset.r;au.preservesPitch=true;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b))});
+$('vid').onclick=()=>{showVid=!showVid;$('vid').classList.toggle('on',showVid);sv.hidden=!showVid;if(showVid){sv.preload='auto';sv.currentTime=au.currentTime;sv.playbackRate=au.playbackRate;if(!au.paused)sv.play().catch(()=>{})}else sv.pause()};
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:"."}).catch(()=>{})</script>
+</body>
+</html>

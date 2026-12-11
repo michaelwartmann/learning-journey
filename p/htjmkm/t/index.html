@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>柯乐笛 · teacher</title>
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="preconnect" href="https://openrouter.ai">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#1d1b17;--mut:#6f675b;--line:#e2d9c7;--acc:#2f5d8a;--ok:#2f7d4f;--no:#b23b2e;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Noto Sans SC",system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:12px 16px 50px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:20px;margin:0}h1 b{font-family:"Noto Serif SC",serif;color:var(--acc)}
+a.back{color:var(--acc);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+#mvbtn{position:absolute;left:10px;bottom:10px;padding:5px 11px;font-size:13px;border-radius:999px;background:#fffdf7e6;color:#000;border:1px solid var(--line)}
+#mvw{position:relative;display:flex;max-width:100%}#mvgo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:700;padding:14px 22px;border-radius:999px;background:#fffdf7;color:#000;border:2px solid #c0392b;white-space:nowrap}#mvl{color:#fff;font-size:14px;margin:0}
+#mv{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;flex-direction:column;gap:12px;padding:12px}#mv.on{display:flex}#mv video{max-width:100%;max-height:78vh;border-radius:12px;background:#000}#mv .row{display:flex;gap:10px}#mv a,#mv button{background:#fffdf7;color:#000;border-radius:10px;padding:8px 14px;text-decoration:none;border:0;font:inherit;cursor:pointer}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600;font-size:18px;padding:10px 22px}
+button:disabled{opacity:.4;cursor:default}
+.stage{display:grid;grid-template-columns:minmax(240px,400px) 1fr;gap:18px;align-items:start}
+@media (max-width:760px){main{padding:0 0 30px}header{padding:6px 10px;margin:0;gap:6px}h1{font-size:15px}h1 span{display:none}a.back{padding:3px 8px}
+ .stage{grid-template-columns:1fr;gap:8px}.stage>div:first-child{position:sticky;top:0;z-index:5;background:var(--bg)}
+ .facewrap{border-radius:0;border-width:0 0 5px 0;height:48vh}canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+ .stage>div:nth-child(2){padding:0 10px}.card{padding:10px 12px;margin-bottom:8px}#board{min-height:90px}.w .hz{font-size:26px}
+ #cmds{gap:6px}#cmds button{min-width:0;flex:1 1 30%;padding:6px 8px}#cmds button u{display:none}#cmds button b{font-size:17px}}
+.shows{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mut)}.shows button{padding:4px 10px;font-size:14px}.shows button.on{background:#ffe9a8;border-color:#d9b84a}
+#peek{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}#peek .hz{font-family:'Noto Serif SC',serif;font-size:26px}#peek .py{color:var(--acc)}#peek .tr{color:var(--mut)}
+.modes{display:flex;gap:6px}.modes button{padding:5px 12px}.modes button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fix{border-left:4px solid var(--warn);padding:2px 0 2px 10px;margin-top:8px}.fix small{color:var(--mut)}
+.facewrap{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#efe3cf;transition:border-color .25s, box-shadow .25s}
+.facewrap.me{border-color:var(--no);box-shadow:0 0 0 5px #b23b2e22}
+.facewrap.she{border-color:var(--acc)}
+.facewrap.think{border-color:var(--warn)}
+canvas{display:block;width:100%;height:auto;animation:breathe 5.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes breathe{0%,100%{transform:scale(1) rotate(0deg)}35%{transform:scale(1.006) rotate(.12deg)}70%{transform:scale(1.003) rotate(-.1deg)}}
+.vid canvas{animation:none}
+.nod canvas{animation:nod .5s ease-in-out 1}
+@keyframes nod{0%,100%{transform:translateY(0)}40%{transform:translateY(5px) scale(1.004)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+#status{font-size:18px;font-weight:600;min-height:1.6em}
+#board{min-height:150px}
+.frame{display:inline-block;padding:2px 10px;border-radius:999px;background:#e8eef5;color:var(--acc);font-size:13px;margin-bottom:6px}
+.sent{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-end;margin:4px 0}
+.w{display:inline-flex;flex-direction:column;align-items:center}
+.w .py{color:var(--acc);font-size:15px;line-height:1.2}
+.w .hz{font-family:"Noto Serif SC",serif;font-size:30px;line-height:1.25}
+.w.miss .hz,.w.miss .py{color:var(--no)}
+.w.dim{opacity:.28}
+.w .hz span.on{background:#ffe9a8;border-radius:4px}
+.nohz .hz{display:none}.nopy .py{display:none}
+.en{color:var(--mut);font-size:15px;margin-top:4px}
+.heard{font-family:"Noto Serif SC",serif;font-size:19px;color:#444;margin-top:8px}
+.heard small{font:13px "Noto Sans",sans-serif;color:var(--mut)}
+.say{color:var(--mut);font-size:14px;min-height:1.4em}
+.say b{font-family:"Noto Serif SC",serif;font-weight:400;color:var(--ink);font-size:17px}
+#cmds{display:flex;flex-wrap:wrap;gap:8px}
+#cmds button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;min-width:118px}
+#cmds button b{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:600}
+#cmds button i{font-style:normal;color:var(--acc);font-size:13px}
+#cmds button u{text-decoration:none;color:var(--mut);font-size:12px}
+.meter{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.meter b{color:var(--ink)}
+.bar{height:8px;background:#eee4d2;border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--no);width:0}
+.hide{display:none!important}
+details{font-size:14px;color:var(--mut)}details summary{cursor:pointer}
+select,input[type=range]{font:inherit}
+label{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
+textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
+</style></head><body><main>
+<header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí<span> · your teacher</span></h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
+
+<div id="mv"><div id="mvw"><video id="mvv" controls playsinline preload="metadata" poster="../../../media/keledi/poster.jpg" src="../../../media/keledi/sing-along.mp4"></video><button id="mvgo">▶ 你好！ Tap and sing with me</button></div><div class="row"><button id="mvx">✕ Skip</button></div><label id="mvl"><input type="checkbox" id="mvauto"> play her song when I open this page</label></div>
+<div class="stage">
+ <div>
+  <div class="facewrap" id="fw"><canvas id="face" width="720" height="960"></canvas><button id="mvbtn" title="Her music video">🎬 她的歌 · her song</button></div>
+  <div class="bar"><i id="vu"></i></div>
+ </div>
+ <div>
+  <div class="card">
+   <div id="status">Loading…</div>
+   <div class="say" id="say"></div>
+   <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
+  </div>
+  <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
+  <div class="card">
+   <div id="cmds">
+    <button data-c="done"><b>说完了</b><i>shuō wán le</i><u>I'm done · Space</u></button>
+    <button data-c="again"><b>🔁 再说一遍</b><i>zài shuō yí biàn</i><u>repeat what you said · R</u></button>
+    <button data-c="slow"><b>慢一点儿</b><i>màn yìdiǎnr</i><u>slower · S</u></button>
+    <button data-c="write"><b>没听懂</b><i>méi tīng dǒng</i><u>write it for me · W</u></button>
+    <button data-c="mean"><b>什么意思？</b><i>shénme yìsi</i><u>meaning · E</u></button>
+    <button data-c="next"><b>下一个</b><i>xià yí ge</i><u>next · N</u></button>
+   </div>
+   <p class="say" style="margin:8px 0 0">You can also just <b>say</b> these to her. She listens for them.</p>
+  </div>
+  <div class="card meter" id="meter"></div>
+  <details class="card"><summary>Settings &amp; log</summary>
+   <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
+   <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
+   <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
+   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
+   <p id="asrinfo"></p>
+   <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
+   <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
+   <textarea id="logbox" class="hide" readonly></textarea>
+  </details>
+ </div>
+</div>
+</main>
+<script src="../../../vendor/pinyin-pro.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,d){try{const v=localStorage.getItem('ex1.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ex1.'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* ---------- unlock the trainer's sentence data with the key saved by the trainer ---------- */
+let D,T,F,FD;
+try{
+ const html=await (await fetch('../index.html',{cache:'no-cache'})).text();
+ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const raw=localStorage.getItem('exam.key');if(!raw)throw new Error('nokey');
+ const k=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);
+ const u=b64(html.match(/DATA="([^"]+)"/)[1]);
+ D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))));
+ T=await (await fetch('t.json',{cache:'no-cache'})).json();
+ FD=LS.get('tface','c')==='c'?'face/c/':'face/';F=await (await fetch(FD+'face.json',{cache:'no-cache'})).json();
+}catch(e){$('status').innerHTML=e.message==='nokey'?'Please open the <a href="../">trainer</a> once and enter the password, then come back.':'Could not load: '+esc(e.message);return}
+const P1={};D.p1.forEach(x=>P1[x.id]=x);const IT={};T.items.forEach(i=>IT[i.id]=i);
+const PY=D.py;const syl=c=>PY[c]||c;
+const norm=s=>[...String(s).replace(/[^一-鿿]/g,'').replace(/(.)儿/g,'$1')];
+
+/* ---------- face: base picture + mouth shapes cross-faded, like cartoon cels ---------- */
+const cv=$('face'),ctx=cv.getContext('2d');cv.width=F.w;cv.height=F.h;
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=FD+src});
+const base=await img('base.jpg');const SH=F.sh||['A','O','U','I','E','S'];const spr={};
+await Promise.all(SH.map(async v=>spr[v]=await img('m_'+v+'.webp')));const eyes=await img('e_blink.webp');const eyesH=F.comic?await img('e_hblink.webp'):null;
+/* moving head: a short looping video of her listening; the mouth shapes are pasted on with the head position tracked for every frame */
+let ID=null,vspr={},useVid=false,vt=0;const vid=document.createElement('video');
+try{if(F.comic)throw 0;ID=await (await fetch('face/idle.json')).json();await Promise.all(SH.map(async v=>vspr[v]=await img('v_'+v+'.webp')));
+ vid.src='face/idle.mp4';vid.muted=true;vid.loop=true;vid.playsInline=true;vid.setAttribute('playsinline','');
+ const startVid=()=>{if(!LS.get('tvid',true))return;vid.play().then(()=>{useVid=true;document.getElementById('fw').classList.add('vid');if(vid.requestVideoFrameCallback){const cb=(n,m)=>{vt=m.mediaTime;vid.requestVideoFrameCallback(cb)};vid.requestVideoFrameCallback(cb)}}).catch(()=>{})};
+ vid.addEventListener('canplay',startVid,{once:true});addEventListener('pointerdown',()=>{if(!useVid)startVid()},{once:true})}catch(e){ID=null}
+/* filmed mouths: 150 real frames of her talking, each described by 6 numbers; for every sound there is one anchor frame, and she moves from anchor to anchor through the filmed frames in between */
+let LIB=null,libImg=null,libTr=null,libT=0,libCur=-1,libPrev=-1,libAt=0,libEnd=0;
+try{if(!F.comic&&LS.get('tlib',true)){LIB=await (await fetch('face/lib.json')).json();libImg=await img('lib.webp');if(!libImg)LIB=null}}catch(e){LIB=null}
+function libPick(now){const KF=libTr.v,TW=110,A=v=>LIB.feat[LIB.anc[VMAP[v]||v]??LIB.anc.R];let k=-1;for(let i=0;i<KF.length;i++){if(KF[i][0]<=libT)k=i;else break}
+ const a0=A(k<0?'R':KF[k][1]),nx=KF[k+1],a1=A(nx?nx[1]:'R');let al=nx?Math.min(1,Math.max(0,(libT-(nx[0]-TW))/TW)):0;al=al*al*(3-2*al);
+ const prev=libCur<0?LIB.anc.R:libCur,fp=LIB.feat[prev];let best=0,bc=1e18;
+ for(let i=0;i<LIB.n;i++){const f=LIB.feat[i];let d=0,c=0;for(let q=0;q<6;q++){const tq=(1-al)*a0[q]+al*a1[q];d+=(f[q]-tq)**2;c+=(f[q]-fp[q])**2}const cost=d+.04*c;if(cost<bc){bc=cost;best=i}}return best}
+function libTile(i,x,y,w,h){ctx.drawImage(libImg,(i%LIB.cols)*LIB.tw,Math.floor(i/LIB.cols)*LIB.th,LIB.tw,LIB.th,x,y,w,h)}
+const fw=$('fw');
+/* comic face: she is still and focused while she speaks; when she listens she moves (short clips that start and end on the speaking pose), and after speaking she may add a gesture */
+const GV={};let gCur=null,gA=0,gNext=0,gWant=null,swayA=0;const G=F.g||{};
+const gLoad=n=>{if(GV[n])return GV[n];const v=document.createElement('video');v.src=FD+n;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';GV[n]=v;return v};
+(G.listen||[]).forEach(gLoad);setTimeout(()=>{const all=[...new Set(Object.values(G).flat())];let i=0;const nx=()=>{if(i<all.length){const v=gLoad(all[i++]);if(v.readyState>=3)nx();else{v.addEventListener('canplaythrough',nx,{once:true});v.addEventListener('error',nx,{once:true});v.load()}}};nx()},2500);
+function gesture(kind){const l=G[kind];if(!l||!l.length||gCur||speakMix||!LS.get('tgest',true))return false;const v=gLoad(l[Math.floor(Math.random()*l.length)]);if(v.readyState<2)return false;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});return true}
+const gStop=()=>{if(gCur&&!gCur._out)gCur._out=performance.now()};
+let introDone=false;$('go').addEventListener('click',()=>{introDone=true});
+[3000,5000,7500,10000].forEach(ms=>setTimeout(()=>{if(!introDone&&!gCur&&gesture('hello'))introDone=true},ms));
+const MV={sig:['../../../media/keledi/sing-along.mp4','../../../media/keledi/poster.jpg','🎬 本命年 rap'],rap:['../../../media/benmingnian/music-video.mp4','../../../media/benmingnian/poster.jpg','🎬 我叫柯乐笛']};let mvCur='sig';
+function mvSet(k){mvCur=k;const v=$('mvv');v.pause();v.poster=MV[k][1];v.src=MV[k][0];0}
+function mvOpen(play){$('mv').classList.add('on');$('mvgo').classList.remove('hide');if(play)mvPlay()}
+function mvPlay(){$('mvgo').classList.add('hide');$('mvv').play().catch(()=>{$('mvgo').classList.remove('hide')})}
+function mvClose(){$('mvv').pause();$('mv').classList.remove('on')}
+$('mvbtn').onclick=()=>mvOpen(true);$('mvgo').onclick=mvPlay;$('mvx').onclick=mvClose;$('mv').onclick=e=>{if(e.target.id==='mv')mvClose()};
+$('mvv').addEventListener('play',()=>$('mvgo').classList.add('hide'));$('mvv').addEventListener('ended',()=>{if(mvCur==='sig')mvClose()});
+$('mvrap').onclick=()=>{mvSet('rap');mvOpen(true)};$('mvbtn').addEventListener('click',()=>{if(mvCur!=='sig')mvSet('sig')},true);
+$('mvauto').checked=LS.get('tintro',true);$('mvauto').onchange=()=>LS.set('tintro',$('mvauto').checked);
+if(LS.get('tintro',true))mvOpen(false);
+const gDone=()=>new Promise(r=>{const t=()=>{if(!gCur)r();else{if(typeof STOP!=='undefined'&&STOP)gStop();setTimeout(t,80)}};t()});
+/* a gesture after she has finished speaking; the lesson waits until her hand is back down */
+async function gPlay(kind,p=1){if(Math.random()>p)return;if(gesture(kind))await gDone()}
+const W={};SH.forEach(v=>W[v]=0);let speakMix=null,blinkW=0,blinkT=0,nextBlink=performance.now()+2500,smileUntil=0,lastT=performance.now();
+const VMAP=F.comic?{R:'R'}:{M:'R',F:'E',R:'R',L:'E',SH:'U',C:'I'};let visNow='R',visSpan=0;
+/* comic mouth, like drawn animation: every vowel opens through its in-between drawings and closes back through them; consonants have their own drawing */
+const LAD=F.v>=2?{A:['A1','A1b','A2','A2b','A'],O:['O1','O1b','O'],E:['A1','E1','E'],I:['C','I1','I'],U:['U1','U'],S:['S1','S']}:{A:['A1','A2','A'],O:['O1','O'],E:['A1','E1','E'],I:['C','I'],U:['O1','U'],S:['E1','S']};const CAP={A:[280,.75,.95],I:[200,.6,1],O:[160,.6,1]};let cLad=null,cOp=0,cCons=null,cCur=null,cPrev=null,cAt=0;
+function comicMouth(now,dt){let v=speakMix?visNow:(now<smileUntil?'S':'R');if(v!=='R'&&!LAD[v]&&!spr[v])v='R';
+ if(v==='R'){cCons=null;cOp=Math.max(0,cOp-dt/140);if(cOp<=0)cLad=null}
+ else if(LAD[v]){cCons=null;if(cLad!==v){cOp=cLad&&cOp>.34?.36:Math.min(cOp,.1);cLad=v}const cp=CAP[v],mx=cp?(visSpan<cp[0]?cp[1]:cp[2]):1;cOp=cOp>mx?Math.max(mx,cOp-dt/150):Math.min(mx,cOp+dt/(v==='S'?280:130))}
+ else{cCons=v;cOp=Math.max(.12,cOp-dt/220)}
+ let name=null;if(cCons)name=cCons;else if(cLad&&cOp>.02){const l=LAD[cLad];name=l[Math.min(l.length-1,Math.floor(cOp*l.length))]}
+ if(name!==cCur){cPrev=cCur;cCur=name;cAt=now}const al=Math.min(1,(now-cAt)/50),M=F.mouth;
+ if(al<1&&cPrev&&spr[cPrev]){ctx.globalAlpha=cCur?1:1-al;ctx.drawImage(spr[cPrev],M.x,M.y,M.w,M.h)}
+ if(cCur&&spr[cCur]){ctx.globalAlpha=al;ctx.drawImage(spr[cCur],M.x,M.y,M.w,M.h)}ctx.globalAlpha=1}
+function frame(now){const dt=Math.min(100,now-lastT);lastT=now;
+ let mix={};if(speakMix){for(const v in speakMix){const w=speakMix[v]*.92;if(v==='A'){mix.A=(mix.A||0)+w*.6;mix.E=(mix.E||0)+w*.4}else if(v==='O'){mix.O=(mix.O||0)+w*.8;mix.E=(mix.E||0)+w*.2}else if(v==='I'&&F.comic){mix.I=(mix.I||0)+w*.5;mix.E=(mix.E||0)+w*.5}else mix[v]=(mix[v]||0)+w}}else if(now<smileUntil)mix={S:1};
+ const k=1-Math.exp(-dt/(mix.S||W.S>.05?140:34));
+ SH.forEach(v=>{W[v]+=((mix[v]||0)-W[v])*k;if(W[v]<.004)W[v]=0});
+ if(now>nextBlink){blinkT=now;nextBlink=now+2200+Math.random()*3800}
+ const bt=now-blinkT;blinkW=bt<70?bt/70:bt<130?1:bt<230?1-(bt-130)/100:0;
+ const live=useVid&&ID&&vid.readyState>=2&&LS.get('tvid',true);ctx.globalAlpha=1;
+ if(F.comic){const quiet=!speakMix&&!gCur;swayA+=((quiet?1:0)-swayA)*(1-Math.exp(-dt/(quiet?900:160)));const t=now/1000,a=swayA;
+  const rot=a*.006*Math.sin(t*.9),dx=a*3*Math.sin(t*.55+1),dy=a*2.2*Math.sin(t*1.25),sc=1.025+a*.004*Math.sin(t*1.25);
+  ctx.setTransform(1,0,0,1,0,0);ctx.translate(F.w/2+dx,F.h*.62+dy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-F.w/2,-F.h*.62);
+  if(fw.classList.contains('me')&&!gCur&&now>gNext){gNext=now+5500+Math.random()*4500;gesture('listen')}
+  if(gWant&&!speakMix&&!gCur){const k=gWant;gWant=null;gesture(k)}}
+ ctx.drawImage(live?vid:base,0,0,F.w,F.h);
+ if(gCur){const v=gCur,d=v.duration||5,ct=v.currentTime;let al=Math.min(1,(now-v._in)/180,(d-ct)/.22);if(v._out)al=Math.min(al,1-(now-v._out)/160);
+  if(v.ended||al<=0){v.pause();gCur=null}else{ctx.globalAlpha=al;ctx.drawImage(v,0,0,F.w,F.h);ctx.globalAlpha=1}}
+ let acc=Math.max(0,1-SH.reduce((a,v)=>a+W[v],0));const SP=live?vspr:spr;const gHide=gCur&&!gCur._out;
+ if(live){const t=ID.t[Math.min(ID.n-1,Math.max(0,Math.round((vid.requestVideoFrameCallback?vt:vid.currentTime)*ID.fps)))];ctx.setTransform(t[0],t[1],t[2],t[3],t[4],t[5])}
+ const useLib=LIB&&(libTr||now<libEnd)&&W.S<.05&&!(now<smileUntil);
+ if(useLib){if(now-libAt>=40){libAt=now;libPrev=libCur;libCur=libTr?libPick(now):LIB.anc.R}
+  if(libCur>=0&&!(libCur===LIB.anc.R&&libPrev===LIB.anc.R&&!libTr)){ctx.globalAlpha=1;libTile(libPrev>=0?libPrev:libCur,F.mouth.x,F.mouth.y,F.mouth.w,F.mouth.h);if(libPrev>=0&&libPrev!==libCur){ctx.globalAlpha=.55;libTile(libCur,F.mouth.x,F.mouth.y,F.mouth.w,F.mouth.h)}}}
+ else if(F.comic){if(!gHide)comicMouth(now,dt)}
+ else if(!gHide)SH.forEach(v=>{if(W[v]>0&&SP[v]){acc+=W[v];ctx.globalAlpha=Math.min(1,W[v]/acc);ctx.drawImage(SP[v],F.mouth.x,F.mouth.y,F.mouth.w,F.mouth.h)}});
+ if(!F.comic)ctx.setTransform(1,0,0,1,0,0);
+ if(!live&&!gHide&&eyes){if(eyesH){if(bt<180){ctx.globalAlpha=1;ctx.drawImage(bt<45||bt>=130?eyesH:eyes,F.eyes.x,F.eyes.y,F.eyes.w,F.eyes.h)}}else if(blinkW>0){ctx.globalAlpha=blinkW;ctx.drawImage(eyes,F.eyes.x,F.eyes.y,F.eyes.w,F.eyes.h)}}
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const mode=m=>{fw.classList.remove('me','she','think');m&&fw.classList.add(m)};
+const nod=()=>{fw.classList.remove('nod');void fw.offsetWidth;fw.classList.add('nod')};
+const smile=ms=>{smileUntil=performance.now()+ms};
+
+/* ---------- her voice: recorded sentences with a timing track for the mouth ---------- */
+const SRC={};const au=new Audio();au.preservesPitch=true;let speakTok=0,onChar=null;
+let speakRes=null;
+function speak(name,rate){return new Promise(res=>{const tr=T.tr[name];const tok=++speakTok;if(speakRes){const r0=speakRes;speakRes=null;r0()}if(!tr){res();return}speakRes=res;
+ au.src=SRC[name]||('a/'+name+'.mp3');au.playbackRate=rate||1;au.preservesPitch=true;mode('she');gStop();gWant=null;
+ const tick=()=>{if(tok!==speakTok)return;const t=au.currentTime*1000+55;const at=tt=>{let v='R';for(const k of tr.v){if(k[0]<=tt)v=k[1];else break}return VMAP[v]||v};libTr=au.paused?null:tr;libT=t;{let v='R',sp=0;for(let i=0;i<tr.v.length;i++){if(tr.v[i][0]<=t){v=tr.v[i][1];sp=(tr.v[i+1]?tr.v[i+1][0]:tr.d)-tr.v[i][0]}else break}visNow=au.paused?'R':v;visSpan=sp}const m={};if(!au.paused)[[-110,1],[-55,2],[0,3],[55,2],[110,1]].forEach(([o,w])=>{const v=at(t+o);if(v!=='R')m[v]=(m[v]||0)+w/9});speakMix=m;
+  if(onChar){let n=0;for(const c of tr.c){if(c[0]<=t)n++;else break}onChar(n)}
+  if(!au.ended&&!au.paused||au.currentTime===0)requestAnimationFrame(tick)};
+ const end=()=>{if(tok!==speakTok)return;visNow='R';speakMix=null;libTr=null;libEnd=performance.now()+200;au.onended=au.onerror=null;onChar&&onChar(1e9);mode(null);speakRes=null;res()};
+ au.onended=end;au.onerror=end;au.play().then(()=>requestAnimationFrame(tick)).catch(end)})}
+const hush=()=>{speakTok++;au.pause();visNow='R';speakMix=null;libTr=null};
+async function say(k,rate){const ph=T.ph[k];$('say').innerHTML=$('subs').checked&&ph?'<b>'+esc(ph)+'</b>':'';await speak('ph_'+k,rate||1);}
+const pickOf=a=>a[Math.floor(Math.random()*a.length)];
+const HELP=()=>$('help').value;
+let CUR=null;const SHOW=LS.get('tshow',{hz:false,py:false,en:false,de:false});const TRC=LS.get('ttr',{});
+async function translate(h){if(TRC[h])return TRC[h];if(!LS.get('orkey',''))return {en:'',de:'(needs the OpenRouter key)'};
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+LS.get('orkey',''),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
+ const j=await r.json();const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
+async function peek(){document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));const el=$('peek');
+ if(!CUR||!(SHOW.hz||SHOW.py||SHOW.en||SHOW.de)){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';
+ if(SHOW.hz)o+=`<div class="hz">${esc(h)}</div>`;
+ if(SHOW.py)o+=`<div class="py">${esc(CUR.py||(window.pinyinPro?pinyinPro.pinyin(h,{nonZh:'removed'}):''))}</div>`;
+ if(SHOW.en)o+=`<div class="tr" id="pk-en">${esc(CUR.en||'…')}</div>`;if(SHOW.de)o+=`<div class="tr" id="pk-de">${esc(CUR.de||'…')}</div>`;el.innerHTML=o;
+ if((SHOW.en&&!CUR.en)||(SHOW.de&&!CUR.de)){const c=CUR;try{const t=await translate(h);c.en=c.en||t.en||'—';c.de=c.de||t.de||'—'}catch(e){c.en=c.en||'(no translation)';c.de=c.de||'(keine Übersetzung)'}if(c===CUR)peek()}}
+const setCur=(h,py,en)=>{CUR={h,py,en,de:(TRC[h]||{}).de};peek()};
+document.querySelectorAll('.shows button').forEach(b=>b.onclick=()=>{SHOW[b.dataset.s]=!SHOW[b.dataset.s];LS.set('tshow',SHOW);peek()});
+/* praise: plain words at first, then street Chinese as the streak grows; every slang word comes with a small card so it is taught, not just said */
+let lastSl='';
+async function praiseG(c){await praise(c);await gPlay(/[牛六]/.test($('say').textContent)?'six':'praise',.6)}
+async function praise(clean){const lv=!clean?0:S.streak>=4?3:S.streak>=2?2:1;
+ if(!clean||Math.random()<.35){await say(pickOf(clean?['good1','good3','good4','good5']:['good2','good1']));return}
+ const pool=T.sl.filter(x=>x.lv<=lv&&x.lv>=lv-1&&x.k!==lastSl);const x=pickOf(pool);lastSl=x.k;const seen=S.slang=S.slang||{};seen[x.k]=(seen[x.k]||0)+1;
+ const p=speak('ph_'+x.k,1);$('say').innerHTML=`<b>${esc(x.h)}</b> <span style="color:var(--acc)">${esc(x.p)}</span>`+(HELP()||seen[x.k]<=2?` · ${esc(x.e)}`:'');await p}
+async function meaning(x){const L=HELP();if(L){$('say').textContent='';await speak(L+'_means');await speak((L==='de'?'g':'e')+String(x.id).padStart(3,'0'))}else await say('meaning')}
+/* what a teacher does after a near miss: name the word(s) to listen for, say them alone, slowly */
+async function coach(words,ok){const miss=[...new Set(words.filter((w,i)=>!ok[i]).map(w=>w[0]))];if(!miss.length||miss.length>3||miss.length>=words.length)return false;
+ const one=miss.length===1;if(HELP()){$('say').textContent='';await speak(HELP()+(one?'_word':'_words'))}else await say(one?'word':'words');
+ for(const m of miss){if(T.wd[m]){await wait(180);await speak(T.wd[m],.95)}}await wait(250);return true}
+
+/* ---------- my voice: record, find where I stop, recognise ---------- */
+let stream=null,AC=null,an=null,buf=null;
+async function mic(){if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ AC=new (window.AudioContext||window.webkitAudioContext)();const s=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=1024;s.connect(an);buf=new Float32Array(an.fftSize)}
+const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)};
+async function toWav(blob){const ab=await blob.arrayBuffer();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(ab);c.close&&c.close();
+ const sr=16000,len=Math.ceil(b.duration*sr);const off=new OfflineAudioContext(1,len,sr);const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();const r=await off.startRendering();const d=r.getChannelData(0);
+ const out=new DataView(new ArrayBuffer(44+d.length*2));const Wr=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+ Wr(0,'RIFF');out.setUint32(4,36+d.length*2,true);Wr(8,'WAVE');Wr(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);Wr(36,'data');out.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
+ const u8=new Uint8Array(out.buffer);let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+const ASRM=['qwen/qwen-audio-3.1-asr-flash','qwen/qwen3-asr-0.6b'];
+async function asr1(b64,model){const key=LS.get('orkey','');
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+ const res=await fetch('https://openrouter.ai/api/v1/audio/transcriptions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'HSK3 speaking trainer'},
+  body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);return (j.text||'').trim()}
+/* both recognisers hear every answer at once: the first in the list decides, the other is the backup, and both results are kept so they can be compared on MY voice */
+let TC=LS.get('tcmp',[]),cmpTarget='';
+async function asr(b64){const t0=performance.now();const tgt=cmpTarget;
+ const ps=ASRM.map(m=>asr1(b64,m).then(t=>({m,t,ms:Math.round(performance.now()-t0)}),e=>({m,err:e.name==='AbortError'?'timeout':String(e.message||e)})));
+ Promise.all(ps).then(rs=>{TC.push({t:new Date().toISOString().slice(0,19),target:tgt,r:rs});LS.set('tcmp',TC.slice(-600))});
+ for(const p of ps){const r=await p;if(r.t!==undefined){asrModel=r.m;return r.t}}throw new Error('no recogniser answered')}
+let asrBad=0,asrSkipUntil=0,asrModel='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let cmdResolve=null;   // a button or key ends the listening turn
+function listen(maxMs,pauseMs=1100,fullLen=0){return new Promise(async res=>{
+ let chunks=[],mr=null,r=null,srText='',fin='',done=false;const t0=performance.now();let first=0,last=0,floor=0,nF=0;
+ try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);mr.start()}catch(e){}
+ if(SR){try{r=new SR();r.lang='zh-CN';r.continuous=true;r.interimResults=true;r.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;srText=s;$('heard').innerHTML='<small>…</small> '+esc(s)};r.onerror=()=>{};r.start()}catch(e){r=null}}
+ mode('me');gNext=performance.now()+1200+Math.random()*1500;
+ const finish=cmd=>{if(done)return;done=true;clearInterval(iv);cmdResolve=null;$('vu').style.width='0';try{r&&r.stop()}catch(e){}
+  const out={cmd,first,speechMs:first?last-first:0,srText};
+  if(mr&&mr.state!=='inactive'){mr.onstop=()=>{out.blob=chunks.length?new Blob(chunks,{type:mr.mimeType||'audio/webm'}):null;res(out)};try{mr.stop()}catch(e){res(out)}}else res(out)};
+ cmdResolve=finish;
+ const iv=setInterval(()=>{const t=performance.now()-t0,v=rms();$('vu').style.width=Math.min(100,v*600)+'%';
+  if(t<250){floor+=v;nF++;return}const th=Math.max(.012,(floor/Math.max(1,nF))*3);
+  if(v>th){if(!first)first=t;last=t}
+  const full=fullLen&&srText.replace(/[^\u4e00-\u9fff]/g,'').length>=fullLen;
+  if(first&&t-last>(full?550:pauseMs)&&last-first>250)finish(null);else if(!first&&t>7000)finish('none');else if(t>maxMs)finish(null)},50)})}
+const CMD=[['again',/再说|再来|再听|再读/],['slow',/慢一点|慢点|太快/],['fast',/快一点|快点|太慢/],['write',/没听懂|听不懂|不明白|没明白|不懂|没懂|写出来|写一下/],['mean',/什么意思/],['next',/下一个|下一句/]];
+async function hear(words,durMs){
+ const r=await listen(Math.max(6000,durMs*2.2+4000),1100,words.reduce((a,w)=>a+norm(w[0]).length,0));mode('think');
+ if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};
+ let text=r.srText,src='browser';const target=words.map(w=>w[0]).join('');cmpTarget=target;
+ if(LS.get('orkey','')&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
+  $('asrinfo').textContent='Qwen did not answer ('+(slow?'no reply within 7 s':e.message)+'); using the browser\'s recognition'+(asrBad>=2?' for the next 3 minutes.':'.');$('heard').innerHTML='<small>Qwen is slow right now, using the browser…</small>'}}
+ 
+ const said=norm(text).join('');
+ if(said.length<=7)for(const [c,re] of CMD)if(re.test(text)&&!re.test(target))return {cmd:c,text};
+ if(!said.length)return {cmd:'none'};
+ // align on toneless syllables (homophones count as right; tones are NOT checked)
+ const a=[],own=[];words.forEach((w,wi)=>norm(w[0]).forEach(c=>{a.push(syl(c));own.push(wi)}));const B=norm(text).map(syl);const n=a.length,m=B.length;
+ const L=Array.from({length:n+1},()=>new Int16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===B[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const ok=words.map((w,wi)=>own.every((o,k)=>o!==wi||hit[k]));
+ return {text,src,ok,ratio:n?L[0][0]/Math.max(n,m*.9):0,speechMs:r.speechMs,syl:m}}
+
+/* ---------- whiteboard: she writes it out the way a teacher types into the chat ---------- */
+const joinPy=p=>p.replace(/\s+/g,'');
+function board(x,o={}){const {range,miss,hz=true,py=true,en=false,frame=true}=o;const tr=o.track;let ci=0;
+ let h=frame?`<span class="frame">${esc(x.g)}</span>`:'';
+ h+=`<div class="sent ${hz?'':'nohz'} ${py?'':'nopy'}">`+x.w.map((w,i)=>{const dim=range&&(i<range[0]||i>=range[1]);const cs=[...w[0]].map(c=>`<span data-ci="${ci++}">${esc(c)}</span>`).join('');
+  return `<span class="w ${dim?'dim':''} ${miss&&miss[i]===false?'miss':''}"><span class="py">${esc(T.py[w[0]]||w[1])}</span><span class="hz">${cs}</span></span>`}).join('')+'</div>';
+ if(en)h+=`<div class="en">${esc(HELP()==='de'&&T.de?T.de[x.id]:x.e)}</div>`;$('board').innerHTML=h}
+function karaoke(offset){const sp=[...$('board').querySelectorAll('.hz span')];onChar=n=>sp.forEach((s,i)=>s.classList.toggle('on',n<1e8&&i-offset<n&&i-offset>=0&&i-offset===n-1))}
+const charOffset=(x,wi)=>x.w.slice(0,wi).reduce((a,w)=>a+[...w[0]].length,0);
+
+/* ---------- what she knows about me (the controller's state) ---------- */
+let S=LS.get('teach',null)||{speed:.85,len:7,streak:0,stretch:'len',n:0,frame:null,inFrame:0,word:{},sent:{},queue:[],recent:[],hard:0};
+const saveS=()=>LS.set('teach',S);let TL=LS.get('tlog',[]);const logT=r=>{r.t=new Date().toISOString().slice(0,19);TL.push(r);LS.set('tlog',TL.slice(-2000))};
+const lenOf=x=>x.w.reduce((a,w)=>a+norm(w[0]).length,0);
+const isNew=w=>!(S.word[w]&&S.word[w].ok>0);
+function meter(){const known=Object.values(S.word).filter(w=>w.ok>0).length;const done=Object.values(S.sent).filter(s=>s.clean>0).length;
+ $('meter').innerHTML=`<span>Her speed <b>${S.speed.toFixed(2)}×</b></span><span>Sentence length <b>~${S.len}</b></span><span>Clean in a row <b>${S.streak}</b></span><span>Sentences caught first time <b>${done}/${D.p1.length}</b></span><span>Words caught by ear <b>${known}</b></span><span>To come back <b>${S.queue.length}</b></span>`;
+ $('spd').value=S.speed;$('spdv').textContent=S.speed.toFixed(2)+'×';$('len').value=S.len;$('lenv').textContent=S.len}
+/* next sentence: everything familiar, ONE thing new (a word, the pattern, a bit longer, or a bit faster) */
+function pick(){const due=S.queue.findIndex(q=>q.due<=S.n);if(due>=0){const q=S.queue.splice(due,1)[0];return {x:P1[q.id],review:true}}
+ const want=$('frame').value;if(S.inFrame>=4&&!want){S.frame=null}
+ let best=null,bs=1e9;for(const x of D.p1){const st=S.sent[x.id];if(st&&st.clean>0)continue;if(S.recent.includes(x.id))continue;if(want&&x.g!==want)continue;
+  const nw=new Set(x.w.map(w=>w[0]).filter(isNew)).size;
+  const c=2.2*Math.max(0,nw-1)+(nw===0?.8:0)+.7*Math.abs(lenOf(x)-S.len)+(S.frame&&x.g!==S.frame?3:0)+Math.random()*.6;if(c<bs){bs=c;best=x}}
+ if(!best){best=pickOf(D.p1)}return {x:best,review:false}}
+
+/* ---------- 💬 Talk: she asks, I answer freely, she reacts ---------- */
+let HSK=null,HSKC=null;
+async function loadHSK(){if(HSK)return;const a=await (await fetch('hsk.json')).json();HSK=new Set(a.concat(['迈克','柯乐笛','德国','中国','北京','上海','成都','汉语','中文','网球','瑜伽','桑拿']));HSKC=new Set(a.join(''));'迈克柯乐笛德瑜伽桑拿'.split('').forEach(c=>HSKC.add(c))}
+/* words in her reply that are outside the HSK 1–3 list: longest match first; a single character passes if it occurs in any listed word */
+function outside(text){const bad=[];for(const run of String(text).match(/[\u4e00-\u9fff]+/g)||[]){let i=0;while(i<run.length){let L=Math.min(4,run.length-i),hit=0;for(;L>1;L--)if(HSK.has(run.slice(i,i+L))){hit=L;break}
+  if(hit){i+=hit;continue}if(!HSK.has(run[i])&&!HSKC.has(run[i]))bad.push(run[i]);i++}}return [...new Set(bad)]}
+const orKey=()=>LS.get('orkey','');
+async function orJSON(messages,model){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),14000);
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Ke Ledi teacher'},
+  body:JSON.stringify({model,messages,temperature:.6,max_tokens:500,reasoning:{enabled:false},response_format:{type:'json_object'}})});const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+ const t=j.choices[0].message.content;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+const TEACHER=()=>`You are 柯乐笛 (Kē Lèdí), a warm, playful Mandarin teacher on a video call with Michael (迈克), a German learner at HSK 3. You asked him a question and he answered by voice. You get the speech-recognition text of his answer; it has no reliable punctuation and may contain recognition errors.
+Reply ONLY with JSON: {"react":"","better":"","note":"","follow":""}
+- react: one very short, natural spoken reaction to WHAT he said (2-8 characters), like a friend would give.
+- better: his answer the way a native speaker would say it. Keep HIS content and about his length, at most 22 characters, simple words. If his answer was already correct, copy it unchanged. If nothing understandable came through, give one simple model answer.
+- note: ONE short tip in ${HELP()==='en'?'English':HELP()==='de'?'German':'very simple Chinese'} (max 14 words) on the single most useful thing to improve (word order, 了, 不/没, measure word, a missing or wrong word). Never comment on punctuation, commas or pauses: he is speaking, not writing. Empty string if his answer was fine.
+- follow: ONE short follow-up question (max 14 characters) that continues the same topic.
+Rules for react, better and follow: simplified characters only, ONLY words from HSK levels 1-3, no pinyin, no English, no emoji.`;
+async function think(question,answer,ref){const msgs=[{role:'system',content:TEACHER()},{role:'user',content:`Your question: ${question}\nHis answer (speech recognition): ${answer||'(nothing understandable)'}${ref?'\nAn answer he once prepared for this topic (only as background): '+ref:''}`}];
+ let last=null,why='';for(let k=0;k<3;k++){let j;try{j=await orJSON(msgs,k<2?'qwen/qwen3.8-flash':'qwen/qwen3.7-plus')}catch(e){why=String(e.message||e);continue}
+  const bad=outside([j.react,j.better,j.follow].join('，'));last={...j,bad,tries:k+1};if(!bad.length)return last;
+  msgs.push({role:'assistant',content:JSON.stringify(j)},{role:'user',content:'These characters are not in HSK 1-3: '+bad.join(' ')+'. Rewrite the same JSON without them, using simpler words.'})}
+ if(!last)throw new Error(why||'no answer');return last}
+/* her live voice (Qwen TTS through OpenRouter); the mouth is timed from the loudness of the audio and the pinyin of each character */
+const VIS=py=>{const o=[];if(/^[bpm]/.test(py))o.push('M');else if(/^f/.test(py))o.push('F');else if(/^([zcs]h|r)/.test(py))o.push('SH');else if(/^[dtnl]/.test(py))o.push('L');else if(/^[zcsjqx]/.test(py))o.push('C');const m={a:'A',o:'O',e:'E',i:'I',u:'U',v:'U',ü:'U'};for(const c of py){if(m[c]&&o[o.length-1]!==m[c])o.push(m[c])}return o.length?o:['E']};
+let liveN=0;const liveCache={};
+async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+ const r=await fetch('https://openrouter.ai/api/v1/audio/speech',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen-audio-3.1-tts-flash',input:text,voice:LS.get('tvoice','longanhuan_v3.1'),response_format:'mp3',speed})});
+ clearTimeout(to);if(!r.ok)throw new Error('voice: '+r.status);const blob=await r.blob();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(await blob.arrayBuffer());c.close&&c.close();
+ const d=b.getChannelData(0),hop=Math.round(b.sampleRate*.02),env=[];for(let i=0;i+hop<=d.length;i+=hop){let q=0;for(let k=i;k<i+hop;k++)q+=d[k]*d[k];env.push(Math.sqrt(q/hop))}
+ const th=Math.max(...env)*.08,voiced=env.map(v=>v>th);const chars=norm(text),n=chars.length,tot=voiced.filter(Boolean).length||1,per=tot/Math.max(1,n);
+ const v=[],cc=[];let acc=0,ci=-1,sil=0;for(let f=0;f<env.length;f++){const t=f*20;if(!voiced[f]){sil++;if(sil===6)v.push([t-60,'R']);continue}sil=0;const k=Math.min(n-1,Math.floor(acc/per));acc++;
+  if(k!==ci){ci=k;const seq=VIS(syl(chars[k]||''));const dur=per*20;seq.forEach((x,q)=>v.push([Math.round(t+dur*q/seq.length),x]));cc.push([t,Math.round(t+dur)])}}
+ v.push([env.length*20,'R']);const name='live'+(++liveN);T.tr[name]={d:Math.round(b.duration*1000),v,c:cc};SRC[name]=URL.createObjectURL(blob);return liveCache[key]=name}
+async function sayLive(text,speed){try{const name=await live(text,speed||S.speed);await speak(name,1)}catch(e){$('asrinfo').textContent='Her live voice failed: '+e.message;$('say').innerHTML='<b>'+esc(text)+'</b>';await wait(1800)}}
+function boardFree(text,o={}){const py=window.pinyinPro?pinyinPro.pinyin(text,{type:'array',nonZh:'removed'}):[];let k=0;
+ return `<div class="sent">`+[...text].map(c=>/[\u4e00-\u9fff]/.test(c)?`<span class="w ${o.cls||''}"><span class="py">${esc(py[k++]||'')}</span><span class="hz"><span>${esc(c)}</span></span></span>`:'').join('')+'</div>'}
+async function hearFree(){const r=await listen(45000,1900);mode('think');gWant='think';if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};let text=r.srText,src='browser';cmpTarget='(free answer)';
+ if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;if(asrBad>=2)asrSkipUntil=Date.now()+180000}}
+ const said=norm(text).join('');if(said.length<=7)for(const [c,re] of CMD)if(re.test(text))return {cmd:c,text};if(!said.length)return {cmd:'none'};return {text,src,speechMs:r.speechMs,syl:said.length}}
+/* one exchange: she asks → I answer → she reacts → (better version, I repeat it once) */
+async function exchange(question,ref,showQ){let wrote=showQ,nones=0,rate=S.speed;
+ for(;;){if(STOP)return null;st('👂 听 · listen');$('board').innerHTML=wrote?boardFree(question):'<div class="en">She asks. Answer in your own words.</div>';$('heard').innerHTML='';
+  setCur(question);await sayLive(question,rate);if(STOP)return null;st('🎤 你说 · your turn (take your time)');const r=await hearFree();if(STOP)return null;
+  if(r.cmd==='again'){continue}if(r.cmd==='slow'){rate=Math.max(.6,rate-.1);S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));meter();await say('slow');continue}
+  if(r.cmd==='fast'){rate=Math.min(1.2,rate+.1);continue}if(r.cmd==='write'||r.cmd==='mean'){wrote=true;await say('look');continue}if(r.cmd==='next')return {skip:true}
+  if(r.cmd==='none'){nones++;if(nones>=2){STOP=true;paused=true;return null}await say('nohear');gWant='nohear';continue}
+  $('heard').innerHTML=`<small>She heard${r.src==='qwen'?'':' (browser)'}:</small> ${esc(r.text)}`;st('💭 …');let j;
+  try{j=await think(question,r.text,ref)}catch(e){$('asrinfo').textContent='She could not think of a reply: '+e.message;await say('good2');return {answer:r.text,fail:String(e.message)}}
+  nod();await sayLive(j.react);
+  const same=norm(j.better).join('')===norm(r.text).join('');let rep=null;
+  if(!same&&j.better){$('board').innerHTML=(wrote?boardFree(question):'')+`<div class="fix"><small>更好 · better</small>${boardFree(j.better)}${j.note?`<div class="en">${esc(j.note)}</div>`:''}</div>`;
+   setCur(j.better);const words=norm(j.better).map(c=>[c,'']);
+   for(let k=0;k<4;k++){karaoke(wrote?norm(question).length:0);await sayLive(j.better,Math.max(.6,S.speed-.1));onChar=null;if(STOP)return null;st('🎤 跟我说 · say it after me');rep=await hear(words,norm(j.better).length*450);if(!(rep&&(rep.cmd==='again'||rep.cmd==='slow')))break}
+   if(rep&&rep.ratio>=PASS){smile(1500);await praiseG(rep.ok.every(Boolean))}else if(rep&&rep.ok){await sayLive(j.better,Math.max(.6,S.speed-.15))}}
+  else{smile(1200);await praiseG(true)}
+  return {answer:r.text,asr:r.src,j,same,repOK:rep&&rep.ratio>=PASS,mySyl:r.syl,myMs:r.speechMs}}}
+async function talkLoop(){await loadHSK();await say('talk');const seen=S.talkSeen=S.talkSeen||[];
+ while(!STOP){const pool=D.router.filter(q=>!seen.includes(q.id));const q=pickOf(pool.length?pool:D.router);seen.push(q.id);if(seen.length>30)seen.shift();saveS();const t0=Date.now();
+  const a=await exchange(q.q,q.b,false);if(STOP||!a)break;let b=null;
+  if(!a.skip&&a.j&&a.j.follow){b=await exchange(a.j.follow,'',false);if(STOP)break}
+  logT({mode:'talk',q:q.q,a1:a.answer,better1:a.j&&a.j.better,note1:a.j&&a.j.note,same1:a.same,rep1:a.repOK,bad1:a.j&&a.j.bad,follow:a.j&&a.j.follow,a2:b&&b.answer,better2:b&&b.j&&b.j.better,note2:b&&b.j&&b.j.note,mySyl:a.mySyl,myMs:a.myMs,sec:Math.round((Date.now()-t0)/1000),asrModel});
+  await wait(900)}}
+/* a little street Chinese: one fun word, said, shown and repeated */
+async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().sort((a,b)=>(seen[a.k]||0)-(seen[b.k]||0)+Math.random()-.5)[0];seen[x.k]=(seen[x.k]||0)+1;saveS();
+ await say('street');$('board').innerHTML=`<span class="frame">街头中文 · street Chinese</span>${boardFree(x.h)}<div class="en">${esc(x.p)} · ${esc(x.e)}</div>`;$('heard').innerHTML='';setCur(x.h,x.p,x.e);
+ for(let k=0;k<2;k++){await speak('ph_'+x.k,.9);if(STOP)return;const r=await turn(norm(x.h).map(c=>[c,'']),1500,'🎤 跟我说 · say it after me');if(r.cmd==='stop'||r.cmd==='next')return;if(r.ratio>=PASS){smile(1500);await praiseG(true);break}}
+ logT({mode:'street',h:x.h});await wait(700)}
+
+/* ---------- the lesson ---------- */
+let RUN=false,STOP=false,paused=false,MODE=LS.get('tmode','rep');
+const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk')};const st=s=>$('status').textContent=s;
+const PASS=.86;
+async function turn(words,dur,label){st(label||'🎤 你说 · your turn');const r=await hear(words,dur);if(STOP)return {cmd:'stop'};return r}
+function showHeard(r,words){if(!r||!r.text){$('heard').innerHTML='';return}$('heard').innerHTML=`<small>She heard${r.src==='qwen'?'':' (browser)'}:</small> ${esc(r.text)}`}
+async function chunkDrill(x,it,ok,rate){
+ // rebuild from the part that broke: last piece of the clause first, then the clause (back-chaining)
+ const steps=[];it.cl.forEach((c,k)=>{const broken=!ok||ok.slice(c.w[0],c.w[1]).some(v=>!v);if(!broken&&it.cl.length>1)return;
+  if(c.s!==undefined)steps.push({name:`s${String(x.id).padStart(3,'0')}_${k}`,range:[c.s,c.w[1]]});
+  if(c.a)steps.push({name:`c${String(x.id).padStart(3,'0')}_${k}`,range:c.w})});
+ if(!steps.length)return;await say('first');
+ for(const s of steps){if(STOP)return;const words=x.w.slice(s.range[0],s.range[1]);
+  for(let k=0;k<2;k++){board(x,{range:s.range,en:false});karaoke(charOffset(x,s.range[0]));st('👂 听 · listen');await speak(s.name,rate);onChar=null;
+   const r=await turn(words,T.tr[s.name].d/rate);if(r.cmd==='stop')return;if(r.cmd==='next')return;showHeard(r,words);
+   if(r.ratio>=PASS){nod();await say(pickOf(['good2','good1']));break}
+   if(k===0)await say('oncemore')}}}
+let curX=null;window.__T={cur:()=>curX,W,mouth:()=>cCur,lib:()=>[libCur,libPrev,!!LIB],gesture,g:()=>gCur?gCur.currentTime:-1};
+async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).padStart(3,'0'),dur=T.tr[name].d;
+ let nones=0,help=0,tries=0,rate=S.speed,res=null,pass=false,skipped=false,firstOk=null,wrote=false,meant=false;const t0=Date.now();
+ $('heard').innerHTML='';$('board').innerHTML=`<span class="frame">${esc(x.g)}</span><div class="en">Listen first. No text.</div>`;setCur(x.h,x.w.map(w=>T.py[w[0]]||w[1]).join(' '),x.e);
+ if(review)await say('review');else if(S.frame!==x.g){if(S.n>0)await say('newframe');S.frame=x.g;S.inFrame=0}
+ for(;;){if(STOP)return null;
+  st('👂 听 · listen');if(wrote){board(x,{miss:res&&res.ok,en:meant});karaoke(0)}
+  await speak(name,rate);onChar=null;if(STOP)return null;
+  res=await turn(x.w,dur/rate);tries++;
+  if(res.cmd==='stop')return null;
+  if(res.cmd==='again'){tries--;await say('again2');continue}
+  if(res.cmd==='slow'){tries--;rate=Math.max(.55,rate-.1);S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));meter();await say('slow');continue}
+  if(res.cmd==='fast'){tries--;rate=Math.min(1.2,rate+.1);S.speed=Math.min(1.15,+(S.speed+.05).toFixed(2));meter();await say('fast');continue}
+  if(res.cmd==='write'){help=Math.max(help,2);wrote=true;board(x,{});await say('look2');continue}
+  if(res.cmd==='mean'){help=Math.max(help,2);wrote=true;meant=true;board(x,{en:true});await meaning(x);continue}
+  if(res.cmd==='next'){skipped=true;break}
+  if(res.cmd==='none'){tries--;nones++;if(nones>=2){STOP=true;paused=true;return null}await say('nohear');gWant='nohear';continue}
+  nones=0;
+  if(firstOk===null)firstOk=res.ok.slice();showHeard(res,x.w);
+  if(res.ratio>=PASS){pass=true;break}
+  // not caught yet: one more help each time, like a teacher would
+  if(help===0){help=1;rate=Math.max(.55,rate-.1);if(!await coach(x.w,res.ok)){await say('again');await gPlay(Math.random()<.5?'cheer':'no',.4)}continue}          // 1 again, slower, ears only
+  if(help===1){help=2;wrote=true;board(x,{miss:res.ok});await say('look2');await coach(x.w,res.ok);continue}        // 2 she writes it out
+  if(help===2){help=3;if(HELP()){meant=true;board(x,{miss:res.ok,en:true});await meaning(x)}await chunkDrill(x,it,res.ok,rate);if(STOP)return null;board(x,{});await say('whole');continue} // 3 piece by piece
+  break}
+ // always show the real sentence at the end, with what was missed
+ board(x,{miss:res&&res.ok,en:true});
+ st(pass?'✓ 很好':skipped?'→':'… 以后再练 · we come back to this');
+ if(pass){nod();smile(1600);await praiseG(help===0&&tries===1&&res.ok.every(Boolean));if(!res.ok.every(Boolean))await coach(x.w,res.ok)}
+ else if(!skipped){await say('later')}
+ // update what she knows
+ const clean=pass&&help===0&&tries===1;const ss=S.sent[x.id]=S.sent[x.id]||{n:0,clean:0};ss.n++;if(clean)ss.clean++;
+ x.w.forEach((w,i)=>{const ws=S.word[w[0]]=S.word[w[0]]||{ok:0,miss:0};if(firstOk&&firstOk[i])ws.ok++;else if(firstOk)ws.miss++});
+ S.n++;S.inFrame++;S.recent.push(x.id);S.recent=S.recent.slice(-12);
+ if(!clean&&!skipped)S.queue.push({id:x.id,due:S.n+3});
+ let change='';
+ if(clean){S.streak++;S.hard=0;if(S.streak%2===0){if(S.stretch==='len'&&S.speed<1.1){S.speed=+(S.speed+.05).toFixed(2);S.stretch='speed';change='faster'}else{S.len=Math.min(17,S.len+1);S.stretch='len';change='longer'}}}
+ else{S.streak=0;if(help>=1)S.hard++;if(S.hard>=2){S.hard=0;if(S.len>5&&help>=3)S.len--;else S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));change='easier'}}
+ saveS();meter();
+ logT({asrModel,help_lang:HELP(),id:x.id,g:x.g,h:x.h,review,tries,help,pass,clean,skipped,rate:+rate.toFixed(2),len:lenOf(x),heard:res&&res.text,asr:res&&res.src,miss:res&&res.ok?x.w.filter((w,i)=>!res.ok[i]).map(w=>w[0]):[],first:firstOk?x.w.filter((w,i)=>!firstOk[i]).map(w=>w[0]):[],mySyl:res&&res.syl,myMs:res&&res.speechMs,herSyl:lenOf(x),herMs:Math.round(dur/rate),sec:Math.round((Date.now()-t0)/1000),change});
+ return change}
+async function lesson(){RUN=true;STOP=false;$('go').classList.add('hide');$('stop').classList.remove('hide');
+ try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
+ AC.resume();await say('hello');await gPlay('hello');
+ if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
+ let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
+  if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
+  await wait(1100)}
+ hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
+$('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');setMode(MODE);
+$('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
+const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
+document.querySelectorAll('#cmds button').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+ if(e.code==='Space'){e.preventDefault();if(!RUN)lesson();else cmd('done')}
+ else if(k==='r')cmd('again');else if(k==='s')cmd('slow');else if(k==='w')cmd('write');else if(k==='e')cmd('mean');else if(k==='n')cmd('next');else if(e.key==='Escape')$('stop').onclick()});
+/* settings */
+[...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
+$('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
+$('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
+$('comicon').checked=LS.get('tface','c')==='c';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
+$('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
+$('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
+$('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);
+$('copy').onclick=()=>{const t=JSON.stringify({state:{speed:S.speed,len:S.len,n:S.n,queue:S.queue.length},log:TL.slice(-150),recognisers:TC.slice(-150)});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
+$('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
+$('asrinfo').textContent=LS.get('orkey','')?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'No OpenRouter key saved in the trainer (📊 Log tab): using the browser\'s own recognition.';
+meter();st('Ready. Headphones on, then press Start (or Space).');$('go').disabled=false;
+})();
+</script></body></html>

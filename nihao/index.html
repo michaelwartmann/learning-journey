@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>你好 · 柯乐笛</title>
+<meta name="description" content="Deine erste Chinesischstunde mit Kē Lèdí · Your first Chinese lesson · 10 min">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/nihao/">
+<meta property="og:title" content="你好！ Chinesisch mit 柯乐笛 Kē Lèdí">
+<meta property="og:description" content="Deine erste Chinesischstunde · Your first Chinese lesson · 10 min">
+<meta property="og:image" content="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/nihao/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/nihao/og.jpg">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#000;--mut:#4d463c;--line:#e2d9c7;--acc:#b23b2e;--ok:#2f7d4f}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Noto Sans","Noto Sans SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:#000}
+button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;cursor:pointer}
+button.big{font-size:19px;font-weight:700;padding:14px 20px;border:2px solid var(--acc)}
+button.ok{background:#e4f3e8;border:2px solid var(--ok);font-weight:700}
+.hide{display:none!important}
+main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+#fw{position:relative;border-radius:18px;overflow:hidden;background:#201a16;height:46vh;min-height:230px;flex:none;transition:box-shadow .3s}
+#fw.me{box-shadow:0 0 0 4px var(--ok)}
+#face{position:absolute;left:50%;top:0;height:128%;transform:translateX(-50%)}
+#skip{position:absolute;right:8px;top:8px;padding:6px 12px;font-size:14px;border-radius:999px;background:#fffdf7e6}
+#songb{position:absolute;left:8px;top:8px;padding:6px 12px;font-size:14px;border-radius:999px;background:#fffdf7e6}
+#board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:8px;text-align:center;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+#board .hz{font:700 38px/1.2 "Noto Serif SC",serif}
+#board .py{font-size:20px;color:var(--acc);font-weight:600}
+#board .tr{font-size:16px;color:var(--mut)}
+#board .q{font-size:15px;color:var(--mut);border-bottom:1px dashed var(--line);padding-bottom:4px;margin-bottom:4px}
+#board .q b{font:700 22px "Noto Serif SC",serif;color:#000}
+#sub{margin:8px 2px 0;font-size:16px;min-height:46px}
+#st{font-weight:700;margin:6px 2px 0;min-height:26px}
+#heard{font-size:14px;color:var(--mut);margin:0 2px;min-height:20px}
+#ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#ctl button{flex:1 1 40%}
+#form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#form input{flex:1;min-width:0;border:2px solid var(--acc);border-radius:14px;padding:12px 14px;background:#fff;font-size:20px}
+#form .c{flex:1 1 30%;padding:10px 6px;font-size:15px}
+#turn{margin-top:8px;border-radius:14px;padding:9px 12px;text-align:center;font-weight:700;font-size:18px;background:#ece5d6;color:#000;min-height:44px}
+#turn.she{background:#f3ddd9}#turn.pd{background:#fbe9c9}#turn.you{background:#2f7d4f;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #2f7d4f55}}
+#panda{position:absolute;left:8px;bottom:8px;width:84px;height:84px;border-radius:50%;background:#fffdf7;border:3px solid #fff;box-shadow:0 2px 8px #0006;transition:all .25s;transform-origin:left bottom}
+#panda.on{width:150px;height:150px;border-color:#e0a52e}
+#panda.on svg{animation:bob .5s infinite alternate}@keyframes bob{to{transform:translateY(-3px) rotate(-2deg)}}
+#panda svg{width:100%;height:100%;display:block}
+#board .big1{font:700 76px/1.1 "Noto Serif SC",serif}
+#pad{position:relative;width:220px;height:220px;margin:6px auto;border:1px dashed #cfc5b0;border-radius:12px;background:#fff;touch-action:none}
+#pad:before,#pad:after{content:"";position:absolute;background:#eee6d6}#pad:before{left:50%;top:0;bottom:0;width:1px}#pad:after{top:50%;left:0;right:0;height:1px}
+#hw,#wcv{position:absolute;inset:0;width:220px;height:220px}#wcv{pointer-events:none;touch-action:none}
+#wsteps{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;font-size:12px}#wsteps span{padding:2px 8px;border-radius:999px;background:#ece5d6;color:#4d463c}#wsteps .on{background:#b23b2e;color:#fff;font-weight:700}#wsteps .done{background:#dcecdf;color:#000}
+#wbtn{display:flex;gap:8px;justify-content:center;margin-top:6px;min-height:44px}#wbtn button{padding:8px 12px;font-size:15px}
+#gate{position:fixed;inset:0;z-index:40;background:#201a16 url(f/base.jpg) center 18%/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:18px 16px calc(22px + env(safe-area-inset-bottom));gap:10px}
+#gate:before{content:"";position:absolute;inset:40% 0 0 0;background:linear-gradient(#0000,#000c 55%)}
+#gate>*{position:relative}
+#gate h1{margin:0;color:#fff;font:900 46px/1 "Noto Serif SC",serif;text-shadow:0 2px 12px #000}
+#gate p{margin:0;color:#fff;text-align:center;text-shadow:0 1px 6px #000;font-size:17px}
+#gate .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:440px}
+#gate .row button{flex:1 1 40%;background:#fffdf7}
+#gate input{width:100%;max-width:300px;border:2px solid #fff;border-radius:14px;padding:12px;text-align:center;font-size:20px;background:#fffdf7}
+#mv{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#mv.on{display:flex}#mv video{width:100%;max-height:80vh;background:#000}
+#mv button{background:#fffdf7}
+</style></head><body>
+<div id="gate">
+ <h1>柯乐笛</h1>
+ <p id="gsub">Kē Lèdí · 你好！</p>
+ <input id="pw" class="hide" inputmode="numeric" autocomplete="off" placeholder="Passwort · password">
+ <div class="row" id="glang"><button class="big" data-l="de">▶ Deutsch</button><button class="big" data-l="en">▶ English</button></div>
+ <div class="row hide" id="gback"><button class="big" id="gstart"></button><button id="gsong">🎬 我叫柯乐笛</button><button id="gnew"></button></div>
+ <p id="gmsg" style="font-size:14px"></p>
+</div>
+<div id="mv"><video id="mvv" playsinline preload="metadata" poster="../media/keledi/poster.jpg" src="../media/keledi/sing-along.mp4"></video><button id="mvx">⏭ Skip</button></div>
+<main>
+ <div id="fw"><canvas id="face" width="720" height="960"></canvas><button id="songb">🎬</button><button id="skip">⏭</button>
+  <div id="panda"><svg viewBox="0 0 100 100"><circle cx="24" cy="22" r="14" fill="#1d1b17"/><circle cx="76" cy="22" r="14" fill="#1d1b17"/><circle cx="50" cy="54" r="38" fill="#fff" stroke="#1d1b17" stroke-width="2.5"/><ellipse cx="34" cy="50" rx="10" ry="13" fill="#1d1b17" transform="rotate(18 34 50)"/><ellipse cx="66" cy="50" rx="10" ry="13" fill="#1d1b17" transform="rotate(-18 66 50)"/><circle cx="36" cy="49" r="4" fill="#fff"/><circle cx="64" cy="49" r="4" fill="#fff"/><circle cx="37" cy="50" r="2" fill="#1d1b17"/><circle cx="63" cy="50" r="2" fill="#1d1b17"/><ellipse cx="50" cy="63" rx="5" ry="3.4" fill="#1d1b17"/><path id="pm0" d="M42 71 Q50 77 58 71" fill="none" stroke="#1d1b17" stroke-width="2.5" stroke-linecap="round"/><ellipse id="pm1" cx="50" cy="74" rx="6" ry="5" fill="#b23b2e" stroke="#1d1b17" stroke-width="2" style="display:none"/><circle cx="24" cy="66" r="5" fill="#f6b6b0" opacity=".8"/><circle cx="76" cy="66" r="5" fill="#f6b6b0" opacity=".8"/></svg></div></div>
+ <div id="turn"></div>
+ <div id="board"></div>
+ <div id="sub"></div>
+ <div id="st"></div>
+ <div id="heard"></div>
+ <div id="form" class="hide"></div>
+ <div id="ctl" class="hide"><button id="b-again"></button><button id="b-ok" class="ok"></button></div>
+</main>
+<script src="../vendor/pinyin-pro.js"></script>
+<script src="../vendor/hanzi-writer.min.js"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('nh.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nh.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('nh.'+k)}catch(e){}}};
+const PWH='c7e616822f366fb1b5e0756af498cc11d2c0862edcb32ca65882f622ff39de1b';
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const UI={de:{start:'▶ Lektion 1',neu:'👤 Neuer Schüler',hi:n=>'Hallo '+n+'! 你好！',first:'Dein erster Chinesischunterricht · 10 Minuten',pw:'Bitte zuerst das Passwort eingeben.',again:'🔁 Nochmal hören',said:'✅ Ich hab’s gesagt',listen:'🎤 Ich höre zu … sprich jetzt',she:'',name:'Dein Name',age:'Dein Alter',ok:'OK',other:'anderes Land',yes:'Ja, weiter!',no:'Für heute reicht’s',song:'🎬 Lied nochmal',lesson:'🔁 Lektion nochmal',you:'Du sagst:',heard:'Gehört: ',done:'Geschafft! 六六六',tap:'Sprich laut nach und tippe dann auf den grünen Knopf.',tShe:'🤫 柯乐笛 spricht · hör zu',tPd:'🐼 Pangpang ist dran · hör zu',tYou:'🎤 Du bist dran!',pd:'🐼 Pangpang sagt:'},
+ en:{start:'▶ Lesson 1',neu:'👤 New student',hi:n=>'Hello '+n+'! 你好！',first:'Your first Chinese lesson · 10 minutes',pw:'Please enter the password first.',again:'🔁 Hear it again',said:'✅ I said it',listen:'🎤 I’m listening … speak now',she:'',name:'Your name',age:'Your age',ok:'OK',other:'another country',yes:'Yes, go on!',no:'Enough for today',song:'🎬 Song again',lesson:'🔁 Lesson again',you:'You say:',heard:'Heard: ',done:'Done! 六六六',tap:'Say it out loud, then tap the green button.',tShe:'🤫 柯乐笛 is speaking · listen',tPd:'🐼 Pangpang’s turn · listen',tYou:'🎤 Your turn!',pd:'🐼 Pangpang says:'}};
+let lang=LS.get('lang','de'),U=UI[lang];
+const CN={de:['Deutschland','Germany','Déguó'],nl:['Niederlande','Netherlands','Hélán'],at:['Österreich','Austria','Àodìlì'],ch:['Schweiz','Switzerland','Ruìshì'],uk:['England','England','Yīngguó'],us:['USA','USA','Měiguó'],fr:['Frankreich','France','Fǎguó'],it:['Italien','Italy','Yìdàlì'],es:['Spanien','Spain','Xībānyá'],tr:['Türkei','Turkey','Tǔ’ěrqí'],pl:['Polen','Poland','Bōlán'],cn:['China','China','Zhōngguó']};
+const PYX={ma1:'mā',ma2:'má',ma3:'mǎ',ma4:'mà',twister:'sì shì sì, shí shì shí',wo:'wǒ',jiao:'jiào',ni:'nǐ',sui:'suì',shi:'shì',ren:'rén',nihao:'nǐ hǎo',kld:'wǒ jiào Kē Lèdí',wojiao:'wǒ jiào',nijiao:'nǐ jiào shénme míngzi?',jisui:'nǐ jǐ suì?',duoda:'nǐ duō dà?',naguo:'nǐ shì nǎ guó rén?',liu:'liù liù liù',xiexie:'xièxie',bukeqi:'bú kèqi',zaijian:'zàijiàn'};
+const TRX={ma1:['Mama','mum'],ma2:['Hanf','hemp'],ma3:['Pferd','horse'],ma4:['schimpfen','to scold'],twister:['Vier ist vier, zehn ist zehn','Four is four, ten is ten'],wo:['ich','I'],jiao:['heißen','to be called'],wojiao:['Ich heiße …','My name is …'],ni:['du','you'],sui:['Jahre alt','years old'],shi:['bin · ist','am · is'],ren:['Mensch','person'],nihao:['Hallo','hello'],kld:['Ich heiße Kē Lèdí','My name is Kē Lèdí'],nijiao:['Wie heißt du?','What’s your name?'],jisui:['Wie alt bist du?','How old are you?'],duoda:['Wie alt bist du?','How old are you?'],naguo:['Aus welchem Land kommst du?','Which country are you from?'],liu:['Super gemacht!','Well done!'],xiexie:['Danke','Thank you'],bukeqi:['Gern geschehen','You’re welcome'],zaijian:['Auf Wiedersehen','Goodbye']};
+
+/* ---------- gate: password word, language, returning student ---------- */
+let unlocked=LS.get('ok',false);
+if(!unlocked&&await sha(decodeURIComponent(location.hash.slice(1)))===PWH){unlocked=true;LS.set('ok',true)}
+if(location.hash){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+const gateUI=()=>{U=UI[lang];const P=LS.get('p',null);$('pw').classList.toggle('hide',unlocked);$('gmsg').textContent=unlocked?'':UI.de.pw+' '+UI.en.pw;
+ $('glang').classList.toggle('hide',!!P);$('gback').classList.toggle('hide',!P);
+ if(P){$('gsub').textContent=U.hi(P.name);$('gstart').textContent=U.start;$('gnew').textContent=U.neu}else $('gsub').textContent='Kē Lèdí · '+UI.de.first+' · '+UI.en.first};
+gateUI();
+$('pw').addEventListener('input',async()=>{if(await sha($('pw').value.trim())===PWH){unlocked=true;LS.set('ok',true);$('pw').blur();gateUI()}});
+
+const L=await (await fetch('l.json',{cache:'no-cache'})).json();const T=L.tr;
+/* ---------- face: base picture + drawn mouth shapes, like cartoon cels ---------- */
+const F={w:720,h:960,mouth:{x:221,y:396,w:310,h:242},eyes:{x:196,y:274,w:301,h:98},sh:["M","A1","A1b","A2","A2b","A","O1","O1b","O","E1","E","C","I1","I","U1","U","L","F","SH","S1","S"],
+ g:{listen:['g_listen1.mp4','g_listen2.mp4'],praise:['g_praise1.mp4','g_heart.mp4','g_peace.mp4'],six:['g_six.mp4'],cheer:['g_jiayou.mp4'],hello:['g_wave.mp4'],nohear:['g_ear.mp4'],me:['g_me.mp4'],heart:['g_heart.mp4']}};
+const cv=$('face'),ctx=cv.getContext('2d'),fw=$('fw');
+const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='f/'+src});
+const base=await img('base.jpg');const spr={};await Promise.all(F.sh.map(async v=>spr[v]=await img('m_'+v+'.webp')));const eyes=await img('e_blink.webp'),eyesH=await img('e_hblink.webp');
+const GV={};let gCur=null,gNext=0,swayA=0,speaking=false,visNow='R',visSpan=0,smileUntil=0,blinkT=0,nextBlink=performance.now()+2500,lastT=performance.now();
+const gLoad=n=>{if(GV[n])return GV[n];const v=document.createElement('video');v.src='f/'+n;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';GV[n]=v;return v};
+setTimeout(()=>{const all=[...new Set(Object.values(F.g).flat())];let i=0;const nx=()=>{if(i<all.length){const v=gLoad(all[i++]);if(v.readyState>=3)nx();else{v.addEventListener('canplaythrough',nx,{once:true});v.addEventListener('error',nx,{once:true});v.load()}}};nx()},300);
+function gesture(kind){const l=F.g[kind];if(!l||gCur||speaking)return null;const v=gLoad(l[Math.floor(Math.random()*l.length)]);if(v.readyState<2)return null;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});return v}
+const gStop=()=>{if(gCur&&!gCur._out)gCur._out=performance.now()};
+/* play a gesture and wait for it (at most ms) */
+const G=async(kind,ms=5200)=>{const v=gesture(kind);if(!v)return;const t0=performance.now();while(gCur===v&&performance.now()-t0<ms&&!skipNow)await wait(80);if(gCur===v)gStop()};
+const LAD={A:['A1','A1b','A2','A2b','A'],O:['O1','O1b','O'],E:['A1','E1','E'],I:['C','I1','I'],U:['U1','U'],S:['S1','S']},CAP={A:[280,.75,.95],I:[200,.6,1],O:[160,.6,1]};let cLad=null,cOp=0,cCons=null,cCur=null,cPrev=null,cAt=0;
+function comicMouth(now,dt){let v=speaking?visNow:(now<smileUntil?'S':'R');if(v!=='R'&&!LAD[v]&&!spr[v])v='R';
+ if(v==='R'){cCons=null;cOp=Math.max(0,cOp-dt/140);if(cOp<=0)cLad=null}
+ else if(LAD[v]){cCons=null;if(cLad!==v){cOp=cLad&&cOp>.34?.36:Math.min(cOp,.1);cLad=v}const cp=CAP[v],mx=cp?(visSpan<cp[0]?cp[1]:cp[2]):1;cOp=cOp>mx?Math.max(mx,cOp-dt/150):Math.min(mx,cOp+dt/(v==='S'?280:130))}
+ else{cCons=v;cOp=Math.max(.12,cOp-dt/220)}
+ let name=null;if(cCons)name=cCons;else if(cLad&&cOp>.02){const l=LAD[cLad];name=l[Math.min(l.length-1,Math.floor(cOp*l.length))]}
+ if(name!==cCur){cPrev=cCur;cCur=name;cAt=now}const al=Math.min(1,(now-cAt)/50),M=F.mouth;
+ if(al<1&&cPrev&&spr[cPrev]){ctx.globalAlpha=cCur?1:1-al;ctx.drawImage(spr[cPrev],M.x,M.y,M.w,M.h)}
+ if(cCur&&spr[cCur]){ctx.globalAlpha=al;ctx.drawImage(spr[cCur],M.x,M.y,M.w,M.h)}ctx.globalAlpha=1}
+function frame(now){const dt=Math.min(100,now-lastT);lastT=now;
+ if(now>nextBlink){blinkT=now;nextBlink=now+2200+Math.random()*3800}const bt=now-blinkT;
+ const quiet=!speaking&&!gCur;swayA+=((quiet?1:0)-swayA)*(1-Math.exp(-dt/(quiet?900:160)));const t=now/1000,a=swayA;
+ const rot=a*.006*Math.sin(t*.9),dx=a*3*Math.sin(t*.55+1),dy=a*2.2*Math.sin(t*1.25),sc=1.025+a*.004*Math.sin(t*1.25);
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.translate(F.w/2+dx,F.h*.62+dy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-F.w/2,-F.h*.62);
+ if(fw.classList.contains('me')&&!gCur&&now>gNext){gNext=now+5500+Math.random()*4500;gesture('listen')}
+ if(base)ctx.drawImage(base,0,0,F.w,F.h);
+ if(gCur){const v=gCur,d=v.duration||5,ct=v.currentTime;let al=Math.min(1,(now-v._in)/180,(d-ct)/.22);if(v._out)al=Math.min(al,1-(now-v._out)/160);
+  if(v.ended||al<=0){v.pause();gCur=null}else{ctx.globalAlpha=al;ctx.drawImage(v,0,0,F.w,F.h);ctx.globalAlpha=1}}
+ const gHide=gCur&&!gCur._out;if(!gHide)comicMouth(now,dt);
+ if(!gHide&&eyes&&bt<180){ctx.globalAlpha=1;ctx.drawImage(bt<45||bt>=130?(eyesH||eyes):eyes,F.eyes.x,F.eyes.y,F.eyes.w,F.eyes.h)}
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const smile=ms=>{smileUntil=performance.now()+ms};
+
+/* ---------- her voice: recorded clips with a timing track for the mouth ---------- */
+const au=new Audio();au.preservesPitch=true;let speakTok=0,speakRes=null,skipNow=false;
+function speak(name,rate){return new Promise(res=>{const tr=T[name];const tok=++speakTok;if(speakRes){const r0=speakRes;speakRes=null;r0()}if(!tr||skipNow){res();return}speakRes=res;
+ au.muted=false;au.src='a/'+name+'.mp3';au.playbackRate=(rate||1)*(window.__fast||1);au.preservesPitch=true;gStop();fw.classList.remove('me');turnUI('she');
+ const tick=()=>{if(tok!==speakTok)return;const t=au.currentTime*1000*1+55;let v='R',sp=0;for(let i=0;i<tr.v.length;i++){if(tr.v[i][0]<=t){v=tr.v[i][1];sp=(tr.v[i+1]?tr.v[i+1][0]:tr.d)-tr.v[i][0]}else break}
+  speaking=!au.paused;visNow=au.paused?'R':v;visSpan=sp;if(!au.ended&&!au.paused||au.currentTime===0)requestAnimationFrame(tick)};
+ const end=()=>{if(tok!==speakTok)return;clearTimeout(wd);turnUI('');visNow='R';speaking=false;au.onended=au.onerror=au.onpause=null;speakRes=null;res()};
+ /* she can never get stuck: if the phone pauses her voice (the microphone closing can do that) she resumes, and a line that does not finish in time is passed over */
+ let again=0;const wd=setTimeout(end,tr.d/((rate||1)*(window.__fast||1))+4500);
+ au.onpause=()=>{if(tok!==speakTok||au.ended||again>=3)return;again++;setTimeout(()=>{if(tok===speakTok&&au.paused&&!au.ended)au.play().then(()=>requestAnimationFrame(tick)).catch(()=>{})},220)};
+ au.onended=end;au.onerror=end;au.play().then(()=>requestAnimationFrame(tick)).catch(end)})}
+const hush=()=>{speakTok++;au.pause();visNow='R';speaking=false;if(speakRes){const r=speakRes;speakRes=null;r()}};
+const unlockAudio=()=>{try{au.src='a/z_dui.mp3';au.muted=true;const p=au.play();p&&p.then(()=>{if(au.muted){au.pause();au.muted=false}}).catch(()=>{au.muted=false})}catch(e){}};
+
+/* ---------- Pangpang, the senior student: he shows how a turn works ---------- */
+const pa=new Audio();let paRes=null;
+function Pd(k){return new Promise(res=>{if(skipNow){res();return}const el=$('panda');let iv=null,open=false;const fin=()=>{clearInterval(iv);$('pm1').style.display='none';$('pm0').style.display='';el.classList.remove('on');turnUI('');pa.onended=pa.onerror=null;paRes=null;setTimeout(res,skipNow?0:350)};
+ paRes=fin;setTimeout(()=>{if(paRes===fin)fin()},8000);turnUI('pd');el.classList.add('on');pa.src='a/p_'+k+'.mp3';pa.playbackRate=window.__fast||1;pa.onended=fin;pa.onerror=fin;
+ setTimeout(()=>{if(paRes!==fin)return;pa.play().then(()=>{iv=setInterval(()=>{open=!open;$('pm1').style.display=open?'':'none';$('pm0').style.display=open?'none':''},130)}).catch(fin)},450)})}
+let AC=null;const ding=()=>new Promise(r=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[[660,0],[990,.13]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.25)})}catch(e){}setTimeout(r,380)});
+/* ---------- board and helpers ---------- */
+const P=()=>LS.get('p',{});
+const zpy=k=>PYX[k]||(k.startsWith('g_')?CN[k.slice(2)][2]:k.startsWith('age')?L.zp[k].replace(/ /g,' '):k.startsWith('c_')?'wǒ shì '+CN[k.slice(2)][2]+' rén':L.zp[k]);
+const ztr=k=>{const i=lang==='de'?0:1;if(TRX[k])return TRX[k][i];if(/^n\d/.test(k))return k.slice(1);if(k.startsWith('g_'))return CN[k.slice(2)][i];if(k.startsWith('age'))return lang==='de'?'Ich bin '+k.slice(3)+' Jahre alt':'I am '+k.slice(3)+' years old';if(k.startsWith('c_')){const c=CN[k.slice(2)];return lang==='de'?'Ich komme aus '+(c[0]==='Niederlande'?'den Niederlanden':c[0]==='Schweiz'?'der Schweiz':c[0]==='Türkei'?'der Türkei':c[0]==='USA'?'den USA':c[0]):'I am from '+(c[1]==='Netherlands'||c[1]==='USA'?'the ':'')+c[1]}return ''};
+const line=k=>k==='name'?{hz:'我叫 '+esc(P().name),py:'wǒ jiào '+esc(P().name),tr:lang==='de'?'Ich heiße '+esc(P().name):'My name is '+esc(P().name)}:{hz:L.z[k],py:zpy(k),tr:ztr(k)};
+const PTR={name:['Ich heiße Pangpang','My name is Pangpang'],age:['Ich bin fünf Jahre alt','I am five years old'],c:['Ich komme aus China','I am from China']},PPY={name:'wǒ jiào Pàngpang',age:'wǒ wǔ suì',c:'wǒ shì Zhōngguó rén'};
+const boardP=(pk,q)=>{$('board').innerHTML=(q?'<div class="q"><b>'+L.z[q]+'</b> '+zpy(q)+'</div>':'')+'<div class="tr">'+U.pd+'</div><div class="hz">'+L.p[pk]+'</div><div class="py">'+PPY[pk]+'</div><div class="tr">'+PTR[pk][lang==='de'?0:1]+'</div>'};
+const toneOf=p=>/[āēīōūǖ]/.test(p)?1:/[áéíóúǘ]/.test(p)?2:/[ǎěǐǒǔǚ]/.test(p)?3:/[àèìòùǜ]/.test(p)?4:0;
+const toneSvg=t=>t?'<svg viewBox="0 0 44 28" style="width:44px;height:28px;vertical-align:middle;margin-left:8px"><path d="'+['','M4 7 L40 7','M4 23 L40 6','M4 9 L17 23 L40 7','M4 5 L40 24'][t]+'" fill="none" stroke="#b23b2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+const board=(k,q)=>{const a=line(k);const one=!q&&[...L.z[k]||''].length===1;$('board').innerHTML=(q?'<div class="q"><b>'+L.z[q]+'</b> '+zpy(q)+'</div><div class="tr">'+U.you+'</div>':'')+'<div class="'+(one?'big1':'hz')+'">'+a.hz+'</div><div class="py">'+a.py+(one?toneSvg(toneOf(a.py)):'')+'</div><div class="tr">'+a.tr+'</div>'};
+const turnUI=m=>{const t=$('turn');t.className=m||'';t.textContent=m==='she'?U.tShe:m==='pd'?U.tPd:m==='you'?U.tYou:''};
+const sub=t=>{$('sub').textContent=t||''};const st=t=>{$('st').textContent=t||''};
+const H=async k=>{sub(L.h[k][lang]);await speak('h_'+k+'_'+lang);await wait(skipNow?0:250)};
+const Z=async(k,rate)=>{await speak('z_'+k,rate);await wait(skipNow?0:300)};
+const model=k=>k==='name'?'wojiao':k;
+
+/* ---------- listening: the phone's own speech recognition, with tap buttons as a fallback ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let tapMode=!SR,toldNoMic=false,turnRes=null;
+const FZ=s=>s.replace(/^([zcs])h/,'$1').replace(/ng$/,'n').replace(/^n/,'l').replace(/v/,'u');
+const syl=t=>{try{return pinyinPro.pinyin(t,{type:'array',toneType:'none',nonZh:'removed'}).map(FZ)}catch(e){return []}};
+const score=(said,target)=>{let i=0;for(const s of said){if(i<target.length&&s===target[i])i++}let set=0;for(const x of target)if(said.includes(x))set++;return Math.max(i,set*.8)/target.length};
+function hear(target,ms=13000,free=false){return new Promise(async res=>{await ding();if(skipNow){res('skip');return}let done=false,r=null,best=0,txt='',got=false,sil=null,restarts=0;const t0=performance.now();
+ const fin=v=>{if(done)return;done=true;clearTimeout(to);clearTimeout(sil);turnRes=null;turnUI('');fw.classList.remove('me');$('ctl').classList.add('hide');st('');try{r&&r.abort()}catch(e){}if(r)setTimeout(()=>res(v),400);else res(v)};
+ turnRes=fin;turnUI('you');fw.classList.add('me');gNext=performance.now()+1500+Math.random()*1500;$('ctl').classList.remove('hide');$('b-again').textContent=U.again;$('b-ok').textContent=U.said;$('heard').textContent='';
+ st(tapMode?U.tap:U.listen);const to=setTimeout(()=>fin(tapMode?'wait':(free||best>=.6?'ok':'no')),tapMode?600000:ms);
+ /* the channel stays open: a right answer ends the turn after a short beat, anything else only after 2.6 s of silence */
+ const quiet=()=>{clearTimeout(sil);sil=setTimeout(()=>fin(free||best>=.6?'ok':'no'),best>=.6?700:2600)};
+ if(!tapMode){try{r=new SR();r.lang='zh-CN';r.interimResults=true;r.maxAlternatives=5;r.continuous=true;
+  r.onresult=e=>{got=true;for(let i=0;i<e.results.length;i++)for(let j=0;j<e.results[i].length;j++){const t=e.results[i][j].transcript;const sc=score(syl(t),target);if(sc>=best){best=sc;txt=t}}
+   let py='';try{py=pinyinPro.pinyin(txt,{nonZh:'removed'})}catch(e){}$('heard').textContent=U.heard+txt+(py?' · '+py:'');quiet()};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){tapMode=true;fin('nomic')}else if(e.error!=='no-speech'&&e.error!=='aborted'){tapMode=true;fin('nomic')}};
+  r.onend=()=>{if(done)return;if(best<.6&&restarts<3&&performance.now()-t0<ms-2500){restarts++;try{r.start();return}catch(e){}}quiet()};r.start()}catch(e){tapMode=true;st(U.tap)}}})}
+$('b-ok').onclick=()=>turnRes&&turnRes('ok');$('b-again').onclick=()=>turnRes&&turnRes('again');
+$('skip').onclick=()=>{skipNow=true;hush();gStop();pa.pause();if(paRes)paRes();if(turnRes)turnRes('skip');if(formRes)formRes(null);setTimeout(()=>{skipNow=false},350)};
+const praise=async()=>{smile(1600);const k=['henhao','dui','feichang'][Math.floor(Math.random()*3)];$('board').insertAdjacentHTML('beforeend','<div class="tr" style="color:#2f7d4f;font-weight:700">✓ '+L.z[k]+'</div>');await Z(k);if(Math.random()<.45)await G('praise',2600)};
+/* the student's turn: target line k, she can model it again; two tries, then she moves on kindly */
+async function turn(k){const target=syl(k==='name'?'我叫':L.z[k]);let tries=0;
+ while(true){const r=await hear(target);if(r==='skip')return;
+  if(r==='ok'){await praise();return}
+  if(r==='nomic'){if(!toldNoMic){toldNoMic=true;await G('nohear',3000);await H('nomic')}continue}
+  if(r==='again'||r==='wait'){await Z(model(k),.8);continue}
+  tries++;if(tries>=2){await H('ok');await G('cheer',2800);return}
+  await H('almost');await Z(model(k),.8)}}
+let youN=0;
+/* one small step: she explains, says it twice, Pangpang shows it, then the student */
+async function item(k,hk,o={}){sub('');board(k);await H(hk);await Z(k);await Z(k,.8);if(o.g)await G(o.g,4200);if(o.p)await Pd(o.p===true?k:o.p);if(youN++<2)await H('you');await turn(k)}
+/* a free try: she listens but does not judge (the phone cannot hear tones) */
+async function free(k){const r=await hear(syl(L.z[k]),7000,true);if(r==='again'||r==='wait'){await Z(k,.8);return free(k)}if(r!=='skip')smile(1200)}
+async function tones(){sub('');$('board').innerHTML='<div class="hz">mā · má · mǎ · mà</div>';await H('t_intro');
+ for(const n of [1,2,3,4]){board('ma'+n);await H('t'+n);await Z('ma'+n);await Z('ma'+n,.85)}
+ await H('t_p');sub('');for(const n of [1,2,3,4]){board('ma'+n);await Pd('ma'+n)}
+ await H('t_you');sub('');for(const n of [1,2,3,4]){board('ma'+n);await Z('ma'+n);await free('ma'+n)}
+ await Z('henhao');await H('t_end')}
+/* writing one character: 人 was once a picture; most characters are little puzzles instead */
+const HWL=(c,ok,err)=>fetch('../tools/handwriting/c/u'+c.codePointAt(0).toString(16)+'.json').then(r=>r.json()).then(ok).catch(err);
+/* the same four steps as the handwriting trainer: stroke order -> tracing -> one stroke missing -> from memory */
+async function writeRen(){sub('');const b=$('board'),de=lang==='de',LB=de?['Zuschauen','Nachmalen','1 Strich fehlt','Aus dem Kopf']:['Watch','Trace','1 stroke missing','From memory'];
+ b.innerHTML='<div id="wsteps"></div><div id="pad"><div id="hw"></div><canvas id="wcv"></canvas></div><div class="py">rén'+toneSvg(2)+' <span class="tr">· '+ztr('ren')+'</span></div><div id="wbtn"></div>';
+ const W=220,chips=i=>{$('wsteps').innerHTML=LB.map((t,j)=>'<span class="'+(j<i?'done':j===i?'on':'')+'">'+(j+1)+' '+t+'</span>').join('')};
+ let w=null;try{w=HanziWriter.create('hw','人',{width:W,height:W,padding:14,showCharacter:false,showOutline:false,strokeAnimationSpeed:.7,delayBetweenStrokes:400,strokeColor:'#000',outlineColor:'#d9cfbd',drawingColor:'#000',drawingWidth:16,highlightColor:'#c0533e',charDataLoader:HWL,leniency:1.5})}catch(e){}
+ const btns=l=>{const el=$('wbtn');el.innerHTML='';l.forEach(([t,fn,cls])=>{const x=document.createElement('button');x.textContent=t;if(cls)x.className=cls;x.onclick=fn;el.appendChild(x)})};
+ const anim=()=>new Promise(r=>{if(!w||skipNow){r();return}let d=false;const f=()=>{if(!d){d=true;r()}};try{w.hideCharacter();w.animateCharacter({onComplete:f})}catch(e){f()}setTimeout(f,7000)});
+ /* the student's turn at the pad: ends when the strokes are right, on Weiter, on skip, or after 90 s */
+ const padTurn=setup=>new Promise(r=>{if(!w||skipNow){r();return}let d=false;const f=()=>{if(!d){d=true;turnRes=null;turnUI('');btns([]);try{w.cancelQuiz()}catch(e){}r()}};turnRes=f;turnUI('you');ding();setup(f);setTimeout(f,90000)});
+ const next=de?'Weiter →':'Next →';
+ chips(0);await H('w_intro');await Z('ren');await clip('ren');await H('w_slow');if(w)w.showOutline();await anim();await H('w_order');await anim();
+ chips(1);await H('w_you');await padTurn(f=>{const q=()=>w.quiz({showHintAfterMisses:2,onComplete:()=>setTimeout(f,700)});w.hideCharacter();w.showOutline();q();btns([[de?'↻ Nochmal zeigen':'↻ Show again',async()=>{try{w.cancelQuiz()}catch(e){}await anim();w.hideCharacter();q()}],[next,f]])});
+ chips(2);await H('w_fade');await padTurn(f=>{w.hideCharacter();w.hideOutline();w.quiz({quizStartStrokeNum:1,showHintAfterMisses:3,onComplete:()=>setTimeout(f,700)});btns([[de?'💡 Umriss zeigen':'💡 Show outline',()=>w.showOutline()],[next,f]])});
+ chips(3);await H('w_mem');
+ if(w&&!skipNow){w.hideCharacter();w.hideOutline();const cv=$('wcv'),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=W*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);let S=[],cur=null;
+  const draw=()=>{c.clearRect(0,0,W,W);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#000';c.lineWidth=9;S.forEach(s=>{c.beginPath();s.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(s.length===1)c.lineTo(s[0][0]+.1,s[0][1]);c.stroke()})};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};cv.style.pointerEvents='auto';
+  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}cur=[pt(e)];S.push(cur);draw();e.preventDefault()};cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));draw();e.preventDefault()};cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+  await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;turnRes=null;r()}};turnRes=f;turnUI('you');ding();btns([[de?'Löschen':'Clear',()=>{S=[];draw()}],[de?'Vergleichen ↻':'Compare ↻',f,'ok']]);setTimeout(f,90000)});
+  turnUI('');cv.style.pointerEvents='none';w.updateColor('strokeColor','rgba(192,83,62,.6)');w.showCharacter();$('wsteps').innerHTML='<span class="on">'+(de?'Deine Striche (schwarz) auf dem Vorbild (rot)':'Your strokes (black) on the model (red)')+'</span>';btns([]);await wait(skipNow?0:2600)}
+ smile(1500);await H('w_done');await G('praise',2600);
+ sub('');b.innerHTML='<div class="hz">女 <span style="color:#6f675b">+</span> 马 <span style="color:#6f675b">=</span> <span style="color:#b23b2e">妈</span></div><div class="py">nǚ + mǎ = mā</div><div class="tr">'+(de?'Frau + Pferd (Klang) = Mama':'woman + horse (sound) = mum')+'</div>';await H('w_puzzle');await wait(skipNow?0:800)}
+async function shishi(){sub('');$('board').innerHTML='<div class="hz">十 <span style="color:#6f675b">≠</span> 是</div><div class="py">shí'+toneSvg(2)+' &nbsp; shì'+toneSvg(4)+'</div><div class="tr">'+(lang==='de'?'zehn ≠ bin · ist':'ten ≠ am · is')+'</div>';
+ await H('s_intro');await Z('n10');await Z('shi');await Z('n10',.85);await Z('shi',.85);
+ board('twister');await H('s_tw');await Z('twister');await Z('twister',.8);await Pd('twister');await H('s_you');sub('');await free('twister')}
+async function listenOnly(k,hk){sub('');board(k);await H(hk);await Z(k);await Z(k,.8)}
+async function ask(q,k){sub('');board(k,q);await Z(q);await turn(k)}
+async function dialog(q,k,pk){await H('d_p');sub('');boardP(pk,q);await Z(q);await Pd(pk);await Z('dui');await H('d_you');await ask(q,k)}
+/* ---------- small forms for the first questions ---------- */
+let formRes=null;
+function form(kind){return new Promise(res=>{const f=$('form');f.classList.remove('hide');const fin=v=>{formRes=null;f.classList.add('hide');f.innerHTML='';res(v)};formRes=fin;
+ if(kind==='c'){f.innerHTML=Object.keys(CN).map(c=>'<button class="c" data-c="'+c+'">'+CN[c][lang==='de'?0:1]+'</button>').join('')+'<button class="c" data-c="xx">'+U.other+'</button>';f.querySelectorAll('button').forEach(b=>b.onclick=()=>fin(b.dataset.c))}
+ else{f.innerHTML='<input id="fi" '+(kind==='age'?'type="number" inputmode="numeric" min="3" max="99"':'type="text" autocapitalize="words" maxlength="20"')+' placeholder="'+(kind==='age'?U.age:U.name)+'"><button class="big" id="fo">'+U.ok+'</button>';
+  const go=()=>{const v=$('fi').value.trim();if(v)fin(v)};$('fo').onclick=go;$('fi').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{try{$('fi').focus()}catch(e){}},50)}})}
+function choice(a,b){return new Promise(res=>{const f=$('form');f.classList.remove('hide');f.innerHTML='<button class="big" style="flex:1">'+a+'</button><button style="flex:1">'+b+'</button>';const bs=f.querySelectorAll('button');const fin=v=>{f.classList.add('hide');f.innerHTML='';res(v)};bs[0].onclick=()=>fin(true);bs[1].onclick=()=>fin(false)})}
+
+/* ---------- the lesson ---------- */
+async function intake(){$('board').innerHTML='<div class="hz">你好！</div><div class="py">nǐ hǎo</div>';
+ await G('hello',4500);let p={};
+ while(!p.name){await H('intro');p.name=await form('name')}
+ while(!p.age){await H('age');const a=parseInt(await form('age'));if(a)p.age=Math.max(3,Math.min(99,a))}
+ while(!p.c){await H('from');p.c=await form('c')}
+ LS.set('p',p);sub('')}
+async function lesson(){const p=P(),q=p.age<=12?'jisui':'duoda',ak='age'+p.age,ck='c_'+p.c;let part=1;youN=0;
+ /* how it works, shown once with Pangpang */
+ await H('how');sub('');board('nihao');await Z('nihao');await Pd('nihao');await Z('henhao');await H('how2');
+ /* part 1: hello and my name */
+ await item('nihao','i_nihao',{g:'hello'});
+ await tones();
+ await item('wo','i_wo',{p:true});await item('jiao','i_jiao',{p:true});await item('wojiao','i_wojiao',{p:true});
+ await H('v_name');await clip('name');
+ await H('i_name_p');sub('');boardP('name');await Pd('name');await H('i_name');board('name');await Z('wojiao',.82);await turn('name');
+ await item('ni','i_ni',{p:true});await listenOnly('nijiao','i_q_name');await dialog('nijiao','name','name');
+ await writeRen();
+ await G('praise',2600);await H('end1');
+ if(await choice(U.yes,U.no)){part=2;
+  /* part 2: my age */
+  await item('n'+p.age,'i_num');await item('sui','i_sui',{p:true});await item(ak,'i_age');
+  await H('i_age_p');sub('');boardP('age');await Pd('age');await listenOnly(q,'i_q_age');await dialog(q,ak,'age');
+  if(p.c!=='xx'){await G('praise',2600);await H('end2');
+   if(await choice(U.yes,U.no)){part=3;
+    /* part 3: where I am from */
+    await item('shi','i_shi',{p:true});await shishi();await item('g_'+p.c,'i_guo');await item('ren','i_ren',{p:true});await item(ck,'i_ca');
+    await H('i_c_p');sub('');boardP('c');await Pd('c');await listenOnly('naguo','i_q_c');await dialog('naguo',ck,'c')}}}
+ /* everything learned so far as one small conversation */
+ if(part>1){await H('all');sub('');board('nihao');await Z('nihao');await turn('nihao');await ask('nijiao','name');await ask(q,ak);if(part>2)await ask('naguo',ck)}
+ sub('');board('liu');await Z('liu');await G('six',4500);await H('m_666');LS.set('done',(LS.get('done',0)||0)+1);
+ await item('zaijian','i_zaijian',{p:true,g:'hello'});
+ await H('bye');await G('heart',4000);sub('');st(U.done);
+ while(true){if(await choice(U.song,U.lesson)){await song()}else{st('');return lesson()}}}
+const VID={song:['../media/keledi/sing-along.mp4','../media/keledi/poster.jpg'],name:['v/name.mp4','v/name.jpg'],ren:['v/ren.mp4','v/ren.jpg']};
+function vid(k){return new Promise(res=>{const v=$('mvv');v.muted=false;if(!v.src.endsWith(VID[k][0].replace('../',''))){v.poster=VID[k][1];v.src=VID[k][0]}$('mv').classList.add('on');try{v.currentTime=0}catch(e){}const fin=()=>{v.pause();$('mv').classList.remove('on');v.onended=null;v.controls=false;res()};v.onended=fin;$('mvx').onclick=fin;v.play().catch(()=>{v.controls=true})})}
+const song=()=>vid('song');
+/* her kick clips inside the lesson: shown straight away the first time, offered as a button on later visits */
+async function clip(k){if(skipNow)return;sub('');if((LS.get('done',0)||0)>0&&!(await choice(lang==='de'?'🎬 Video ansehen':'🎬 Watch the clip',lang==='de'?'Weiter →':'Next →')))return;await vid(k)}
+$('songb').onclick=()=>{hush();song()};
+window.__nh={writeRen,tones,shishi,clip};
+let running=false;
+async function begin(withSong){if(!unlocked){$('pw').focus();return}if(running)return;running=true;U=UI[lang];document.documentElement.lang=lang;unlockAudio();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}try{pa.src='a/p_wo.mp3';pa.muted=true;const q=pa.play();q&&q.then(()=>{pa.pause();pa.muted=false}).catch(()=>{pa.muted=false})}catch(e){}$('gate').classList.add('hide');
+ if(withSong)await song();else{try{const v=$('mvv');v.muted=true;const q=v.play();q&&q.then(()=>{v.pause();v.muted=false}).catch(()=>{v.muted=false})}catch(e){}}
+ if(!LS.get('p',null))await intake();else{await G('hello',4000)}
+ await lesson()}
+$('glang').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;LS.set('lang',lang);begin(true)});
+$('gstart').onclick=()=>begin(false);$('gsong').onclick=()=>begin(true);
+$('gnew').onclick=()=>{LS.del('p');gateUI()};
+})();
+</script></body></html>
