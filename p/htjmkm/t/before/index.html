@@ -44,7 +44,7 @@ canvas{max-width:100%;background:#fff;border:1px solid var(--line);border-radius
 <div class="wrap">
  <div>
   <div id="stage"><img id="face" src="../face/c/base.jpg" alt="Kē Lèdí"><video id="gv" playsinline muted></video><div id="cap"></div></div>
-  <p class="mut" style="margin-top:6px">Nod, head tilt, wow and oops are simple placeholder movements until her real clips are made.</p>
+  
  </div>
  <div>
   <div class="steps" id="steps"></div>
@@ -60,18 +60,19 @@ const face=$('face'),gv=$('gv'),cap=$('cap');
 function playSound(n,delay=0){return new Promise(r=>{setTimeout(()=>{const a=A(n);a.onended=r;a.onerror=r;a.play().catch(r)},delay)})}
 function move(cls){face.classList.remove('nod','tilt','wow','oops');void face.offsetWidth;face.classList.add(cls)}
 function clip(name){return new Promise(r=>{gv.src='../face/c/g_'+name+'.mp4';gv.currentTime=0;gv.classList.add('on');gv.onended=()=>{gv.classList.remove('on');r()};gv.play().catch(()=>{gv.classList.remove('on');r()})})}
+async function act(c,snd,ms){const p=clip(c);await playSound(snd,ms);await p}
 function caption(t){cap.innerHTML=t;cap.classList.toggle('on',!!t)}
 
 /* the reactions: what she does, what it means, the real Chinese word behind it */
 const R=[
- {id:'yes',show:async()=>{move('nod');await playSound('en_yes',250)},mean:'Yes / OK',emo:'👍',hz:'嗯',py:'ǹg (falling)',en:'"yes, mm-hm". Said with the mouth closed.'},
- {id:'huh',show:async()=>{move('tilt');await playSound('en_huh',350)},mean:'Huh? Say again',emo:'❓',hz:'嗯？',py:'ńg? (rising)',en:'"pardon?". In Chinese this is polite, not rude.'},
+ {id:'yes',show:()=>act('nod','en_yes',450),mean:'Yes / OK',emo:'👍',hz:'嗯',py:'ǹg (falling)',en:'"yes, mm-hm". Said with the mouth closed.'},
+ {id:'huh',show:()=>act('tilt','en_huh',600),mean:'Huh? Say again',emo:'❓',hz:'嗯？',py:'ńg? (rising)',en:'"pardon?". In Chinese this is polite, not rude.'},
  {id:'think',show:async()=>{const c=clip('think');await playSound('en_think',900);await c},mean:'Let me think',emo:'🤔',hz:'嗯……',py:'ng… (long, level)',en:'"hmm, let me think".'},
- {id:'wow',show:async()=>{move('wow');await playSound('wa',150)},mean:'Wow!',emo:'🤩',hz:'哇',py:'wā',en:'"wow!"'},
- {id:'oops',show:async()=>{move('oops');await playSound('aiya',150)},mean:'Oops / oh no',emo:'😅',hz:'哎呀',py:'āiyā',en:'"oops, oh dear". She also says it about her own mistakes.'},
+ {id:'wow',show:()=>act('wow','wa',600),mean:'Wow!',emo:'🤩',hz:'哇',py:'wā',en:'"wow!"'},
+ {id:'oops',show:()=>act('oops','aiya',700),mean:'Oops / oh no',emo:'😅',hz:'哎呀',py:'āiyā',en:'"oops, oh dear". She also says it about her own mistakes.'},
  {id:'cheer',show:async()=>{const c=clip('jiayou');await playSound('hum_jiayou',1400);await c},mean:'Go for it!',emo:'💪',hz:'加油',py:'jiāyóu',en:'"come on, you can do it". The fist goes with it.'},
- {id:'agree',show:async()=>{move('nod');await playSound('duiduidui',200)},mean:'Right, exactly',emo:'✅',hz:'对对对',py:'duì duì duì',en:'"right, right". Repeating is warm, not impatient.'},
- {id:'oh',show:async()=>{move('nod');await playSound('o',200)},mean:'Oh, I see',emo:'💡',hz:'哦',py:'ò',en:'"oh, I get it".'}
+ {id:'agree',show:()=>act('nod','duiduidui',400),mean:'Right, exactly',emo:'✅',hz:'对对对',py:'duì duì duì',en:'"right, right". Repeating is warm, not impatient.'},
+ {id:'oh',show:()=>act('nod','o',400),mean:'Oh, I see',emo:'💡',hz:'哦',py:'ò',en:'"oh, I get it".'}
 ];
 
 const STEPS=[['hello','1 · Hello without words'],['guess','2 · What does she mean?'],['hum','3 · Hum it back'],['hands','4 · Hand signs'],['air','5 · The napkin test']];

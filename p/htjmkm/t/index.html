@@ -155,7 +155,9 @@ const fw=$('fw');
 const GV={};let gCur=null,gA=0,gNext=0,gWant=null,swayA=0;const G=F.g||{};
 const gLoad=n=>{if(GV[n])return GV[n];const v=document.createElement('video');v.src=FD+n;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';GV[n]=v;return v};
 (G.listen||[]).forEach(gLoad);setTimeout(()=>{const all=[...new Set(Object.values(G).flat())];let i=0;const nx=()=>{if(i<all.length){const v=gLoad(all[i++]);if(v.readyState>=3)nx();else{v.addEventListener('canplaythrough',nx,{once:true});v.addEventListener('error',nx,{once:true});v.load()}}};nx()},2500);
-function gesture(kind){const l=G[kind];if(!l||!l.length||gCur||speakMix||!LS.get('tgest',true))return false;const gf=l[Math.floor(Math.random()*l.length)],v=gLoad(gf);if(v.readyState<2)return false;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});/* sounds that match her mouth: an open laugh only where the mouth opens wide (thumbs-up); closed-mouth hums where she smiles with lips closed, timed to when the hand sign is formed */const GS={'g_praise1.mp4':[()=>'laugh'+(1+Math.floor(Math.random()*4)),1100],'g_heart.mp4':[()=>'hum_heart',1400],'g_peace.mp4':[()=>'hum_peace',850],'g_six.mp4':[()=>'hum_six',1150],'g_jiayou.mp4':[()=>'hum_jiayou',1400],'g_no.mp4':[()=>'hum_no',1150]};const gs=GS[gf];if(gs&&LS.get('tlaugh',true)){const la=new Audio('a/'+gs[0]()+'.mp3');la.volume=.85;setTimeout(()=>{if(gCur===v)la.play().catch(()=>{})},gs[1])}return true}
+let gLast='';
+function gesture(kind){const l=G[kind];if(!l||!l.length||gCur||speakMix||!LS.get('tgest',true))return false;const pool=l.length>1?l.filter(f=>f!==gLast):l,gf=pool[Math.floor(Math.random()*pool.length)],v=gLoad(gf);gLast=gf;   // never the same clip twice in a row
+if(v.readyState<2)return false;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});/* sounds that match her mouth: an open laugh only where the mouth opens wide (thumbs-up); closed-mouth hums where she smiles with lips closed, timed to when the hand sign is formed */const GS={'g_praise1.mp4':[()=>'laugh'+(1+Math.floor(Math.random()*4)),1100],'g_heart.mp4':[()=>'hum_heart',1400],'g_peace.mp4':[()=>'hum_peace',850],'g_six.mp4':[()=>'hum_six',1150],'g_jiayou.mp4':[()=>'hum_jiayou',1400],'g_no.mp4':[()=>'hum_no',1150],'g_wow.mp4':[()=>'wa',600],'g_oops.mp4':[()=>'aiya',700],'g_nod.mp4':[()=>'enen',450],'g_tilt.mp4':[()=>'en_huh',600]};const gs=GS[gf.split('/').pop()];if(gs&&LS.get('tlaugh',true)){const la=new Audio('a/'+gs[0]()+'.mp3');la.volume=.85;setTimeout(()=>{if(gCur===v)la.play().catch(()=>{})},gs[1])}return true}
 const gStop=()=>{if(gCur&&!gCur._out)gCur._out=performance.now()};
 let introDone=false;$('go').addEventListener('click',()=>{introDone=true});
 [3000,5000,7500,10000].forEach(ms=>setTimeout(()=>{if(!introDone&&!gCur&&gesture('hello'))introDone=true},ms));
@@ -245,7 +247,7 @@ const setCur=(h,py,en)=>{CUR={h,py,en,de:(TRC[h]||{}).de};peek()};
 document.querySelectorAll('.shows button').forEach(b=>b.onclick=()=>{SHOW[b.dataset.s]=!SHOW[b.dataset.s];LS.set('tshow',SHOW);peek()});
 /* praise: plain words at first, then street Chinese as the streak grows; every slang word comes with a small card so it is taught, not just said */
 let lastSl='';
-async function praiseG(c){await praise(c);await gPlay(/[牛六]/.test($('say').textContent)?'six':'praise',.6)}
+async function praiseG(c,wow){if(wow){await gPlay('wow',1);await praise(c);return}if(!c&&Math.random()<.6){await gPlay('yes',1);return}await praise(c);await gPlay(/[牛六]/.test($('say').textContent)?'six':'praise',.45)}
 async function praise(clean){const lv=!clean?0:S.streak>=4?3:S.streak>=2?2:1;
  if(!clean||Math.random()<.35){await say(pickOf(clean?['good1','good3','good4','good5']:['good2','good1']));return}
  const pool=T.sl.filter(x=>x.lv<=lv&&x.lv>=lv-1&&x.k!==lastSl);const x=pickOf(pool);lastSl=x.k;const seen=S.slang=S.slang||{};seen[x.k]=(seen[x.k]||0)+1;
@@ -471,20 +473,20 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
   if(res.cmd==='mean'){help=Math.max(help,2);wrote=true;meant=true;board(x,{en:true});await meaning(x);continue}
   if(res.cmd==='next'){skipped=true;break}
   if(res.cmd==='none'){tries--;nones++;if(nones>=2){STOP=true;paused=true;return null}await say('nohear');gWant='nohear';continue}
-  if(res.cmd==='garbled'||(res.ok&&res.ratio<.3&&garbs<2)){garbs++;tries--;showHeard(res,x.w);SESS.garb++;await say(garbs>1?'nohear':'sayagain');skipSay=garbs<2;continue}   // the recogniser got nothing useful: not my mistake
+  if(res.cmd==='garbled'||(res.ok&&res.ratio<.3&&garbs<2)){garbs++;tries--;showHeard(res,x.w);SESS.garb++;if(garbs===1&&SESS.garb%2===1)await gPlay('oops',.7);await say(garbs>1?'nohear':'sayagain');skipSay=garbs<2;continue}   // the recogniser got nothing useful: not my mistake
   if(res.cmd==='garbled'){garbs++;tries--;if(garbs>=4){skipped=true;break}await say('nohear');continue}
   nones=0;
   if(firstOk===null)firstOk=res.ok.slice();showHeard(res,x.w);
   if(res.ratio>=PASS){pass=true;break}
   // not caught yet: one more help each time, like a teacher would
-  if(help===0){help=1;rate=Math.max(.55,rate-.1);if(await coach(x.w,res.ok))skipSay=true;else{await say('again');await gPlay(Math.random()<.5?'cheer':'no',.4)}continue}          // 1 again, slower, ears only
+  if(help===0){help=1;rate=Math.max(.55,rate-.1);if(res.ratio>=.6)await gPlay('almost',.5);if(await coach(x.w,res.ok))skipSay=true;else{await say('again');await gPlay(Math.random()<.5?'cheer':'no',.4)}continue}          // 1 again, slower, ears only
   if(help===1){help=2;wrote=true;board(x,{miss:res.ok});await say('look2');await coach(x.w,res.ok);continue}        // 2 she writes it out
   if(help===2){help=3;if(HELP()){meant=true;board(x,{miss:res.ok,en:true});await meaning(x)}await chunkDrill(x,it,res.ok,rate);if(STOP)return null;board(x,{});await say('whole');continue} // 3 piece by piece
   break}
  // always show the real sentence at the end, with what was missed
  board(x,{miss:res&&res.ok,en:true});
  st(pass?'✓ 很好':skipped?'→':'… 以后再练 · we come back to this');
- if(pass){nod();smile(1600);await praiseG(help===0&&tries===1&&res.ok.every(Boolean));if(!res.ok.every(Boolean))await coach(x.w,res.ok)}
+ if(pass){nod();smile(1600);const cl0=help===0&&tries===1&&res.ok.every(Boolean);await praiseG(cl0,cl0&&(review||(S.streak+1)%6===0));if(!res.ok.every(Boolean))await coach(x.w,res.ok)}
  else if(!skipped){await say('later')}
  // update what she knows
  const clean=pass&&help===0&&tries===1;const ss=S.sent[x.id]=S.sent[x.id]||{n:0,clean:0};ss.n++;if(clean)ss.clean++;
