@@ -71,6 +71,7 @@ function fitAll(){ document.querySelectorAll('.stagewrap').forEach(fit); if(!sho
 async function checkAudio(l,i){
   const k = `${l}/${String(i+1).padStart(2,'0')}`;
   if(window.NO_AUDIO) return false;
+  if(i>=MAIN.length || String(SLIDES[i]).startsWith('p-')){ audioOk[k]=false; return false; }  // route slides and personal slides have no talk audio
   if(k in audioOk) return audioOk[k];
   try{ const r = await fetch(`audio/${k}.mp3`,{method:'HEAD'}); audioOk[k] = r.ok; }catch(e){ audioOk[k]=false; }
   return audioOk[k];
