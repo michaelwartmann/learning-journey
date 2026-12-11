@@ -156,9 +156,9 @@ function ext(l,tip,pip){const w=l[0],d=(a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[
 function custom(l){const idx=ext(l,8,6),mid=ext(l,12,10),rin=ext(l,16,14),pin=ext(l,20,18);const th=Math.hypot(l[4].x-l[5].x,l[4].y-l[5].y)>Math.hypot(l[5].x-l[17].x,l[5].y-l[17].y)*.55;
  if(th&&pin&&!idx&&!mid&&!rin)return 'six';if(th&&idx&&!mid&&!rin&&!pin)return 'eight';return null}
 async function camStart(){if(camOn)return true;$('camst').textContent='Loading the hand reader (a few seconds)…';
- try{const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-  const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  rec=await v.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'},runningMode:'VIDEO',numHands:1});
+ try{const v=await import('./mp/vision_bundle.mjs');
+  const fs=await v.FilesetResolver.forVisionTasks(new URL('mp/wasm',location.href).href);
+  rec=await v.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetPath:'mp/gesture_recognizer.task'},runningMode:'VIDEO',numHands:1});
   const cam=$('cam');cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}});await cam.play();cam.style.display='block';camOn=true;
   $('camst').textContent='Camera on. It stays in this browser: no picture is saved or sent.';
   const loop=()=>{if(!camOn||!$('seen'))return;if(cam.readyState>=2){const r=rec.recognizeForVideo(cam,performance.now());let g=null;
@@ -170,7 +170,7 @@ function waitHand(list,fn){if(camOn)camWant={list,fn}}
 function camStop(){camOn=false;cancelAnimationFrame(camLoop);const c=$('cam');if(c&&c.srcObject){c.srcObject.getTracks().forEach(t=>t.stop());c.srcObject=null;c.style.display='none'}}
 let si=0;
 function hands(){si=0;$('panel').innerHTML=`<div class="card"><p>She shows a sign. You copy it with your hand. Some signs are the same everywhere, some are very Chinese, and one means something else in Germany.</p>
- <div class="note">The camera is optional and off until you switch it on. Your browser will ask first. The picture is read here in the browser and never leaves this device.</div>
+ <div class="note">The camera is optional and off until you switch it on. Your browser will ask first. How it works: this page downloads a small hand-reading program (Google's open-source MediaPipe) from this same website, once. Your browser then runs it itself. Each camera picture is turned into 21 dots on your hand, the dots into a sign, and the picture is thrown away. No picture, sound or result is sent anywhere, saved, or seen by anyone. You can check: it keeps working with the internet switched off after loading.</div>
  <div class="row" style="margin:8px 0"><button id="cb">📷 Use the camera</button><button id="cx">Camera off</button><span id="camst" class="mut"></span></div>
  <div class="row"><video id="cam" playsinline muted></video><span id="seen" class="mut"></span></div>
  <div id="hs"></div></div>`;
