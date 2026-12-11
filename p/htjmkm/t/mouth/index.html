@@ -21,6 +21,7 @@ button{font:inherit;border:1px solid var(--line);background:var(--card);color:va
 #holo .draw{stroke-dasharray:1600;stroke-dashoffset:1600}
 #stage.inside #holo .draw{animation:draw 2.4s ease forwards .3s}
 @keyframes draw{to{stroke-dashoffset:0}}
+#stage.real .draw-only{display:none}#stage:not(.real) .real-only{display:none}
 #say{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#ffe7f0;font:600 34px "Noto Serif SC",serif;text-shadow:0 0 12px #ff9ec4;pointer-events:none;opacity:0;transition:opacity .2s}
 #say small{display:block;font:500 15px "Noto Sans",sans-serif;color:#cfe8f2;text-shadow:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
@@ -38,7 +39,7 @@ label{font-size:14px}
 <header><a class="back" href="../">← her classroom</a><h1><b>柯乐笛</b> · inside the sound <span class="mut">(prototype)</span></h1></header>
 <div class="wrap">
  <div>
-  <div id="stage">
+  <div id="stage" class="real">
    <img id="photo" src="side.jpg" alt="Kē Lèdí">
    <svg id="holo" viewBox="0 0 420 420" aria-label="Kē Lèdí, transparent side view">
     <defs>
@@ -48,6 +49,8 @@ label{font-size:14px}
      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fc4"/><stop offset="1" stop-color="#d9578c"/></linearGradient>
      <radialGradient id="hit" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
     </defs>
+    <image class="real-only" href="glass.jpg" x="-147.3" y="-80" width="682.7" height="682.7"/>
+    <g class="draw-only">
     <!-- hair, behind everything: soft strands and her orange streak -->
     <g fill="none" stroke-linecap="round" filter="url(#glow)" opacity=".75">
      <path class="draw" d="M236 58 C170 52 112 92 100 160 C90 218 108 270 96 330 C90 360 98 392 92 420" stroke="#7fa6c8" stroke-width="2"/>
@@ -58,7 +61,7 @@ label{font-size:14px}
     <!-- star hair clip -->
     <path class="draw" d="M214 78 l5 10 11 1 -8 7 3 11 -11 -6 -10 6 3 -11 -8 -7 11 -1z" fill="none" stroke="#ff8a3d" stroke-width="1.6" filter="url(#glow)"/>
     <!-- the glass window around the mouth -->
-    <ellipse cx="262" cy="244" rx="108" ry="92" fill="url(#glass)"/>
+    <ellipse class="draw-only" cx="262" cy="244" rx="108" ry="92" fill="url(#glass)"/>
     <!-- face profile -->
     <g fill="none" stroke="#ffc9dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
      <path class="draw" d="M236 58 C282 58 318 92 322 138 C323 150 322 158 324 166 C330 178 344 188 352 198 C355 203 350 208 342 209 C336 210 332 212 331 216"/>
@@ -70,6 +73,7 @@ label{font-size:14px}
      <path class="draw" d="M284 132 C294 126 306 126 316 132" stroke-width="1.6"/>
      <!-- ear -->
      <path class="draw" d="M178 176 C166 178 162 196 168 212 C172 222 182 222 186 214" stroke-width="1.6" opacity=".8"/>
+    </g>
     </g>
     <!-- inside the mouth: palate, teeth, throat -->
     <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
@@ -85,7 +89,7 @@ label{font-size:14px}
     <!-- the tongue -->
     <path id="tongue" fill="url(#tg)" fill-opacity=".85" stroke="#ffd1e3" stroke-width="1.6" filter="url(#glow)"/>
     <!-- lips -->
-    <g fill="none" stroke="#ff9ec4" stroke-width="2.6" stroke-linecap="round" filter="url(#glow)">
+    <g class="draw-only" fill="none" stroke="#ff9ec4" stroke-width="2.6" stroke-linecap="round" filter="url(#glow)">
      <path id="ulip"/><path id="llip"/>
     </g>
     <g id="labels" style="display:none" font-family="Noto Sans,sans-serif" font-size="9" fill="#e8f6ff"><text x="300" y="196">ridge 齿龈</text><text x="222" y="186">hard palate 硬腭</text><text x="120" y="226">soft palate 软腭</text><text x="320" y="272">teeth 牙齿</text><text x="200" y="272">tongue 舌头</text><text x="344" y="228">lips 嘴唇</text></g>
@@ -100,7 +104,7 @@ label{font-size:14px}
   <div class="row" style="margin-top:8px">
    <button id="show">✨ Show me inside</button>
    <label><input type="checkbox" id="slow" checked> slow motion</label>
-   <label><input type="checkbox" id="voice" checked> her voice</label><label><input type="checkbox" id="lab"> labels</label>
+   <label><input type="checkbox" id="voice" checked> her voice</label><label><input type="checkbox" id="lab"> labels</label><label><input type="checkbox" id="realf" checked> her real face</label>
   </div>
  </div>
  <div>
@@ -161,7 +165,7 @@ function render(st){const j=st.jaw;
  const t=st.t.map((p,i)=>[p[0],p[1]+(i>2?0:0)]);
  /* underside of the tongue: from just under the tip down to the floor behind the lower teeth, then back to the root */
  const tip=t[0],dj=j*.5;const under=[[tip[0]-3,tip[1]+9],[tip[0]-12,Math.max(tip[1]+20,262+dj)],[282,282+dj],[240,294+dj],[200,302+dj*.6],[164,322]];
- const up=[...t,[166,286],[164,322]];
+ const up=[...t,[170,272],[164,322]];
  $('tongue').setAttribute('d',spline(up)+' '+spline(under.slice().reverse()).replace(/^M[^C]*/,'')+` C${tip[0]+3},${tip[1]+7} ${tip[0]+4},${tip[1]+2} ${tip[0]},${tip[1]}Z`);
  /* lips: gap and spread */
  const g=Math.max(-1,st.lip),sp=st.spread*3,uy=226-Math.max(0,g)*.15,ly=252+j*.55;
@@ -204,6 +208,7 @@ async function play(k){if(busy)return;busy=true;const s=S[k],slow=$('slow').chec
 $('pairs').innerHTML=GROUPS.map(([t,ks],gi)=>`<div class="pair"><div class="t">${t}</div>${ks.map(k=>`<button data-k="${k}" data-g="${gi}">${S[k].hz}<small>${S[k].py}</small></button>`).join('')}<button class="both" data-g="${gi}" style="font-size:13px">▶ compare</button></div>`).join('');
 document.querySelectorAll('.pair button.both').forEach(b=>b.onclick=async()=>{const g=GROUPS[b.dataset.g];$('note').innerHTML=`<b>${g[0]}</b><br>${g[2]}`;for(const k of g[1]){await play(k);await wait(350)}});
 document.querySelectorAll('.pair button[data-k]').forEach(b=>b.onclick=()=>{$('note').innerHTML=`<b>${GROUPS[b.dataset.g][0]}</b><br>${GROUPS[b.dataset.g][2]}`;play(b.dataset.k)});
+$('realf').onchange=()=>stage.classList.toggle('real',$('realf').checked);
 $('lab').onchange=()=>{$('labels').style.display=$('lab').checked?'':'none'};
 $('show').onclick=()=>{stage.classList.toggle('inside');$('show').textContent=stage.classList.contains('inside')?'🙂 Back to her face':'✨ Show me inside'};
 render(cur);napkin(0);airTick();
