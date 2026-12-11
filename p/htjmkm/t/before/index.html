@@ -148,10 +148,10 @@ let rec=null,camOn=false,camWant=null,camLoop=0,airRun=false;
 const SIGNS=[
  {g:'Thumb_Up',emo:'👍',name:'Thumbs-up',hz:'赞',py:'zàn',en:'"great". Same as at home.',clip:'praise1'},
  {g:'Victory',emo:'✌️',name:'V sign',hz:'耶',py:'yē',en:'"yay". In China mostly for photos.',clip:'peace'},
- {g:'Open_Palm',emo:'🖐️',name:'Five',hz:'五',py:'wǔ',en:'the number 5, or "hello".'},
- {g:'Pointing_Up',emo:'☝️',name:'One',hz:'一',py:'yī',en:'the number 1.'},
- {g:'six',emo:'🤙',name:'Six',hz:'六',py:'liù',en:'Chinese 6: thumb and little finger. Also "awesome" (666). To Westerners it looks like "call me".',clip:'six'},
- {g:'eight',emo:'👆',name:'Eight',hz:'八',py:'bā',en:'Chinese 8: thumb and index finger, like an L. Careful: in Germany this means 2!'},
+ {g:'Open_Palm',emo:'🖐️',name:'Five',hz:'五',py:'wǔ',en:'the number 5, or "hello".',clip:'n5'},
+ {g:'Pointing_Up',emo:'☝️',name:'One',hz:'一',py:'yī',en:'the number 1.',clip:'n1'},
+ {g:'six',emo:'🤙',name:'Six',hz:'六',py:'liù',en:'Chinese 6: thumb and little finger. Also "awesome" (666). To Westerners it looks like "call me".',clip:'n6'},
+ {g:'eight',emo:'👆',name:'Eight',hz:'八',py:'bā',en:'Chinese 8: thumb and index finger, like an L. Careful: in Germany this means 2!',clip:'n8'},
  {g:'Closed_Fist',emo:'✊',name:'Ten / 加油',hz:'十 · 加油',py:'shí · jiāyóu',en:'a fist is 10 in many places, and the 加油 fist means "go for it".',clip:'jiayou'}];
 function ext(l,tip,pip){const w=l[0],d=(a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y);return d(tip,0)>d(pip,0)*1.12}
 function custom(l){const idx=ext(l,8,6),mid=ext(l,12,10),rin=ext(l,16,14),pin=ext(l,20,18);const th=Math.hypot(l[4].x-l[5].x,l[4].y-l[5].y)>Math.hypot(l[5].x-l[17].x,l[5].y-l[17].y)*.55;
@@ -169,13 +169,15 @@ async function camStart(){if(camOn)return true;$('camst').textContent='Loading t
  catch(e){$('camst').textContent='The camera did not start ('+e.message+'). No problem: use the buttons.';return false}}
 function waitHand(list,fn){if(camOn)camWant={list,fn}}
 function camStop(){camOn=false;cancelAnimationFrame(camLoop);const c=$('cam');if(c&&c.srcObject){c.srcObject.getTracks().forEach(t=>t.stop());c.srcObject=null;c.style.display='none'}}
+const NUM=[['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['十','shí']];
+async function countTen(){$('cnt').disabled=true;for(let i=0;i<10;i++){if(cur!=='hands')break;caption(`<span class="hz">${NUM[i][0]}</span> ${NUM[i][1]} · ${i+1}`);const c=clip('n'+(i+1));await playSound('num'+(i+1),1000);await c}caption('');if($('cnt'))$('cnt').disabled=false}
 let si=0;
 function hands(){si=0;$('panel').innerHTML=`<div class="card"><p>She shows a sign. You copy it with your hand. Some signs are the same everywhere, some are very Chinese, and one means something else in Germany.</p>
  <div class="note">The camera is optional and off until you switch it on. Your browser will ask first. How it works: this page downloads a small hand-reading program (Google's open-source MediaPipe) from this same website, once. Your browser then runs it itself. Each camera picture is turned into 21 dots on your hand, the dots into a sign, and the picture is thrown away. No picture, sound or result is sent anywhere, saved, or seen by anyone. You can check: it keeps working with the internet switched off after loading.</div>
  <div class="row" style="margin:8px 0"><button id="cb">📷 Use the camera</button><button id="cx">Camera off</button><span id="camst" class="mut"></span></div>
  <div class="row"><video id="cam" playsinline muted></video><span id="seen" class="mut"></span></div>
- <div id="hs"></div></div>`;
- $('cb').onclick=camStart;$('cx').onclick=()=>{camStop();$('camst').textContent='Camera off.'};signOne()}
+ <div class="row" style="margin:6px 0"><button id="cnt">🔢 Count 1 to 10 with her</button></div><div id="hs"></div></div>`;
+ $('cnt').onclick=countTen;$('cb').onclick=camStart;$('cx').onclick=()=>{camStop();$('camst').textContent='Camera off.'};signOne()}
 async function signOne(){if(si>=SIGNS.length){$('hs').innerHTML='<p>✅ All signs done. In China, people count to ten on one hand. Lesson 1 teaches all ten.</p><button class="main" onclick="go(\'air\')">Next: the napkin test →</button>';return}
  const s=SIGNS[si];$('hs').innerHTML=`<p class="mut">Sign ${si+1} of ${SIGNS.length}</p><p class="big">${s.emo}</p><p><b>${s.name}</b>. Show it with your hand.</p>
  <div class="row"><button id="sd">✋ I did it</button></div><p id="sr" class="reveal"></p>`;
