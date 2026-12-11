@@ -98,7 +98,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
-   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label></p><p class="sm" id="elbox" style="margin-top:6px"><label><input type="checkbox" id="elon"> live voice: Shan Shan (ElevenLabs, test)</label> <input id="elkey" type="password" placeholder="ElevenLabs API key (stays in this browser)" style="width:15em"> <button id="eltest" type="button">▶ test</button> <span id="elinfo" class="sm"></span> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="laughon"> she laughs</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
+   <label><input type="checkbox" id="subs"> subtitles for what she says</label> <select id="subl"><option value="zh">中文 + pinyin</option><option value="en">+ English</option><option value="de">+ Deutsch</option></select> <label><input type="checkbox" id="tshort"> short corrections from the start</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label></p><p class="sm" id="elbox" style="margin-top:6px"><label><input type="checkbox" id="elon"> live voice: Shan Shan (ElevenLabs, test)</label> <input id="elkey" type="password" placeholder="ElevenLabs API key (stays in this browser)" style="width:15em"> <button id="eltest" type="button">▶ test</button> <span id="elinfo" class="sm"></span> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="laughon"> she laughs</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
    <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
@@ -225,7 +225,10 @@ function speak(name,rate){return new Promise(res=>{const tr=T.tr[name];const tok
  const end=()=>{if(tok!==speakTok)return;visNow='R';speakMix=null;libTr=null;libEnd=performance.now()+200;au.onended=au.onerror=null;onChar&&onChar(1e9);mode(null);speakRes=null;res()};
  au.onended=end;au.onerror=end;au.play().then(()=>requestAnimationFrame(tick)).catch(end)})}
 const hush=()=>{speakTok++;au.pause();visNow='R';speakMix=null;libTr=null};
-async function say(k,rate){const ph=T.ph[k];$('say').innerHTML=$('subs').checked&&ph?'<b>'+esc(ph)+'</b>':'';await speak('ph_'+k,rate||1);}
+const PHT={"hello": ["Hi Michael! Let's start.", "Hallo Michael! Fangen wir an."], "listen": ["Listen.", "Hör zu."], "listen2": ["Listen to me.", "Hör mir zu."], "good1": ["Very good!", "Sehr gut!"], "good2": ["Right!", "Richtig!"], "good3": ["Excellent!", "Ausgezeichnet!"], "good4": ["Not bad!", "Nicht schlecht!"], "good5": ["Great!", "Super!"], "again": ["Listen once more.", "Hör noch einmal."], "again2": ["I'll say it again.", "Ich sage es noch einmal."], "fast": ["OK, I'll speak a bit faster.", "Gut, ich spreche etwas schneller."], "look": ["Look.", "Schau."], "look2": ["I'll write it out, have a look.", "Ich schreibe es auf, schau mal."], "first": ["First say this part.", "Sag zuerst diesen Teil."], "follow": ["Say it after me.", "Sprich mir nach."], "whole": ["Now the whole thing.", "Jetzt alles zusammen."], "oncemore": ["Once more.", "Noch einmal."], "almost": ["Almost there, once more.", "Fast, noch einmal."], "later": ["No problem, we'll practise it later.", "Kein Problem, wir üben das später."], "next": ["Next one.", "Der nächste."], "harder": ["This one is a bit harder.", "Dieser ist etwas schwerer."], "nohear": ["I didn't catch that, please say it again.", "Ich habe dich nicht verstanden, sag es bitte noch einmal."], "bye": ["That's it for today, you spoke very well. Bye!", "Das war's für heute, du hast sehr gut gesprochen. Tschüss!"], "meaning": ["It means this.", "Es bedeutet Folgendes."], "review": ["Let's practise this one again.", "Üben wir den noch einmal."], "newframe": ["Now a new one.", "Jetzt etwas Neues."], "yourturn": ["Your turn.", "Du bist dran."], "word": ["Listen to this word.", "Hör auf dieses Wort."], "words": ["Listen to these words.", "Hör auf diese Wörter."], "talk": ["Let's chat.", "Lass uns plaudern."], "sayagain": ["Say it again, please.", "Sag es bitte noch einmal."]};
+function subline(k){const ph=T.ph[k];if(!$('subs').checked||!ph)return '';const l=$('subl').value,t=PHT[k];const py=[...ph].map(c=>T.py[c]||PY[c]||'').filter(Boolean).join(' ');
+ return '<b>'+esc(ph)+'</b>'+(l==='zh'&&py?' <span style="color:var(--acc)">'+esc(py)+'</span>':'')+(t&&l!=='zh'?' <span class="sm">'+esc(t[l==='en'?0:1])+'</span>':'')}
+async function say(k,rate){$('say').innerHTML=subline(k);await speak('ph_'+k,rate||1);}
 const pickOf=a=>a[Math.floor(Math.random()*a.length)];
 const HELP=()=>$('help').value;
 let CUR=null;const SHOW=LS.get('tshow',{hz:false,py:false,en:false,de:false});const TRC=LS.get('ttr',{});
@@ -248,10 +251,14 @@ async function praise(clean){const lv=!clean?0:S.streak>=4?3:S.streak>=2?2:1;
  const pool=T.sl.filter(x=>x.lv<=lv&&x.lv>=lv-1&&x.k!==lastSl);const x=pickOf(pool);lastSl=x.k;const seen=S.slang=S.slang||{};seen[x.k]=(seen[x.k]||0)+1;
  const p=speak('ph_'+x.k,1);$('say').innerHTML=`<b>${esc(x.h)}</b> <span style="color:var(--acc)">${esc(x.p)}</span>`+(HELP()||seen[x.k]<=2?` · ${esc(x.e)}`:'');await p}
 async function meaning(x){const L=HELP();if(L){$('say').textContent='';await speak(L+'_means');await speak((L==='de'?'g':'e')+String(x.id).padStart(3,'0'))}else await say('meaning')}
-/* what a teacher does after a near miss: name the word(s) to listen for, say them alone, slowly */
+/* what a teacher does after a near miss: say ONLY the word(s) that were off, then "say it again".
+   The first few times in a session she explains it in the help language; after that it is just the word and 请再说一遍. */
+let SESS={corr:0,garb:0};
 async function coach(words,ok){const miss=[...new Set(words.filter((w,i)=>!ok[i]).map(w=>w[0]))];if(!miss.length||miss.length>3||miss.length>=words.length)return false;
- const one=miss.length===1;if(HELP()){$('say').textContent='';await speak(HELP()+(one?'_word':'_words'))}else await say(one?'word':'words');
- for(const m of miss){if(T.wd[m]){await wait(180);await speak(T.wd[m],.95)}}await wait(250);return true}
+ const short=!HELP()||SESS.corr>=3||LS.get('tshort',false);SESS.corr++;const one=miss.length===1;
+ if(!short){if(HELP()){$('say').textContent='';await speak(HELP()+(one?'_word':'_words'))}else await say(one?'word':'words')}
+ $('say').innerHTML='<b>'+miss.map(esc).join(' · ')+'</b>';
+ for(const m of miss){if(T.wd[m]){await wait(180);await speak(T.wd[m],.95)}}await wait(200);if(short)await say('sayagain');return true}
 
 /* ---------- my voice: record, find where I stop, recognise ---------- */
 let stream=null,AC=null,an=null,buf=null;
@@ -271,10 +278,19 @@ async function asr1(b64,model){const key=LS.get('orkey','');
   body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);return (j.text||'').trim()}
 /* both recognisers hear every answer at once: the first in the list decides, the other is the backup, and both results are kept so they can be compared on MY voice */
 let TC=LS.get('tcmp',[]),cmpTarget='';
-async function asr(b64){const t0=performance.now();const tgt=cmpTarget;
+/* toneless closeness of what a recogniser heard to the sentence she asked for (0..1) */
+function closeness(text,tgt){const a=norm(tgt).map(syl),B=norm(text).map(syl);const n=a.length,m=B.length;if(!n||!m)return 0;
+ const L=Array.from({length:n+1},()=>new Int16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);return L[0][0]/Math.max(n,m*.9)}
+/* both recognisers hear every answer at once. Each one mishears my voice in its own way, so she believes whichever heard the sentence best
+   (it stops waiting as soon as one of them heard it perfectly). Both results are kept for comparison. */
+async function asr(b64){const t0=performance.now();const tgt=cmpTarget.startsWith('(')?'':cmpTarget;
  const ps=ASRM.map(m=>asr1(b64,m).then(t=>({m,t,ms:Math.round(performance.now()-t0)}),e=>({m,err:e.name==='AbortError'?'timeout':String(e.message||e)})));
  Promise.all(ps).then(rs=>{TC.push({t:new Date().toISOString().slice(0,19),target:tgt,r:rs});LS.set('tcmp',TC.slice(-600))});
- for(const p of ps){const r=await p;if(r.t!==undefined){asrModel=r.m;return r.t}}throw new Error('no recogniser answered')}
+ let best=null,bs=-1;const seen=new Set(),never=new Promise(()=>{});
+ while(seen.size<ps.length){const {r,i}=await Promise.race(ps.map((p,k)=>seen.has(k)?never:p.then(r=>({r,i:k}))));seen.add(i);
+  if(r.t!==undefined&&r.t!==''){const sc=tgt?closeness(r.t,tgt):1;if(sc>bs){bs=sc;best=r}if(sc>=.999)break}}
+ if(best){asrModel=best.m;return best.t}
+ const rs=await Promise.all(ps);if(rs.some(r=>r.t===''||/NO_WORDS/.test(r.err||'')))return '';throw new Error('no recogniser answered')}
 let asrBad=0,asrSkipUntil=0,asrModel='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let cmdResolve=null;   // a button or key ends the listening turn
@@ -301,6 +317,7 @@ async function hear(words,durMs){
   $('asrinfo').textContent='Qwen did not answer ('+(slow?'no reply within 7 s':e.message)+'); using the browser\'s recognition'+(asrBad>=2?' for the next 3 minutes.':'.');$('heard').innerHTML='<small>Qwen is slow right now, using the browser…</small>'}}
  
  const said=norm(text).join('');
+ if((text.match(/[A-Za-z]/g)||[]).length>=6&&said.length<3)return {cmd:'garbled',text,src};
  if(said.length<=7)for(const [c,re] of CMD)if(re.test(text)&&!re.test(target))return {cmd:c,text};
  if(!said.length)return {cmd:'none'};
  // align on toneless syllables (homophones count as right; tones are NOT checked)
@@ -439,12 +456,12 @@ async function chunkDrill(x,it,ok,rate){
    if(k===0)await say('oncemore')}}}
 let curX=null;window.__T={cur:()=>curX,W,mouth:()=>cCur,lib:()=>[libCur,libPrev,!!LIB],gesture,g:()=>gCur?gCur.currentTime:-1};
 async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).padStart(3,'0'),dur=T.tr[name].d;
- let nones=0,help=0,tries=0,rate=S.speed,res=null,pass=false,skipped=false,firstOk=null,wrote=false,meant=false;const t0=Date.now();
+ let nones=0,garbs=0,skipSay=false,help=0,tries=0,rate=S.speed,res=null,pass=false,skipped=false,firstOk=null,wrote=false,meant=false;const t0=Date.now();
  $('heard').innerHTML='';$('board').innerHTML=`<span class="frame">${esc(x.g)}</span><div class="en">Listen first. No text.</div>`;setCur(x.h,x.w.map(w=>T.py[w[0]]||w[1]).join(' '),x.e);
  if(review)await say('review');else if(S.frame!==x.g){if(S.n>0)await say('newframe');S.frame=x.g;S.inFrame=0}
  for(;;){if(STOP)return null;
-  st('👂 听 · listen');if(wrote){board(x,{miss:res&&res.ok,en:meant});karaoke(0)}
-  await speak(name,rate);onChar=null;if(STOP)return null;
+  if(!skipSay){st('👂 听 · listen');if(wrote){board(x,{miss:res&&res.ok,en:meant});karaoke(0)}
+  await speak(name,rate);onChar=null;if(STOP)return null}skipSay=false;
   res=await turn(x.w,dur/rate);tries++;
   if(res.cmd==='stop')return null;
   if(res.cmd==='again'){tries--;await say('again2');continue}
@@ -454,11 +471,13 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
   if(res.cmd==='mean'){help=Math.max(help,2);wrote=true;meant=true;board(x,{en:true});await meaning(x);continue}
   if(res.cmd==='next'){skipped=true;break}
   if(res.cmd==='none'){tries--;nones++;if(nones>=2){STOP=true;paused=true;return null}await say('nohear');gWant='nohear';continue}
+  if(res.cmd==='garbled'||(res.ok&&res.ratio<.3&&garbs<2)){garbs++;tries--;showHeard(res,x.w);SESS.garb++;await say(garbs>1?'nohear':'sayagain');skipSay=garbs<2;continue}   // the recogniser got nothing useful: not my mistake
+  if(res.cmd==='garbled'){garbs++;tries--;if(garbs>=4){skipped=true;break}await say('nohear');continue}
   nones=0;
   if(firstOk===null)firstOk=res.ok.slice();showHeard(res,x.w);
   if(res.ratio>=PASS){pass=true;break}
   // not caught yet: one more help each time, like a teacher would
-  if(help===0){help=1;rate=Math.max(.55,rate-.1);if(!await coach(x.w,res.ok)){await say('again');await gPlay(Math.random()<.5?'cheer':'no',.4)}continue}          // 1 again, slower, ears only
+  if(help===0){help=1;rate=Math.max(.55,rate-.1);if(await coach(x.w,res.ok))skipSay=true;else{await say('again');await gPlay(Math.random()<.5?'cheer':'no',.4)}continue}          // 1 again, slower, ears only
   if(help===1){help=2;wrote=true;board(x,{miss:res.ok});await say('look2');await coach(x.w,res.ok);continue}        // 2 she writes it out
   if(help===2){help=3;if(HELP()){meant=true;board(x,{miss:res.ok,en:true});await meaning(x)}await chunkDrill(x,it,res.ok,rate);if(STOP)return null;board(x,{});await say('whole');continue} // 3 piece by piece
   break}
@@ -471,20 +490,20 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  const clean=pass&&help===0&&tries===1;const ss=S.sent[x.id]=S.sent[x.id]||{n:0,clean:0};ss.n++;if(clean)ss.clean++;
  x.w.forEach((w,i)=>{const ws=S.word[w[0]]=S.word[w[0]]||{ok:0,miss:0};if(firstOk&&firstOk[i])ws.ok++;else if(firstOk)ws.miss++});
  S.n++;S.inFrame++;S.recent.push(x.id);S.recent=S.recent.slice(-12);
- if(!clean&&!skipped)S.queue.push({id:x.id,due:S.n+3});
+ if(!skipped&&!review&&(!pass||help>=2))S.queue.push({id:x.id,due:S.n+6});   // a pass with one small fix does not come back
  let change='';
  if(clean){S.streak++;S.hard=0;if(S.streak%2===0){if(S.stretch==='len'&&S.speed<1.1){S.speed=+(S.speed+.05).toFixed(2);S.stretch='speed';change='faster'}else{S.len=Math.min(17,S.len+1);S.stretch='len';change='longer'}}}
  else{S.streak=0;if(help>=1)S.hard++;if(S.hard>=2){S.hard=0;if(S.len>5&&help>=3)S.len--;else S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));change='easier'}}
  saveS();meter();
- logT({asrModel,help_lang:HELP(),id:x.id,g:x.g,h:x.h,review,tries,help,pass,clean,skipped,rate:+rate.toFixed(2),len:lenOf(x),heard:res&&res.text,asr:res&&res.src,miss:res&&res.ok?x.w.filter((w,i)=>!res.ok[i]).map(w=>w[0]):[],first:firstOk?x.w.filter((w,i)=>!firstOk[i]).map(w=>w[0]):[],mySyl:res&&res.syl,myMs:res&&res.speechMs,herSyl:lenOf(x),herMs:Math.round(dur/rate),sec:Math.round((Date.now()-t0)/1000),change});
+ logT({asrModel,help_lang:HELP(),garbled:garbs,id:x.id,g:x.g,h:x.h,review,tries,help,pass,clean,skipped,rate:+rate.toFixed(2),len:lenOf(x),heard:res&&res.text,asr:res&&res.src,miss:res&&res.ok?x.w.filter((w,i)=>!res.ok[i]).map(w=>w[0]):[],first:firstOk?x.w.filter((w,i)=>!firstOk[i]).map(w=>w[0]):[],mySyl:res&&res.syl,myMs:res&&res.speechMs,herSyl:lenOf(x),herMs:Math.round(dur/rate),sec:Math.round((Date.now()-t0)/1000),change});
  return change}
-async function lesson(){RUN=true;STOP=false;$('go').classList.add('hide');$('stop').classList.remove('hide');
+async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
  AC.resume();await say('hello');await gPlay('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
   if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
-  await wait(1100)}
+  await wait(500)}
  hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
 $('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
@@ -500,7 +519,7 @@ $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('he
 $('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
-$('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);
+$('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);$('subl').value=LS.get('tsubl','en');$('subl').onchange=()=>LS.set('tsubl',$('subl').value);$('tshort').checked=LS.get('tshort',false);$('tshort').onchange=()=>LS.set('tshort',$('tshort').checked);
 $('copy').onclick=()=>{const t=JSON.stringify({state:{speed:S.speed,len:S.len,n:S.n,queue:S.queue.length},log:TL.slice(-150),recognisers:TC.slice(-150)});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
 $('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
 $('asrinfo').textContent=LS.get('orkey','')?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'No OpenRouter key saved in the trainer (📊 Log tab): using the browser\'s own recognition.';
