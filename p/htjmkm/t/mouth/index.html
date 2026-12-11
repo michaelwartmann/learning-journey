@@ -49,8 +49,8 @@ label{font-size:14px}
      <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fc4"/><stop offset="1" stop-color="#d9578c"/></linearGradient>
      <radialGradient id="hit" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
     </defs>
-    <clipPath id="cav"><path d="M331.3,230.6 L326.6,258.8 L319.5,287.1 L300.7,308.2 L248.9,315.3 L192.5,314.1 L161.9,301.2 L150.1,272.9 L150.1,235.3 L159.5,204.7 L187.8,188.2 L234.8,183.5 L288.9,190.6 L321.9,209.4Z"/></clipPath>
-    <image class="real-only" href="glass.jpg" x="-232.6" y="-155.3" width="803.1" height="803.1"/>
+    <clipPath id="cav"><path id="cavp" d="M331.3,230.6 L326.6,258.8 L319.5,287.1 L300.7,308.2 L248.9,315.3 L192.5,314.1 L161.9,301.2 L150.1,272.9 L150.1,235.3 L159.5,204.7 L187.8,188.2 L234.8,183.5 L288.9,190.6 L321.9,209.4Z"/></clipPath>
+    <g class="real-only"><image id="im_c" href="glass.jpg" x="-232.6" y="-155.3" width="803.1" height="803.1" opacity="1"/><image id="im_s" href="lips_s.jpg" x="-232.6" y="-155.3" width="803.1" height="803.1" opacity="0"/><image id="im_a" href="lips_a.jpg" x="-232.6" y="-155.3" width="803.1" height="803.1" opacity="0"/><image id="im_i" href="lips_i.jpg" x="-232.6" y="-155.3" width="803.1" height="803.1" opacity="0"/></g>
     <g class="draw-only">
     <!-- hair, behind everything: soft strands and her orange streak -->
     <g fill="none" stroke-linecap="round" filter="url(#glow)" opacity=".75">
@@ -121,21 +121,21 @@ const $=id=>document.getElementById(id);
 const stage=$('stage');
 /* ---------- poses: tongue upper surface tip → back (5 points), jaw opening, lip gap, lip spread ---------- */
 const P={
- rest:{t:[[292,256],[275,247],[250,240],[215,238],[182,248]],jaw:2,lip:1,spread:0},
- lips:{t:[[292,256],[275,247],[250,240],[215,238],[182,248]],jaw:1,lip:-1,spread:0,touch:null},
- alv:{t:[[296,216],[280,220],[254,232],[218,238],[184,248]],jaw:2,lip:4,spread:0,touch:[294,214]},
- velar:{t:[[290,258],[272,252],[242,232],[206,206],[178,214]],jaw:3,lip:5,spread:0,touch:[200,202]},
- dental:{t:[[306,232],[290,230],[260,236],[220,240],[184,250]],jaw:2,lip:4,spread:1,touch:[304,230]},
- dentalfric:{t:[[304,236],[290,232],[260,237],[220,240],[184,250]],jaw:2,lip:4,spread:1,touch:null},
- retro:{t:[[280,206],[274,218],[252,236],[216,240],[184,250]],jaw:2,lip:5,spread:0,touch:[281,204]},
- retrofric:{t:[[281,211],[274,221],[252,237],[216,240],[184,250]],jaw:2,lip:5,spread:0,touch:null},
- pal:{t:[[302,262],[292,224],[262,206],[226,212],[188,240]],jaw:2,lip:4,spread:2,touch:[270,205]},
- palfric:{t:[[302,262],[292,228],[262,210],[226,214],[188,240]],jaw:2,lip:4,spread:2,touch:null},
- a:{t:[[296,268],[278,266],[250,262],[212,258],[180,262]],jaw:16,lip:16,spread:0},
- e:{t:[[294,262],[274,256],[246,246],[212,234],[182,240]],jaw:8,lip:9,spread:1},
- i:{t:[[300,256],[288,234],[258,214],[222,218],[186,244]],jaw:3,lip:5,spread:2},
- zi:{t:[[304,240],[290,236],[260,240],[220,242],[184,250]],jaw:3,lip:5,spread:1},
- zhi:{t:[[282,214],[274,224],[252,238],[216,242],[184,250]],jaw:3,lip:5,spread:0}
+ rest:{t:[[292,256],[275,247],[250,240],[215,238],[182,248]],jaw:2,lip:1,spread:0,w:'c'},
+ lips:{t:[[292,256],[275,247],[250,240],[215,238],[182,248]],jaw:1,lip:-1,spread:0,touch:null,w:'c'},
+ alv:{t:[[296,216],[280,220],[254,232],[218,238],[184,248]],jaw:2,lip:4,spread:0,touch:[294,214],w:'s'},
+ velar:{t:[[290,258],[272,252],[242,232],[206,206],[178,214]],jaw:3,lip:5,spread:0,touch:[200,202],w:'s'},
+ dental:{t:[[306,232],[290,230],[260,236],[220,240],[184,250]],jaw:2,lip:4,spread:1,touch:[304,230],w:'s'},
+ dentalfric:{t:[[304,236],[290,232],[260,237],[220,240],[184,250]],jaw:2,lip:4,spread:1,touch:null,w:'s'},
+ retro:{t:[[280,206],[274,218],[252,236],[216,240],[184,250]],jaw:2,lip:5,spread:0,touch:[281,204],w:'s'},
+ retrofric:{t:[[281,211],[274,221],[252,237],[216,240],[184,250]],jaw:2,lip:5,spread:0,touch:null,w:'s'},
+ pal:{t:[[302,262],[292,224],[262,206],[226,212],[188,240]],jaw:2,lip:4,spread:2,touch:[270,205],w:'i'},
+ palfric:{t:[[302,262],[292,228],[262,210],[226,214],[188,240]],jaw:2,lip:4,spread:2,touch:null,w:'i'},
+ a:{t:[[296,268],[278,266],[250,262],[212,258],[180,262]],jaw:16,lip:16,spread:0,w:'a'},
+ e:{t:[[294,262],[274,256],[246,246],[212,234],[182,240]],jaw:8,lip:9,spread:1,w:'s'},
+ i:{t:[[300,256],[288,234],[258,214],[222,218],[186,244]],jaw:3,lip:5,spread:2,w:'i'},
+ zi:{t:[[304,240],[290,236],[260,240],[220,242],[184,250]],jaw:3,lip:5,spread:1,w:'s'},
+ zhi:{t:[[282,214],[274,224],[252,238],[216,242],[184,250]],jaw:3,lip:5,spread:0,w:'s'}
 };
 /* ---------- syllables: closure pose, vowel pose, air: 'puff' strong, 'tiny' unaspirated, 'hiss' fricative ---------- */
 const S={
@@ -157,13 +157,18 @@ const GROUPS=[
  ['Three kinds of "s"',['si','shi','xi'],'Same air, three tongue places: <b>s</b> at the upper teeth, <b>sh</b> raised further back, <b>x</b> tip down and tongue body up. This is why 四 sì, 是 shì and 西 xī sound different.']];
 /* ---------- drawing ---------- */
 const lerp=(a,b,k)=>a+(b-a)*k;
-function mix(A,B,k){return{t:A.t.map((p,i)=>[lerp(p[0],B.t[i][0],k),lerp(p[1],B.t[i][1],k)]),jaw:lerp(A.jaw,B.jaw,k),lip:lerp(A.lip,B.lip,k),spread:lerp(A.spread,B.spread,k)}}
+function wv(x){return x.wv||{c:+(x.w==='c'),s:+(x.w==='s'),a:+(x.w==='a'),i:+(x.w==='i')}}
+function mix(A,B,k){const a=wv(A),b=wv(B);return{wv:{c:lerp(a.c,b.c,k),s:lerp(a.s,b.s,k),a:lerp(a.a,b.a,k),i:lerp(a.i,b.i,k)},t:A.t.map((p,i)=>[lerp(p[0],B.t[i][0],k),lerp(p[1],B.t[i][1],k)]),jaw:lerp(A.jaw,B.jaw,k),lip:lerp(A.lip,B.lip,k),spread:lerp(A.spread,B.spread,k)}}
 function spline(pts){let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
  d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d}
 let cur=JSON.parse(JSON.stringify(P.rest));
-function render(st){const j=st.jaw;
+const CAV=[[331.3, 230.6], [326.6, 258.8], [319.5, 287.1], [300.7, 308.2], [248.9, 315.3], [192.5, 314.1], [161.9, 301.2], [150.1, 272.9], [150.1, 235.3], [159.5, 204.7], [187.8, 188.2], [234.8, 183.5], [288.9, 190.6], [321.9, 209.4]];
+function render(st){const R=stage.classList.contains('real'),ww=wv(st);
+ if(R){for(const k of ['s','a','i'])$('im_'+k).setAttribute('opacity',ww[k].toFixed(3))}
+ const j=R?st.jaw+ww.a*30:st.jaw;
+ const drop=R?ww.a*30*.9:0;$('cavp').setAttribute('d','M'+CAV.map(([x,y])=>x+','+(y>262?y+drop*(y-262)/50:y)).join(' L')+'Z');
  $('jaw').setAttribute('transform',`translate(0 ${j*.55}) rotate(${-j*.25} 180 240)`);
- const t=st.t.map((p,i)=>[p[0],p[1]+(i>2?0:0)]);
+ const t=st.t.map((p,i)=>[p[0],p[1]+drop*(i<3?.8:.4)]);
  /* underside of the tongue: from just under the tip down to the floor behind the lower teeth, then back to the root */
  const tip=t[0],dj=j*.5;const under=[[tip[0]-3,tip[1]+9],[tip[0]-12,Math.max(tip[1]+20,262+dj)],[282,282+dj],[240,294+dj],[200,302+dj*.6],[164,322]];
  const up=[...t,[170,272],[164,322]];
