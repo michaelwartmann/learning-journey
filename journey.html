@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#B8322A">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<title>The journey · 一步一步 Step by Step</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:10px 20px 60px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-size:34px;margin:24px 0 6px}
+h2{font-family:"Noto Serif SC",Georgia,serif;font-size:25px;margin:40px 0 6px}
+.sub{color:#555;max-width:760px;margin:0 0 16px;font-size:17px;line-height:1.5}
+.draft{background:#fff6dc;border:1.5px dashed #E2A93B;border-radius:10px;padding:8px 14px;font-size:14px;color:#6b5414;margin:10px 0}
+.tl{position:relative;margin:18px 0 0;padding-left:26px;border-left:3px solid #141414}
+.ev{position:relative;margin:0 0 22px}
+.ev::before{content:"";position:absolute;left:-35px;top:6px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #141414}
+.ev.exam::before{background:#B8322A;border-color:#B8322A}
+.ev.tool::before{background:#2F7D4F;border-color:#2F7D4F}
+.date{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#888}
+.ev h3{margin:2px 0 4px;font-size:19px;font-family:"Noto Serif SC",Georgia,serif}
+.ev p{margin:0 0 6px;font-size:16px;line-height:1.5;color:#333;max-width:760px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tools a,.tools span{border:1.5px solid #2F7D4F;color:#2F7D4F;border-radius:999px;padding:3px 11px;font-size:14px;text-decoration:none;background:#fff}
+.tools a:hover{background:#2F7D4F;color:#fff}
+.tools .lock{border-style:dashed}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#555}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #141414}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}
+.rung{border:1.5px solid #141414;border-radius:12px;padding:10px 14px;background:#fff}
+.rung b{font-family:"Noto Serif SC",Georgia,serif}
+.rung .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:#141414;color:#fff;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+.rung p{margin:6px 0 0;font-size:14px;color:#555}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+td,th{border-bottom:1px solid #ddd;padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#777}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="zh">一步一步</span> Step by Step</a>
+  <nav>
+    <a href="index.html">The talk</a>
+    <a href="journey.html" class="on">The journey</a>
+    <a href="resources.html">Resources</a>
+    <a href="song.html">The song</a>
+  </nav>
+</header>
+<main class="wrap">
+<h1>From zero sentences to the HSK 3, in about 100 days</h1>
+<p class="sub">How one adult learner went from not being able to say his own name in Chinese (September 2026) to the new HSK 3 with speaking (13 December 2026), and the tools he built along the way. Each tool was made at the moment a new wall appeared.</p>
+<div class="draft">Draft · 11 Dec 2026 · written together with Claude from the learner's own story, emails and the site's build log.</div>
+
+<h2>The skill ladder</h2>
+<p class="sub">The order that worked: start with what you can already read (pinyin, in your own alphabet), and climb one rung at a time towards free speaking.</p>
+<div class="ladder">
+ <div class="rung"><span class="n">1</span><b>Read pinyin</b><p>Your own letters: you can read the sound exactly. Flashcards, graded readers.</p></div>
+ <div class="rung"><span class="n">2</span><b>Hear words</b><p>Recognise spoken words in class and in recordings.</p></div>
+ <div class="rung"><span class="n">3</span><b>Recognise Hanzi</b><p>Simple characters by sight. <a href="tools/short-stories.html">Short stories</a></p></div>
+ <div class="rung"><span class="n">4</span><b>Read Hanzi at speed</b><p>Exam reading under time pressure. <a href="tools/reading-trainer.html">Reading trainer</a></p></div>
+ <div class="rung"><span class="n">5</span><b>Write single characters</b><p><a href="tools/handwriting-check.html">Handwriting check</a> · <a href="tools/handwriting/">Handwriting trainer</a></p></div>
+ <div class="rung"><span class="n">6</span><b>Put sentences in order</b><p>Word order and grammar points. <a href="tools/grammar-trainer.html">Grammar trainer</a></p></div>
+ <div class="rung"><span class="n">7</span><b>Write from memory</b><p>A whole short sentence about a picture, by hand.</p></div>
+ <div class="rung"><span class="n">8</span><b>Listen and repeat</b><p>Hear a sentence once at exam speed, say it back. <a href="p/htjmkm/">Speaking trainer</a></p></div>
+ <div class="rung"><span class="n">9</span><b>Describe a picture</b><p>Who · 在 where · doing what, then 他好像…. <a href="tools/picture-frames/">Picture frames</a></p></div>
+ <div class="rung"><span class="n">10</span><b>Tell your own story</b><p>Six sentences to a question: open, facts, 因为…所以, 比如, 我觉得, thanks.</p></div>
+ <div class="rung"><span class="n">11</span><b>Ping-pong</b><p>Question, answer, follow-up: a real conversation. <a href="p/htjmkm/t/">柯乐笛 teacher</a> (in progress)</p></div>
+</div>
+
+<h2>Timeline</h2>
+<div class="legend"><span><i style="background:#fff"></i>what happened</span><span><i style="background:#B8322A;border-color:#B8322A"></i>exams and tests</span><span><i style="background:#2F7D4F;border-color:#2F7D4F"></i>tools built</span></div>
+<div class="tl">
+
+<div class="ev"><div class="date">2025</div><h3>First steps, then a long pause</h3>
+<p>Duolingo up to level 24. A love for the language, a lot of respect for Hanzi, and a first hand-drawn character as a birthday present. But no speaking yet. Then life got in the way.</p></div>
+
+<div class="ev"><div class="date">Early September 2026</div><h3>What is left?</h3>
+<p>A check of what survived from the Duolingo days: vocabulary lists, Duolingo again, and a two-week target. After those two weeks: book online lessons.</p></div>
+
+<div class="ev"><div class="date">Mid-September 2026</div><h3>Straight into the wall</h3>
+<p>First online lessons. Not even the simplest things came out: name, where I'm from. The next month was free-floating: learning whatever each lesson offered, building vocabulary, but little review and no structure.</p></div>
+
+<div class="ev"><div class="date">September–October 2026</div><h3>Flashcards that actually work</h3>
+<p>Anki at first felt confusing (what do all those settings do?). A detour to another app didn't work either. Back to Anki, this time with the settings tuned with AI, and a complete cumulative HSK deck. Then the HSK changed from the old 2.0 word lists to the new 3.0 ones, which made everything a little more complicated.</p>
+<div class="tools"><a href="toolkit.html#anki">Anki decks and settings</a></div></div>
+
+<div class="ev exam"><div class="date">Early October 2026</div><h3>Structure: the HSK as a backbone</h3>
+<p>The learning was unstructured, so the HSK became the frame. Two exams booked: the old-format HSK 3 in Mulhouse (21 Nov, the safer one, no speaking) and the new-format HSK 3 with speaking in Karlsruhe (13 Dec, about €50 and great practice). With a goal and a date, the focus came.</p></div>
+
+<div class="ev"><div class="date">October 2026</div><h3>A roadmap, and a reality check</h3>
+<p>The first plan: be in China by November. Not realistic (laughing). China moved to 2027, and the roadmap grew: Spring Festival in Chengdu, night trains and 24-hour bathhouses instead of hotels, two sets of clothes, travelling light so the energy goes into learning.</p>
+<div class="tools"><a href="index.html">The talk (roadmap)</a><a href="appendix.html">Appendix: train nights, bathhouse days</a></div></div>
+
+<div class="ev exam"><div class="date">17–18 Oct 2026</div><h3>Where do I actually stand?</h3>
+<p>Mock tests: HSK 1 and HSK 2 passed, the first HSK 3 mock at 181 of 300 (180 to pass). Then 210, then 241 by mid-November.</p></div>
+
+<div class="ev tool"><div class="date">October – early November 2026</div><h3>A tool for every gap in the written exam</h3>
+<p>The written HSK 3 tests four things: reading fast enough, catching enough in the listening to choose well, putting sentence pieces in the right order, and writing characters. Every time one of them turned out to be a wall, a small tool appeared, built with AI in an evening or two.</p>
+<div class="tools"><a href="tools/reading-trainer.html">Reading trainer</a><a href="tools/short-stories.html">Short stories</a><a href="tools/grammar-trainer.html">Grammar trainer</a><a href="tools/handwriting-check.html">Handwriting check</a><a href="practice.html">Practice Room</a><a href="toolkit.html">Toolkit</a></div></div>
+
+<div class="ev tool"><div class="date">8 Nov 2026</div><h3>The site goes online</h3>
+<p>The roadmap talk and all tools in one place, so teachers could see the plan and use the tools too.</p></div>
+
+<div class="ev tool"><div class="date">19–20 Nov 2026</div><h3>First speaking tools</h3>
+<p>A first speaking trainer after seeing the real speaking format in a lesson, and a sing-along page, because songs stick.</p>
+<div class="tools"><a href="tools/speaking-trainer.html">Speaking trainer v1</a><a href="tools/sing-along.html">Sing-along</a></div></div>
+
+<div class="ev exam"><div class="date">21 Nov 2026</div><h3>HSK 3 (old format), Mulhouse</h3>
+<p>The written exam: reading, listening, writing.</p></div>
+
+<div class="ev tool"><div class="date">5–8 Dec 2026</div><h3>Speaking takes all the energy</h3>
+<p>Speaking is the genuinely new part of the new HSK. Three skills in 20 minutes: repeat a sentence heard once, describe a picture in 15 seconds, and talk for 1.5 minutes about a question. A sprint of tools, each one an experiment: shadowing, picture sentences, a sentence tree, one story that answers every question, and finally one trainer that does all three parts in the exam's own rhythm.</p>
+<div class="tools"><a href="song.html">本命年 rap</a><a href="tools/picture-shadowing/">Picture shadowing</a><a class="lock" href="p/ypgdgj/">Talk shadowing 🔒</a><a class="lock" href="p/vgcedn/">Speaking coach 🔒</a><a class="lock" href="p/wagixl/">Sentence tree 🔒</a><a href="tools/handwriting/">Handwriting trainer</a><a href="p/htjmkm/">HSK 3 speaking trainer</a><a class="lock" href="p/vxeynd/">One story, every question 🔒</a><a href="tools/picture-builder/">Picture builder</a><a href="weanna.html">Christmas jingle</a></div></div>
+
+<div class="ev"><div class="date">9–10 Dec 2026</div><h3>The low point, and the 80/20 turn</h3>
+<p>A test lesson went badly: half of the repeat sentences lost, pictures too slow, a blank on an easy question. The answer was not more material but less: 31 pictures that cover 80% of all picture situations, the repeat patterns that actually appear in the exam, and every talk cut to six clean sentences. Routine first; speed follows.</p>
+<div class="tools"><a href="tools/picture-frames/">Picture frames (Pareto order)</a><a href="p/htjmkm/">6-sentence talks</a><a href="p/htjmkm/t/">柯乐笛 teacher</a></div></div>
+
+<div class="ev exam"><div class="date">13 Dec 2026</div><h3>New HSK 3 with speaking, Karlsruhe</h3>
+<p>Written test in the afternoon, speaking test right after.</p></div>
+
+<div class="ev"><div class="date">2027</div><h3>Next stop: China</h3>
+<p>HSK 4 in March, Spring Festival in Chengdu, and real conversations: the reason all of this started.</p></div>
+</div>
+
+<h2>What emerged along the way</h2>
+<table>
+<tr><th>Insight</th><th>Where it came from</th></tr>
+<tr><td>Pinyin first: it's the bridge in your own alphabet. Hanzi comes after.</td><td>The first lessons</td></tr>
+<tr><td>Flashcards only work with the right settings; AI can tune them for you.</td><td>Anki, twice</td></tr>
+<tr><td>A date on the calendar creates focus that motivation alone doesn't.</td><td>Booking the HSK</td></tr>
+<tr><td>Build a tool at the moment you hit a wall, not before.</td><td>Every tool on this page</td></tr>
+<tr><td>Fewer, simpler sentences said cleanly beat long ones said badly.</td><td>The 6-sentence talks</td></tr>
+<tr><td>Most picture situations repeat: learn the frames, the verbs are the long tail.</td><td>The Pareto analysis of 49 pictures</td></tr>
+<tr><td>Travel light, so the energy goes into learning.</td><td>The China roadmap</td></tr>
+</table>
+
+<p class="sub" style="margin-top:30px"><a href="resources.html">All tools on the resources page ›</a></p>
+</main>
+</body>
+</html>
