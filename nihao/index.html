@@ -115,14 +115,19 @@ $('pw').addEventListener('input',async()=>{if(await sha($('pw').value.trim())===
 const L=await (await fetch('l.json',{cache:'no-cache'})).json();const T=L.tr;
 /* ---------- face: base picture + drawn mouth shapes, like cartoon cels ---------- */
 const F={w:720,h:960,mouth:{x:221,y:396,w:310,h:242},eyes:{x:196,y:274,w:301,h:98},sh:["M","A1","A1b","A2","A2b","A","O1","O1b","O","E1","E","C","I1","I","U1","U","L","F","SH","S1","S"],
- g:{listen:['g_listen1.mp4','g_listen2.mp4'],praise:['g_praise1.mp4','g_heart.mp4','g_peace.mp4'],six:['g_six.mp4'],cheer:['g_jiayou.mp4'],hello:['g_wave.mp4'],nohear:['g_ear.mp4'],me:['g_me.mp4'],heart:['g_heart.mp4']}};
+ g:{listen:['g_listen1.mp4','g_listen2.mp4'],praise:['g_praise1.mp4','g_heart.mp4','g_peace.mp4'],six:['g_six.mp4'],cheer:['g_jiayou.mp4'],hello:['g_wave.mp4'],nohear:['g_ear.mp4','g_tilt.mp4'],me:['g_me.mp4'],heart:['g_heart.mp4'],yes:['g_nod.mp4'],huh:['g_tilt.mp4'],wow:['g_wow.mp4'],oops:['g_oops.mp4'],almost:['g_almost.mp4'],n1:['g_n1.mp4'],n2:['g_n2.mp4'],n3:['g_n3.mp4'],n4:['g_n4.mp4'],n5:['g_n5.mp4'],n6:['g_n6.mp4'],n7:['g_n7.mp4'],n8:['g_n8.mp4'],n9:['g_n9.mp4'],n10:['g_n10.mp4']}};
 const cv=$('face'),ctx=cv.getContext('2d'),fw=$('fw');
 const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='f/'+src});
 const base=await img('base.jpg');const spr={};await Promise.all(F.sh.map(async v=>spr[v]=await img('m_'+v+'.webp')));const eyes=await img('e_blink.webp'),eyesH=await img('e_hblink.webp');
 const GV={};let gCur=null,gNext=0,swayA=0,speaking=false,visNow='R',visSpan=0,smileUntil=0,blinkT=0,nextBlink=performance.now()+2500,lastT=performance.now();
 const gLoad=n=>{if(GV[n])return GV[n];const v=document.createElement('video');v.src='f/'+n;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';GV[n]=v;return v};
 setTimeout(()=>{const all=[...new Set(Object.values(F.g).flat())];let i=0;const nx=()=>{if(i<all.length){const v=gLoad(all[i++]);if(v.readyState>=3)nx();else{v.addEventListener('canplaythrough',nx,{once:true});v.addEventListener('error',nx,{once:true});v.load()}}};nx()},300);
-function gesture(kind){const l=F.g[kind];if(!l||gCur||speaking)return null;const v=gLoad(l[Math.floor(Math.random()*l.length)]);if(v.readyState<2)return null;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});return v}
+/* the same reactions as in her classroom: never the same clip twice in a row, and a sound only where it fits her mouth
+   (open laugh only on the thumbs-up; closed-mouth hums on the smiles; 哇 / 哎呀 / 嗯嗯 / 嗯？ on the new reactions) */
+const GS={'g_praise1.mp4':[()=>'laugh'+(1+Math.floor(Math.random()*4)),1100],'g_heart.mp4':[()=>'hum_heart',1400],'g_peace.mp4':[()=>'hum_peace',850],'g_six.mp4':[()=>'hum_six',1150],'g_jiayou.mp4':[()=>'hum_jiayou',1400],'g_wow.mp4':[()=>'wa',600],'g_oops.mp4':[()=>'aiya',700],'g_nod.mp4':[()=>'enen',450],'g_tilt.mp4':[()=>'en_huh',600]};
+let gLast='';
+function gesture(kind){const l=F.g[kind];if(!l||gCur||speaking)return null;const pool=l.length>1?l.filter(f=>f!==gLast):l,gf=pool[Math.floor(Math.random()*pool.length)];gLast=gf;const v=gLoad(gf);if(v.readyState<2)return null;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;gCur=v;v.play().catch(()=>{gCur=null});
+ const gs=GS[gf];if(gs){const la=new Audio('a/s_'+gs[0]()+'.mp3');la.volume=.85;setTimeout(()=>{if(gCur===v)la.play().catch(()=>{})},gs[1])}return v}
 const gStop=()=>{if(gCur&&!gCur._out)gCur._out=performance.now()};
 /* play a gesture and wait for it (at most ms) */
 const G=async(kind,ms=5200)=>{const v=gesture(kind);if(!v)return;const t0=performance.now();while(gCur===v&&performance.now()-t0<ms&&!skipNow)await wait(80);if(gCur===v)gStop()};
@@ -191,8 +196,9 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let tapMode=!S
 const FZ=s=>s.replace(/^([zcs])h/,'$1').replace(/ng$/,'n').replace(/^n/,'l').replace(/v/,'u');
 const syl=t=>{try{return pinyinPro.pinyin(t,{type:'array',toneType:'none',nonZh:'removed'}).map(FZ)}catch(e){return []}};
 const score=(said,target)=>{let i=0;for(const s of said){if(i<target.length&&s===target[i])i++}let set=0;for(const x of target)if(said.includes(x))set++;return Math.max(i,set*.8)/target.length};
+let hearBest=0,hearTxt='';
 function hear(target,ms=13000,free=false){return new Promise(async res=>{await ding();if(skipNow){res('skip');return}let done=false,r=null,best=0,txt='',got=false,sil=null,restarts=0;const t0=performance.now();
- const fin=v=>{if(done)return;done=true;clearTimeout(to);clearTimeout(sil);turnRes=null;turnUI('');fw.classList.remove('me');$('ctl').classList.add('hide');st('');try{r&&r.abort()}catch(e){}if(r)setTimeout(()=>res(v),400);else res(v)};
+ const fin=v=>{if(done)return;done=true;hearBest=best;hearTxt=txt;clearTimeout(to);clearTimeout(sil);turnRes=null;turnUI('');fw.classList.remove('me');$('ctl').classList.add('hide');st('');try{r&&r.abort()}catch(e){}if(r)setTimeout(()=>res(v),400);else res(v)};
  turnRes=fin;turnUI('you');fw.classList.add('me');gNext=performance.now()+1500+Math.random()*1500;$('ctl').classList.remove('hide');$('b-again').textContent=U.again;$('b-ok').textContent=U.said;$('heard').textContent='';
  st(tapMode?U.tap:U.listen);const to=setTimeout(()=>fin(tapMode?'wait':(free||best>=.6?'ok':'no')),tapMode?600000:ms);
  /* the channel stays open: a right answer ends the turn after a short beat, anything else only after 2.6 s of silence */
@@ -204,20 +210,29 @@ function hear(target,ms=13000,free=false){return new Promise(async res=>{await d
   r.onend=()=>{if(done)return;if(best<.6&&restarts<3&&performance.now()-t0<ms-2500){restarts++;try{r.start();return}catch(e){}}quiet()};r.start()}catch(e){tapMode=true;st(U.tap)}}})}
 $('b-ok').onclick=()=>turnRes&&turnRes('ok');$('b-again').onclick=()=>turnRes&&turnRes('again');
 $('skip').onclick=()=>{skipNow=true;hush();gStop();pa.pause();if(paRes)paRes();if(turnRes)turnRes('skip');if(formRes)formRes(null);setTimeout(()=>{skipNow=false},350)};
-const praise=async()=>{smile(1600);const k=['henhao','dui','feichang'][Math.floor(Math.random()*3)];$('board').insertAdjacentHTML('beforeend','<div class="tr" style="color:#2f7d4f;font-weight:700">✓ '+L.z[k]+'</div>');await Z(k);if(Math.random()<.45)await G('praise',2600)};
+const praise=async(back)=>{smile(1600);if(back){await G('wow',4200)}const k=['henhao','dui','feichang'][Math.floor(Math.random()*3)];$('board').insertAdjacentHTML('beforeend','<div class="tr" style="color:#2f7d4f;font-weight:700">✓ '+L.z[k]+'</div>');await Z(k);if(!back){const r=Math.random();if(r<.35)await G('praise',2600);else if(r<.6)await G('yes',3000)}};
 /* the student's turn: target line k, she can model it again; two tries, then she moves on kindly */
-async function turn(k){const target=syl(k==='name'?'我叫':L.z[k]);let tries=0;
+const SAYAGAIN={de:'Sag es bitte noch einmal.',en:'Say it again, please.'};
+async function turn(k){const target=syl(k==='name'?'我叫':L.z[k]);let tries=0,garbs=0;
  while(true){const r=await hear(target);if(r==='skip')return;
-  if(r==='ok'){await praise();return}
+  if(r==='ok'){await praise(tries>0);return}
+  /* the phone heard nothing useful: not the student's mistake. She takes the blame (哎呀) or tilts her head, asks again, and it does not count as a try */
+  if(r==='no'&&garbs<1&&hearBest<.3){garbs++;await G(hearTxt?'oops':'huh',3200);sub(SAYAGAIN[lang]);await Z('sayagain');continue}
   if(r==='nomic'){if(!toldNoMic){toldNoMic=true;await G('nohear',3000);await H('nomic')}continue}
   if(r==='again'||r==='wait'){await Z(model(k),.8);continue}
   tries++;if(tries>=2){await H('ok');await G('cheer',2800);return}
-  await H('almost');await Z(model(k),.8)}}
+  await G('almost',3200);await H('almost');await Z(model(k),.8)}}
 let youN=0;
 /* one small step: she explains, says it twice, Pangpang shows it, then the student */
 async function item(k,hk,o={}){sub('');board(k);await H(hk);await Z(k);await Z(k,.8);if(o.g)await G(o.g,4200);if(o.p)await Pd(o.p===true?k:o.p);if(youN++<2)await H('you');await turn(k)}
 /* a free try: she listens but does not judge (the phone cannot hear tones) */
 async function free(k){const r=await hear(syl(L.z[k]),7000,true);if(r==='again'||r==='wait'){await Z(k,.8);return free(k)}if(r!=='skip')smile(1200)}
+/* before words: people talk with face, hands and little sounds before they know a single word. She shows four of them;
+   each one is a real Chinese word the student will hear in China. Same reactions as in her classroom. */
+const OW=[['yes','嗯','ǹg',{de:'Ja, okay.',en:'Yes, okay.'}],['huh','嗯？','ńg?',{de:'Hä? Sag das noch mal.',en:'Huh? Say that again.'}],['wow','哇','wā',{de:'Wow!',en:'Wow!'}],['oops','哎呀','āiyā',{de:'Hoppla! Oje.',en:'Oops! Oh dear.'}]];
+async function ohneWorte(){sub(lang==='de'?'Bevor wir Wörter lernen: Chinesisch ohne Worte. Schau zu.':'Before any words: Chinese without words. Watch.');await G('hello',4200);await wait(skipNow?0:600);
+ for(const [g,hz,py,m] of OW){if(skipNow)break;$('board').innerHTML='<div class="hz">'+hz+'</div><div class="tr">'+py+'</div>';sub(m[lang]);await G(g,4600);await wait(skipNow?0:700)}
+ sub(lang==='de'?'Das verstehst du schon. Und in China hörst du genau diese Laute.':'You already understand these. And in China you will hear exactly these sounds.');await wait(skipNow?0:2600);sub('')}
 async function tones(){sub('');$('board').innerHTML='<div class="hz">mā · má · mǎ · mà</div>';await H('t_intro');
  for(const n of [1,2,3,4]){board('ma'+n);await H('t'+n);await Z('ma'+n);await Z('ma'+n,.85)}
  await H('t_p');sub('');for(const n of [1,2,3,4]){board('ma'+n);await Pd('ma'+n)}
@@ -271,6 +286,7 @@ async function intake(){$('board').innerHTML='<div class="hz">你好！</div><di
 async function lesson(){const p=P(),q=p.age<=12?'jisui':'duoda',ak='age'+p.age,ck='c_'+p.c;let part=1;youN=0;
  /* how it works, shown once with Pangpang */
  await H('how');sub('');board('nihao');await Z('nihao');await Pd('nihao');await Z('henhao');await H('how2');
+ await ohneWorte();
  /* part 1: hello and my name */
  await item('nihao','i_nihao',{g:'hello'});
  await tones();
@@ -282,7 +298,7 @@ async function lesson(){const p=P(),q=p.age<=12?'jisui':'duoda',ak='age'+p.age,c
  await G('praise',2600);await H('end1');
  if(await choice(U.yes,U.no)){part=2;
   /* part 2: my age */
-  await item('n'+p.age,'i_num');await item('sui','i_sui',{p:true});await item(ak,'i_age');
+  await item('n'+p.age,'i_num',{g:p.age<=10?'n'+p.age:null});await item('sui','i_sui',{p:true});await item(ak,'i_age');
   await H('i_age_p');sub('');boardP('age');await Pd('age');await listenOnly(q,'i_q_age');await dialog(q,ak,'age');
   if(p.c!=='xx'){await G('praise',2600);await H('end2');
    if(await choice(U.yes,U.no)){part=3;
