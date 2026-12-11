@@ -1,7 +1,7 @@
 // 一步一步 offline: the talk, fonts and slides are saved on first visit; every other page,
 // picture and tool is saved the first time it is opened. Pages show the saved copy at once
 // and refresh it in the background, so updates arrive on the next visit.
-const CACHE = "step-by-step-v1";
+const CACHE = "step-by-step-v2";
 const SLIDES = ["01-cover", "02-ladder", "03-anki", "04-problem", "05-speed", "06-people", "07-trip", "08-thanks"];
 const CORE = [
   "./", "index.html", "resources.html", "practice.html", "practice.js", "toolkit.html", "deck.css", "deck.js", "style.css",
@@ -10,6 +10,7 @@ const CORE = [
   "fonts/source-serif-4-normal-400-700.woff2", "fonts/noto-sans-normal-400-700.woff2",
   "vendor/hanzi-writer.min.js", "vendor/hanzi-writer-data/%E5%AD%A6.json",
   "slides/zh.json", ...SLIDES.flatMap((s) => [`slides/zh/${s}.html`, `slides/en/${s}.html`]),
+  ...["a1-cover", "a2-map", "a3-dates", "a4-chengdu", "a5-east-west", "a6-south", "a7-north"].map((s) => `slides/en/${s}.html`),
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))));

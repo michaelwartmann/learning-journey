@@ -93,3 +93,9 @@ body.lang-en .notes .en{display:block!important}
 /* flip card: no hover pinyin inside (keeps the 3D flip clean) */
 .flip .h{position:static;background:none!important}
 .flip .h::after{display:none!important}
+
+.routehead{margin-top:34px;border-top:3px solid #B8322A;padding-top:22px}
+.routehead h2,.intro h2.sec{font-family:"Noto Serif SC","Noto Serif",Georgia,serif;font-size:30px;margin:6px 0 6px}
+.scenes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 18px;max-width:1000px}
+.scenes li{border-left:3px solid #B8322A;padding:4px 10px;background:#FBF8F2}
+.scenes b{font-family:"Noto Serif SC",serif;margin-right:8px}
