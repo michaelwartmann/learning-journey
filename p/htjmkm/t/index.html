@@ -98,7 +98,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
-   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
+   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label></p><p class="sm" id="elbox" style="margin-top:6px"><label><input type="checkbox" id="elon"> live voice: Shan Shan (ElevenLabs, test)</label> <input id="elkey" type="password" placeholder="ElevenLabs API key (stays in this browser)" style="width:15em"> <button id="eltest" type="button">▶ test</button> <span id="elinfo" class="sm"></span> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
    <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
@@ -362,7 +362,7 @@ async function think(question,answer,ref){const msgs=[{role:'system',content:TEA
 /* her live voice (Qwen TTS through OpenRouter); the mouth is timed from the loudness of the audio and the pinyin of each character */
 const VIS=py=>{const o=[];if(/^[bpm]/.test(py))o.push('M');else if(/^f/.test(py))o.push('F');else if(/^([zcs]h|r)/.test(py))o.push('SH');else if(/^[dtnl]/.test(py))o.push('L');else if(/^[zcsjqx]/.test(py))o.push('C');const m={a:'A',o:'O',e:'E',i:'I',u:'U',v:'U',ü:'U'};for(const c of py){if(m[c]&&o[o.length-1]!==m[c])o.push(m[c])}return o.length?o:['E']};
 let liveN=0;const liveCache={};
-async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];if(LS.get('elon',false)&&LS.get('elkey',''))return liveCache[key]=await liveEL(text);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
  const r=await fetch('https://openrouter.ai/api/v1/audio/speech',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen-audio-3.1-tts-flash',input:text,voice:LS.get('tvoice','longanhuan_v3.1'),response_format:'mp3',speed})});
  clearTimeout(to);if(!r.ok)throw new Error('voice: '+r.status);const blob=await r.blob();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(await blob.arrayBuffer());c.close&&c.close();
  const d=b.getChannelData(0),hop=Math.round(b.sampleRate*.02),env=[];for(let i=0;i+hop<=d.length;i+=hop){let q=0;for(let k=i;k<i+hop;k++)q+=d[k]*d[k];env.push(Math.sqrt(q/hop))}
@@ -370,6 +370,21 @@ async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])retur
  const v=[],cc=[];let acc=0,ci=-1,sil=0;for(let f=0;f<env.length;f++){const t=f*20;if(!voiced[f]){sil++;if(sil===6)v.push([t-60,'R']);continue}sil=0;const k=Math.min(n-1,Math.floor(acc/per));acc++;
   if(k!==ci){ci=k;const seq=VIS(syl(chars[k]||''));const dur=per*20;seq.forEach((x,q)=>v.push([Math.round(t+dur*q/seq.length),x]));cc.push([t,Math.round(t+dur)])}}
  v.push([env.length*20,'R']);const name='live'+(++liveN);T.tr[name]={d:Math.round(b.duration*1000),v,c:cc};SRC[name]=URL.createObjectURL(blob);return liveCache[key]=name}
+/* test: her live voice as Shan Shan (ElevenLabs Flash v2.5), mouth timed from the character timestamps ElevenLabs returns */
+const EL_VOICE='ByhETIclHirOlWnWKhHc';
+async function liveEL(text){const t0=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+ const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE+'/with-timestamps?output_format=mp3_44100_128',{method:'POST',signal:ctl.signal,headers:{'xi-api-key':LS.get('elkey',''),'Content-Type':'application/json'},body:JSON.stringify({text,model_id:LS.get('elmodel','eleven_flash_v2_5')})});
+ clearTimeout(to);if(!r.ok)throw new Error('ElevenLabs '+r.status+' '+(await r.text()).slice(0,120));const j=await r.json();const ms=Math.round(performance.now()-t0);
+ const bin=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const blob=new Blob([bin],{type:'audio/mpeg'});
+ const al=j.normalized_alignment||j.alignment;const ch=al.characters,st=al.character_start_times_seconds,en=al.character_end_times_seconds;
+ const v=[],cc=[];let last=0;
+ for(let i=0;i<ch.length;i++){const c=ch[i],a=Math.round(st[i]*1000),b=Math.round(en[i]*1000);
+  if(/[\u4e00-\u9fff]/.test(c)){if(a-last>180)v.push([last+40,'R']);const seq=VIS(syl(c));seq.forEach((x,q)=>v.push([Math.round(a+(b-a)*q/seq.length),x]));cc.push([a,b]);last=b}
+  else if(/[a-zA-ZäöüÄÖÜß]/.test(c)){const m={a:'A',e:'E',i:'I',o:'O',u:'U',m:'M',b:'M',p:'M',f:'F',v:'F',w:'U',l:'L',t:'L',d:'L',n:'L',s:'C',z:'C',c:'C'}[c.toLowerCase()];if(m)v.push([a,m]);last=b}}
+ const dur=Math.round((en[en.length-1]||1)*1000)+150;v.push([dur,'R']);
+ const name='live'+(++liveN);T.tr[name]={d:dur,v,c:cc};SRC[name]=URL.createObjectURL(blob);
+ const info=document.getElementById('elinfo');if(info)info.textContent='answer in '+ms+' ms, '+text.length+' characters';
+ return name}
 async function sayLive(text,speed){try{const name=await live(text,speed||S.speed);await speak(name,1)}catch(e){$('asrinfo').textContent='Her live voice failed: '+e.message;$('say').innerHTML='<b>'+esc(text)+'</b>';await wait(1800)}}
 function boardFree(text,o={}){const py=window.pinyinPro?pinyinPro.pinyin(text,{type:'array',nonZh:'removed'}):[];let k=0;
  return `<div class="sent">`+[...text].map(c=>/[\u4e00-\u9fff]/.test(c)?`<span class="w ${o.cls||''}"><span class="py">${esc(py[k++]||'')}</span><span class="hz"><span>${esc(c)}</span></span></span>`:'').join('')+'</div>'}
@@ -482,7 +497,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagNam
 [...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
 $('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
 $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
-$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
+$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
 $('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);
