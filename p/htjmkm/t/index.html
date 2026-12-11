@@ -312,7 +312,7 @@ function listen(maxMs,pauseMs=1100,fullLen=0){return new Promise(async res=>{
   if(first&&t-last>(full?550:pauseMs)&&last-first>250)finish(null);else if(!first&&t>7000)finish('none');else if(t>maxMs)finish(null)},50)})}
 const CMD=[['again',/再说|再来|再听|再读/],['slow',/慢一点|慢点|太快/],['fast',/快一点|快点|太慢/],['write',/没听懂|听不懂|不明白|没明白|不懂|没懂|写出来|写一下/],['mean',/什么意思/],['next',/下一个|下一句/]];
 async function hear(words,durMs){
- const r=await listen(Math.max(6000,durMs*2.2+4000),1100,words.reduce((a,w)=>a+norm(w[0]).length,0));mode('think');
+ const nSyl=words.reduce((a,w)=>a+norm(w[0]).length,0);const r=await listen(Math.max(6000,durMs*2.2+4000),nSyl>=12?1800:nSyl>=9?1400:1100,nSyl);   // long sentences: a thinking pause mid-sentence does not end my turnmode('think');
  if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};
  let text=r.srText,src='browser';const target=words.map(w=>w[0]).join('');cmpTarget=target;
  if(LS.get('orkey','')&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
@@ -491,7 +491,7 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  // update what she knows
  const clean=pass&&help===0&&tries===1;const ss=S.sent[x.id]=S.sent[x.id]||{n:0,clean:0};ss.n++;if(clean)ss.clean++;
  x.w.forEach((w,i)=>{const ws=S.word[w[0]]=S.word[w[0]]||{ok:0,miss:0};if(firstOk&&firstOk[i])ws.ok++;else if(firstOk)ws.miss++});
- S.n++;S.inFrame++;S.recent.push(x.id);S.recent=S.recent.slice(-12);
+ S.n++;S.inFrame++;S.recent.push(x.id);S.recent=S.recent.slice(-40);   // a sentence I just did does not come back as 'new' for 40 sentences
  if(!skipped&&!review&&(!pass||help>=2))S.queue.push({id:x.id,due:S.n+6});   // a pass with one small fix does not come back
  let change='';
  if(clean){S.streak++;S.hard=0;if(S.streak%2===0){if(S.stretch==='len'&&S.speed<1.1){S.speed=+(S.speed+.05).toFixed(2);S.stretch='speed';change='faster'}else{S.len=Math.min(17,S.len+1);S.stretch='len';change='longer'}}}
