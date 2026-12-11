@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>柯乐笛 · ohne Worte</title>
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#1d1b17;--mut:#6f675b;--line:#e2d9c7;--acc:#2f5d8a;--ok:#2f7d4f;--no:#b23b2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Noto Sans SC",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:12px 16px 50px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}h1 b{font-family:"Noto Serif SC",serif;color:var(--acc)}
+a.back{color:var(--acc);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.wrap{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:18px;align-items:start}
+@media(max-width:720px){.wrap{grid-template-columns:1fr}}
+#stage{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#cfe3df;box-shadow:0 2px 10px #0002}
+#stage img,#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#stage video{opacity:0;transition:opacity .15s}#stage video.on{opacity:1}
+#face{transform-origin:50% 75%}
+.nod{animation:nod .9s ease-in-out}@keyframes nod{0%,100%{transform:none}30%{transform:translateY(3%) rotate(.5deg)}60%{transform:translateY(-1%)}}
+.tilt{animation:tilt 1.4s ease-in-out}@keyframes tilt{0%,100%{transform:none}25%,75%{transform:rotate(-7deg) translateX(-2%)}}
+.wow{animation:wow 1s ease-out}@keyframes wow{0%,100%{transform:none}20%{transform:scale(1.07) translateY(-2%)}45%{transform:scale(1.04)}}
+.oops{animation:oops .9s ease-in-out}@keyframes oops{0%,100%{transform:none}20%{transform:rotate(4deg)}45%{transform:rotate(-4deg)}70%{transform:rotate(2deg)}}
+#cap{position:absolute;left:10px;right:10px;bottom:10px;background:#fffdf7e6;border-radius:10px;padding:6px 10px;font-size:14px;display:none}
+#cap.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steps button{padding:5px 10px;font-size:14px}.steps button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.choices button{font-size:15px;padding:10px 8px}
+.choices button.right{background:#e3f2e8;border-color:var(--ok)}.choices button.wrong{background:#f8e3e0;border-color:var(--no)}
+.reveal{font-size:15px;margin-top:6px}.hz{font-family:"Noto Serif SC",serif;font-size:24px}
+.mut{color:var(--mut);font-size:14px}
+canvas{max-width:100%;background:#fff;border:1px solid var(--line);border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#cam{width:240px;border-radius:10px;transform:scaleX(-1);display:none;background:#000}
+.big{font-size:42px;line-height:1}
+.note{background:#fff7e0;border:1px solid #edd9a3;border-radius:10px;padding:8px 12px;font-size:14px}
+#strip{transform-origin:50% 0;transition:transform .08s}
+</style></head><body><main>
+<header><a class="back" href="../../">← 你好 · Lektion 1</a><a class="back" href="./">English</a><h1><b>柯乐笛</b> · ohne Worte <span class="mut">(Extra zu Lektion 1)</span></h1></header>
+<div class="wrap">
+ <div>
+  <div id="stage"><img id="face" src="../../f/base.jpg" alt="Kē Lèdí"><video id="gv" playsinline muted></video><div id="cap"></div></div>
+  
+ </div>
+ <div>
+  <div class="steps" id="steps"></div>
+  <div id="panel"></div>
+ </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const A=n=>new Audio('a/'+n+'.mp3');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const face=$('face'),gv=$('gv'),cap=$('cap');
+function playSound(n,delay=0){return new Promise(r=>{setTimeout(()=>{const a=A(n);a.onended=r;a.onerror=r;a.play().catch(r)},delay)})}
+function move(cls){face.classList.remove('nod','tilt','wow','oops');void face.offsetWidth;face.classList.add(cls)}
+function clip(name){return new Promise(r=>{gv.src='../../f/g_'+name+'.mp4';gv.currentTime=0;gv.classList.add('on');gv.onended=()=>{gv.classList.remove('on');r()};gv.play().catch(()=>{gv.classList.remove('on');r()})})}
+async function act(c,snd,ms){const p=clip(c);await playSound(snd,ms);await p}
+function caption(t){cap.innerHTML=t;cap.classList.toggle('on',!!t)}
+
+/* the reactions: what she does, what it means, the real Chinese word behind it */
+const R=[
+ {id:'yes',show:()=>act('nod','en_yes',450),mean:'Ja / okay',emo:'👍',hz:'嗯',py:'ǹg (falling)',en:'„ja, mhm“. Mit geschlossenem Mund.'},
+ {id:'huh',show:()=>act('tilt','en_huh',600),mean:'Hä? Noch mal',emo:'❓',hz:'嗯？',py:'ńg? (rising)',en:'„wie bitte?“. Auf Chinesisch höflich, nicht unhöflich.'},
+ {id:'think',show:async()=>{const c=clip('think');await playSound('en_think',900);await c},mean:'Moment, ich denke',emo:'🤔',hz:'嗯……',py:'ng… (long, level)',en:'„hm, lass mich überlegen“.'},
+ {id:'wow',show:()=>act('wow','wa',600),mean:'Wow!',emo:'🤩',hz:'哇',py:'wā',en:'„wow!“'},
+ {id:'oops',show:()=>act('oops','aiya',700),mean:'Hoppla / oje',emo:'😅',hz:'哎呀',py:'āiyā',en:'„hoppla, oje“. Sie sagt es auch über ihre eigenen Fehler.'},
+ {id:'cheer',show:async()=>{const c=clip('jiayou');await playSound('hum_jiayou',1400);await c},mean:'Du schaffst das!',emo:'💪',hz:'加油',py:'jiāyóu',en:'„komm, du schaffst das“. Dazu gehört die Faust.'},
+ {id:'agree',show:()=>act('nod','duiduidui',400),mean:'Genau, richtig',emo:'✅',hz:'对对对',py:'duì duì duì',en:'„genau, genau“. Wiederholen klingt herzlich, nicht ungeduldig.'},
+ {id:'oh',show:()=>act('nod','o',400),mean:'Ah, verstehe',emo:'💡',hz:'哦',py:'ò',en:'„ah, jetzt verstehe ich“.'}
+];
+
+const STEPS=[['hello','1 · Hallo ohne Worte'],['guess','2 · Was meint sie?'],['hum','3 · Nachsummen'],['hands','4 · Handzeichen'],['air','5 · Der Serviettentest']];
+let cur='hello';
+function nav(){$('steps').innerHTML=STEPS.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${t}</button>`).join('')}
+function go(k){cur=k;nav();caption('');stopMic();airRun=false;camWant=null;if(k!=='hands')camStop();({hello,guess,hum,hands,air})[k]()}
+
+/* ---------- 1 hello ---------- */
+function hello(){
+ $('panel').innerHTML=`<div class="card"><p>Bevor man in einem fremden Land ein Wort sagt, redet man schon: winken, nicken, lächeln, ein kleiner Laut. Genau da fängt Kē Lèdí an.</p>
+ <p>Drück auf Play. Sie begrüßt dich ohne Worte. Wink zurück, mit der Hand (wenn die Kamera an ist) oder mit dem Knopf.</p>
+ <div class="row"><button class="main" id="h1">▶ Sie sagt Hallo</button><button id="h2" disabled>👋 Ich winke zurück</button></div><p id="h3" class="reveal"></p></div>`;
+ $('h1').onclick=async()=>{$('h1').disabled=true;await clip('wave');$('h2').disabled=false;caption('👋 … und du?');waitHand(['Open_Palm'],()=>$('h2').click())};
+ $('h2').onclick=async()=>{camWant=null;caption('');$('h2').disabled=true;move('nod');await playSound('enen',200);if($('h3'))$('h3').innerHTML='Sie nickt: <span class="hz">嗯嗯</span> ńg ng, „mhm, schön“. Das war dein erstes Gespräch. Ganz ohne Worte. <button onclick="go(\'guess\')">Weiter →</button>'};
+}
+
+/* ---------- 2 guess ---------- */
+let gi=0,gOrder=[],gScore=0;
+function guess(){gOrder=R.slice().sort(()=>Math.random()-.5);gi=0;gScore=0;guessOne()}
+function guessOne(){
+ if(gi>=gOrder.length){$('panel').innerHTML=`<div class="card"><p class="big">${gScore}/${gOrder.length}</p><p>Du hast ${gScore} von ${gOrder.length} Reaktionen verstanden, ohne ein Wort Chinesisch. Und jede davon ist ein echtes chinesisches Wort, das du in China hören wirst:</p><p>${R.map(r=>`<span class="hz">${r.hz}</span> ${r.py}`).join(' · ')}</p><div class="row"><button onclick="go('guess')">Nochmal</button><button class="main" onclick="go('hum')">Weiter: nachsummen →</button></div></div>`;return}
+ const r=gOrder[gi];
+ $('panel').innerHTML=`<div class="card"><p class="mut">Reaktion ${gi+1} von ${gOrder.length}</p><p>Schau und hör zu. Was meint sie?</p><div class="row"><button class="main" id="gp">▶ Zeig es mir</button></div>
+ <div class="choices" id="gc">${R.slice().sort(()=>Math.random()-.5).map(x=>`<button data-id="${x.id}" disabled>${x.emo} ${x.mean}</button>`).join('')}</div><div id="gr" class="reveal"></div></div>`;
+ $('gp').onclick=async()=>{$('gp').disabled=true;await r.show();$('gp').disabled=false;$('gp').textContent='▶ Noch einmal';document.querySelectorAll('#gc button').forEach(b=>b.disabled=false)};
+ document.querySelectorAll('#gc button').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===r.id;if(ok&&!$('gr').innerHTML)gScore++;
+  b.classList.add(ok?'right':'wrong');if(!ok)return;document.querySelectorAll('#gc button').forEach(x=>x.disabled=true);
+  $('gr').innerHTML=`<span class="hz">${r.hz}</span> <b>${r.py}</b>: ${r.en} <button class="main" id="gn">Weiter →</button>`;$('gn').onclick=()=>{gi++;guessOne()}});
+}
+
+/* ---------- 3 hum it back: melody check ---------- */
+let AC=null,stream=null,an=null,micBuf=null;
+async function mic(){if(stream)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});const src=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=2048;src.connect(an);micBuf=new Float32Array(an.fftSize)}
+function stopMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function pitch(buf,sr){let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<.012)return [0,rms];
+ const minL=Math.floor(sr/600),maxL=Math.floor(sr/75);let best=0,bl=0;const n=buf.length-maxL;
+ for(let l=minL;l<=maxL;l++){let s=0,e1=0,e2=0;for(let i=0;i<n;i++){s+=buf[i]*buf[i+l];e1+=buf[i]*buf[i];e2+=buf[i+l]*buf[i+l]}const c=s/Math.sqrt(e1*e2+1e-9);if(c>best){best=c;bl=l}}
+ return best>.75?[sr/bl,rms]:[0,rms]}
+const TG=[{k:'level',name:'Gerade',tone:'Ton 1',snd:'en_think',hint:'Summ einen geraden Ton, wie beim Singen.',shape:t=>0},
+ {k:'rise',name:'Steigend',tone:'Ton 2',snd:'en_huh',hint:'Geh am Ende nach oben, wie bei „hä?“.',shape:t=>-3+7*t},
+ {k:'fall',name:'Fallend',tone:'Ton 4',snd:'en_yes2',hint:'Fang hoch an und fall nach unten, wie ein festes „ja“.',shape:t=>4-8*t}];
+function classify(st){if(st.length<6)return null;const n=st.length,a=st.slice(0,Math.ceil(n/4)),b=st.slice(Math.floor(3*n/4));const med=x=>x.slice().sort((p,q)=>p-q)[x.length>>1];
+ const d=med(b)-med(a),rng=Math.max(...st)-Math.min(...st);return d>2?'rise':d<-2?'fall':rng<3.5?'level':(d>0?'rise':'fall')}
+function hum(){
+ $('panel').innerHTML=`<div class="card"><p>Ihre kleinen Laute haben Melodien. Chinesisch benutzt genau diese Melodien als <b>Töne</b>. Dafür brauchst du keine Wörter: einfach summen.</p>
+ <p class="mut">Benutzt das Mikrofon. Der Ton wird hier im Browser ausgewertet, nicht gespeichert und nicht verschickt.</p>
+ <div class="row" id="tb">${TG.map((t,i)=>`<button data-i="${i}">${t.name}</button>`).join('')}</div>
+ <div id="hw"></div></div>`;
+ document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>humTask(+b.dataset.i));humTask(0)}
+function drawCurve(cv,target,user){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+ const y=v=>H/2-v*H/18;c.strokeStyle='#e2d9c7';c.lineWidth=1;for(let v=-6;v<=6;v+=3){c.beginPath();c.moveTo(0,y(v));c.lineTo(W,y(v));c.stroke()}
+ c.lineWidth=10;c.lineCap='round';c.strokeStyle='#2f5d8a33';c.beginPath();for(let i=0;i<=40;i++){const t=i/40;const X=20+t*(W-40);i?c.lineTo(X,y(target(t))):c.moveTo(X,y(target(t)))}c.stroke();
+ if(user&&user.length>1){const m=user.slice().sort((a,b)=>a-b)[user.length>>1];c.lineWidth=4;c.strokeStyle='#b23b2e';c.beginPath();user.forEach((v,i)=>{const X=20+i/(user.length-1)*(W-40);i?c.lineTo(X,y(v-m)):c.moveTo(X,y(v-m))});c.stroke()}}
+function humTask(i){const t=TG[i];document.querySelectorAll('#tb button').forEach((b,j)=>b.classList.toggle('main',j===i));
+ $('hw').innerHTML=`<p><b>${t.name}</b>: ${t.hint}</p><canvas id="cv" width="520" height="200"></canvas>
+ <div class="row"><button id="hl">▶ Hör sie an</button><button class="main" id="hr">🎤 Jetzt summen (2 s)</button></div><p id="hres" class="reveal"></p>`;
+ const cv=$('cv');drawCurve(cv,t.shape,null);
+ $('hl').onclick=async()=>{if(t.k==='rise')move('tilt');if(t.k==='fall')move('nod');await playSound(t.snd)};
+ $('hr').onclick=async()=>{try{await mic()}catch(e){$('hres').textContent='Mikrofon nicht erlaubt. Kein Problem: du kannst trotzdem zuhören und mitsummen.';return}
+  $('hr').disabled=true;$('hres').textContent='🎤 jetzt summen …';const pts=[];const t0=performance.now();
+  while(performance.now()-t0<2200){an.getFloatTimeDomainData(micBuf);const [f]=pitch(micBuf,AC.sampleRate);if(f)pts.push(12*Math.log2(f/110));drawCurve(cv,t.shape,pts);await wait(30)}
+  $('hr').disabled=false;
+  /* keep the longest voiced stretch, drop jumps */
+  const st=pts.filter((v,k)=>k===0||Math.abs(v-pts[k-1])<4);
+  const got=classify(st);
+  if(!got){$('hres').innerHTML='Ich habe zu wenig gehört. Summ etwas lauter und länger, nah am Mikrofon.';return}
+  const ok=got===t.k;
+  if(ok){move('nod');playSound(Math.random()<.5?'enen':'duiduidui',150)}else{move('tilt');playSound('en_huh',150)}
+  $('hres').innerHTML=ok?`✅ <b>${t.name}</b>. Diese Melodie ist im Chinesischen <b>${t.tone}</b>. Du hast gerade einen Ton gesagt, ganz ohne Wort.`:`Ich habe <b>${({level:'gerade',rise:'steigend',fall:'fallend'})[got]}</b> gehört. Versuch es nochmal: ${t.hint}`}}
+
+/* ---------- 4 hand signs: optional camera, everything stays on the device ---------- */
+let rec=null,camOn=false,camWant=null,camLoop=0,airRun=false;
+const SIGNS=[
+ {g:'Thumb_Up',emo:'👍',name:'Daumen hoch',hz:'赞',py:'zàn',en:'„super“. Wie bei uns.',clip:'praise1'},
+ {g:'Victory',emo:'✌️',name:'V-Zeichen',hz:'耶',py:'yē',en:'„juhu“. In China vor allem für Fotos.',clip:'peace'},
+ {g:'Open_Palm',emo:'🖐️',name:'Fünf',hz:'五',py:'wǔ',en:'die Zahl 5, oder „hallo“.',clip:'n5'},
+ {g:'Pointing_Up',emo:'☝️',name:'Eins',hz:'一',py:'yī',en:'die Zahl 1.',clip:'n1'},
+ {g:'six',emo:'🤙',name:'Sechs',hz:'六',py:'liù',en:'Chinesische 6: Daumen und kleiner Finger. Heißt auch „super“ (666). Für uns sieht es aus wie „ruf mich an“.',clip:'n6'},
+ {g:'eight',emo:'👆',name:'Acht',hz:'八',py:'bā',en:'Chinesische 8: Daumen und Zeigefinger, wie ein L. Achtung: bei uns heißt das 2!',clip:'n8'},
+ {g:'Closed_Fist',emo:'✊',name:'Zehn / 加油',hz:'十 · 加油',py:'shí · jiāyóu',en:'eine Faust ist vielerorts 10, und die 加油-Faust heißt „du schaffst das“.',clip:'jiayou'}];
+/* finger states from the 21 hand points: a finger is out when its tip is clearly farther from the wrist than its middle joint, folded when it is not.
+   Works for either hand, palm or back towards the camera. */
+const D2=(l,a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y);
+const out=(l,tip,pip)=>D2(l,tip,0)>D2(l,pip,0)*1.05,folded=(l,tip,pip)=>D2(l,tip,0)<D2(l,pip,0)*1.02;
+function custom(l){const palm=D2(l,5,17)||1e-3,th=D2(l,4,5)/palm>.45&&D2(l,4,9)/palm>.75;
+ const idx=out(l,8,6),midF=folded(l,12,10),rinF=folded(l,16,14),pinO=out(l,20,18),pinF=folded(l,20,18),idxF=folded(l,8,6);
+ if(th&&pinO&&idxF&&midF&&rinF)return 'six';if(th&&idx&&midF&&rinF&&pinF)return 'eight';return null}
+/* a sign counts when it is seen in at least 3 of the last 6 frames, so one shaky frame neither fails nor passes it */
+let seenHist=[];
+async function camStart(){if(camOn)return true;$('camst').textContent='Das Handlese-Programm lädt (ein paar Sekunden) …';
+ try{const v=await import('./mp/vision_bundle.mjs');
+  const fs=await v.FilesetResolver.forVisionTasks(new URL('mp/wasm',location.href).href);
+  rec=await v.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetPath:'mp/gesture_recognizer.task'},runningMode:'VIDEO',numHands:1});
+  const cam=$('cam');cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}});await cam.play();cam.style.display='block';camOn=true;
+  $('camst').textContent='Kamera an. Alles bleibt in diesem Browser: kein Bild wird gespeichert oder verschickt.';
+  const loop=()=>{if(!camOn||!$('seen'))return;if(cam.readyState>=2){const r=rec.recognizeForVideo(cam,performance.now());let g=null;
+   if(r.landmarks&&r.landmarks[0]){g=custom(r.landmarks[0])||(r.gestures[0]&&r.gestures[0][0].score>.5?r.gestures[0][0].categoryName:null)}seenHist.push(g);if(seenHist.length>6)seenHist.shift();
+   $('seen').textContent=g?'Ich sehe: '+(SIGNS.find(s=>s.g===g)||{emo:'',name:g}).emo+' '+((SIGNS.find(s=>s.g===g)||{}).name||g):'';
+   const hits=camWant?seenHist.filter(x=>camWant.list.includes(x)).length:0;if(camWant&&hits>=3){seenHist=[];const f=camWant.fn;camWant=null;f()}}camLoop=requestAnimationFrame(loop)};loop();return true}
+ catch(e){$('camst').textContent='Die Kamera ist nicht gestartet ('+e.message+'). Kein Problem: nimm die Knöpfe.';return false}}
+function waitHand(list,fn){if(camOn)camWant={list,fn}}
+function camStop(){camOn=false;cancelAnimationFrame(camLoop);const c=$('cam');if(c&&c.srcObject){c.srcObject.getTracks().forEach(t=>t.stop());c.srcObject=null;c.style.display='none'}}
+const NUM=[['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['十','shí']];
+async function countTen(){$('cnt').disabled=true;for(let i=0;i<10;i++){if(cur!=='hands')break;caption(`<span class="hz">${NUM[i][0]}</span> ${NUM[i][1]} · ${i+1}`);const c=clip('n'+(i+1));await playSound('num'+(i+1),1000);await c}caption('');if($('cnt'))$('cnt').disabled=false}
+let si=0;
+function hands(){si=0;$('panel').innerHTML=`<div class="card"><p>Sie zeigt ein Zeichen. Du machst es mit der Hand nach. Manche Zeichen sind überall gleich, manche sehr chinesisch, und eins bedeutet bei uns etwas anderes.</p>
+ <div class="note">Die Kamera ist freiwillig und aus, bis du sie einschaltest. Dein Browser fragt vorher. So funktioniert es: Diese Seite lädt einmal ein kleines Handlese-Programm (Googles freies MediaPipe) von dieser Website. Dein Browser führt es selbst aus. Jedes Kamerabild wird zu 21 Punkten auf deiner Hand, die Punkte zu einem Zeichen, und das Bild wird weggeworfen. Kein Bild, kein Ton und kein Ergebnis wird verschickt, gespeichert oder von jemandem gesehen. Zum Prüfen: Nach dem Laden funktioniert es auch ohne Internet.</div>
+ <div class="row" style="margin:8px 0"><button id="cb">📷 Kamera benutzen</button><button id="cx">Kamera aus</button><span id="camst" class="mut"></span></div>
+ <div class="row"><video id="cam" playsinline muted></video><span id="seen" class="mut"></span></div>
+ <div class="row" style="margin:6px 0"><button id="cnt">🔢 Mit ihr von 1 bis 10 zählen</button></div><div id="hs"></div></div>`;
+ $('cnt').onclick=countTen;$('cb').onclick=camStart;$('cx').onclick=()=>{camStop();$('camst').textContent='Kamera aus.'};signOne()}
+async function signOne(){if(si>=SIGNS.length){$('hs').innerHTML='<p>✅ Alle Zeichen geschafft. In China zählt man mit einer Hand bis zehn. In Lektion 1 lernst du alle zehn.</p><button class="main" onclick="go(\'air\')">Weiter: der Serviettentest →</button>';return}
+ const s=SIGNS[si];$('hs').innerHTML=`<p class="mut">Zeichen ${si+1} von ${SIGNS.length}</p><p class="big">${s.emo}</p><p><b>${s.name}</b>. Zeig es mit deiner <b>rechten</b> Hand, wie sie: Sie hebt ihre rechte Hand, deshalb erscheint sie auf dem Bildschirm links, wie in einem Spiegel.</p>
+ <div class="row"><button id="sd">✋ Geschafft</button></div><p id="sr" class="reveal"></p>`;
+ if(s.clip){clip(s.clip)}else caption(s.emo+' '+s.name);
+ const done=async()=>{camWant=null;caption('');$('sd').disabled=true;move('nod');playSound('enen',100);$('sr').innerHTML=`<span class="hz">${s.hz}</span> <b>${s.py}</b>: ${s.en} <button class="main" id="sn">Weiter →</button>`;$('sn').onclick=()=>{si++;signOne()}};
+ $('sd').onclick=done;waitHand([s.g],done)}
+
+/* ---------- 5 napkin test: a breath meter for aspirated sounds (experiment) ---------- */
+function air(){$('panel').innerHTML=`<div class="card"><p>Im Chinesischen gibt es Lautpaare, die sich nur durch einen Luftstoß unterscheiden. Halt eine dünne Serviette vor den Mund: bei <b>p, t, k, q, ch, c</b> fliegt sie, bei <b>b, d, g, j, zh, z</b> bewegt sie sich kaum.</p>
+ <p>Keine Serviette? Dieser Papierstreifen reagiert auf die Luft, die dein Mikrofon trifft. Halt das Mikrofon von Handy oder Laptop etwa eine Handbreit vor den Mund.</p>
+ <div class="row" style="align-items:flex-start;gap:24px"><svg width="90" height="200" viewBox="0 0 90 200"><rect x="40" y="0" width="10" height="8" fill="#888"/><g id="strip"><path d="M33 8 h24 v180 q-12 8 -24 0 z" fill="#fffef6" stroke="#cbbf9f"/></g></svg>
+ <div><p class="hz">爸 bà · 怕 pà</p><p class="mut">Papa · Angst haben</p><p class="hz">大 dà · 他 tā</p><p class="mut">groß · er</p><p class="hz">在 zài · 菜 cài</p><p class="mut">in/bei · Gericht</p></div></div>
+ <div class="row"><button class="main" id="ab">🎤 Start</button><button id="as">Stopp</button></div><p id="ar" class="mut"></p>
+ <p class="mut">Experiment: Es misst das tiefe Rauschen, das ein Luftstoß am Mikrofon macht. Am besten klappt es mit Laptop- und Handy-Mikrofonen ohne Rauschunterdrückung, nicht mit jedem Headset.</p></div>`;
+ $('ab').onclick=async()=>{try{await mic()}catch(e){$('ar').textContent='Mikrofon nicht erlaubt.';return}airRun=true;const f=new Float32Array(an.frequencyBinCount);let peak=0,ang=0,base=null,bs=[];const t0=performance.now();
+  const tick=()=>{if(!airRun||!$('strip'))return;an.getFloatFrequencyData(f);const hz=AC.sampleRate/an.fftSize;let lo=0;
+   /* a puff of air on a microphone is a rumble below about 70 Hz, below any voice */
+   for(let i=1;i*hz<70;i++)lo+=Math.pow(10,f[i]/10);const db=10*Math.log10(lo+1e-12);
+   if(performance.now()-t0<1500){bs.push(db);$('ar').textContent='Ich messe die Stille im Raum … kurz leise sein.';requestAnimationFrame(tick);return}
+   if(base===null){base=bs.sort((a,b)=>a-b)[bs.length>>1];$('ar').textContent='Bereit. Sag die Paare.'}
+   const target=Math.max(0,Math.min(70,(db-base-6)*3));ang=ang*.7+target*.3;$('strip').style.transform=`rotate(${-ang}deg)`;
+   if(target>peak){peak=target;$('ar').textContent='Stärkster Luftstoß: '+Math.round(peak)+'°'}requestAnimationFrame(tick)};tick();
+  $('ar').dataset.on=1};
+ $('as').onclick=()=>{airRun=false;$('strip').style.transform='';$('ar').textContent=''}}
+
+window.go=go;nav();hello();
+</script>
+</body></html>
