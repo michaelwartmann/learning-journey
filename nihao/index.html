@@ -232,7 +232,20 @@ async function free(k){const r=await hear(syl(L.z[k]),7000,true);if(r==='again'|
 const OW=[['yes','嗯','ǹg',{de:'Ja, okay.',en:'Yes, okay.'}],['huh','嗯？','ńg?',{de:'Hä? Sag das noch mal.',en:'Huh? Say that again.'}],['wow','哇','wā',{de:'Wow!',en:'Wow!'}],['oops','哎呀','āiyā',{de:'Hoppla! Oje.',en:'Oops! Oh dear.'}]];
 async function ohneWorte(){sub(lang==='de'?'Bevor wir Wörter lernen: Chinesisch ohne Worte. Schau zu.':'Before any words: Chinese without words. Watch.');await G('hello',4200);await wait(skipNow?0:600);
  for(const [g,hz,py,m] of OW){if(skipNow)break;$('board').innerHTML='<div class="hz">'+hz+'</div><div class="tr">'+py+'</div>';sub(m[lang]);await G(g,4600);await wait(skipNow?0:700)}
+ /* two quick guesses: she does one of them, the student taps what it means */
+ for(const i of [1,3,0].sort(()=>Math.random()-.5).slice(0,2)){if(skipNow)break;const [g,hz,py,m]=OW[i],w=OW[(i+1+Math.floor(Math.random()*3))%4][3][lang];
+  $('board').innerHTML='<div class="hz">?</div>';sub(lang==='de'?'Was meint sie?':'What does she mean?');await G(g,4600);
+  const first=Math.random()<.5,ok=(await choice(first?m[lang]:w,first?w:m[lang]))===first;
+  $('board').innerHTML='<div class="hz">'+hz+'</div><div class="tr">'+py+'</div>';sub((ok?'✓ ':'')+m[lang]);if(ok)await G('yes',3000);else await wait(skipNow?0:1600)}
  sub(lang==='de'?'Das verstehst du schon. Und in China hörst du genau diese Laute.':'You already understand these. And in China you will hear exactly these sounds.');await wait(skipNow?0:2600);sub('')}
+const NPY=['yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ','shí'];
+async function handNumbers(){sub(lang==='de'?'In China zählt man bis zehn mit einer Hand. Schau genau hin.':'In China you count to ten on one hand. Watch closely.');await wait(skipNow?0:2200);
+ for(let n=1;n<=10&&!skipNow;n++){$('board').innerHTML='<div class="hz">'+L.z['n'+n]+'</div><div class="tr">'+NPY[n-1]+' · '+n+'</div>';
+  if(n===8)sub(lang==='de'?'Achtung: Das chinesische 八 sieht aus wie unsere Zwei!':'Careful: Chinese 八 looks like a German "two"!');else if(n===1||n===9)sub('');
+  await Z('n'+n);await G('n'+n,4800)}
+ sub(lang==='de'?'Jetzt du: Ich zeige eine Zahl, du sagst sie auf Chinesisch.':'Your turn: I show a number, you say it in Chinese.');await wait(skipNow?0:1800);
+ for(const n of [6,7,8,9,10].sort(()=>Math.random()-.5).slice(0,3)){if(skipNow)break;$('board').innerHTML='<div class="hz">?</div>';await G('n'+n,4800);$('board').innerHTML='<div class="hz">'+L.z['n'+n]+'</div><div class="tr">'+NPY[n-1]+'</div>';await turn('n'+n)}
+ sub('')}
 async function tones(){sub('');$('board').innerHTML='<div class="hz">mā · má · mǎ · mà</div>';await H('t_intro');
  for(const n of [1,2,3,4]){board('ma'+n);await H('t'+n);await Z('ma'+n);await Z('ma'+n,.85)}
  await H('t_p');sub('');for(const n of [1,2,3,4]){board('ma'+n);await Pd('ma'+n)}
@@ -297,6 +310,7 @@ async function lesson(){const p=P(),q=p.age<=12?'jisui':'duoda',ak='age'+p.age,c
  await writeRen();
  await G('praise',2600);await H('end1');
  if(await choice(U.yes,U.no)){part=2;
+  await handNumbers();
   /* part 2: my age */
   await item('n'+p.age,'i_num',{g:p.age<=10?'n'+p.age:null});await item('sui','i_sui',{p:true});await item(ak,'i_age');
   await H('i_age_p');sub('');boardP('age');await Pd('age');await listenOnly(q,'i_q_age');await dialog(q,ak,'age');
