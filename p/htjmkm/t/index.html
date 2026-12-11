@@ -98,7 +98,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
-   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
+   <label><input type="checkbox" id="subs"> show what she says in class (pinyin)</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
    <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
@@ -118,12 +118,14 @@ let D,T,F,FD;
 try{
  const html=await (await fetch('../index.html',{cache:'no-cache'})).text();
  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- const raw=localStorage.getItem('exam.key');if(!raw)throw new Error('nokey');
+ const o=html.indexOf('window.__D=');
+ if(o>=0){const e=html.indexOf(';\n(function(){',o);D=JSON.parse(html.slice(o+11,e))}   // the trainer is open now: its data is plain
+ else{const raw=localStorage.getItem('exam.key');if(!raw)throw new Error('nokey');
  const k=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);
  const u=b64(html.match(/DATA="([^"]+)"/)[1]);
- D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))));
+ D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
  T=await (await fetch('t.json',{cache:'no-cache'})).json();
- FD=LS.get('tface','c')==='c'?'face/c/':'face/';F=await (await fetch(FD+'face.json',{cache:'no-cache'})).json();
+ FD={c:'face/c/',c3:'face/c3/'}[LS.get('tface','c')]||'face/';F=await (await fetch(FD+'face.json',{cache:'no-cache'})).json();
 }catch(e){$('status').innerHTML=e.message==='nokey'?'Please open the <a href="../">trainer</a> once and enter the password, then come back.':'Could not load: '+esc(e.message);return}
 const P1={};D.p1.forEach(x=>P1[x.id]=x);const IT={};T.items.forEach(i=>IT[i.id]=i);
 const PY=D.py;const syl=c=>PY[c]||c;
@@ -480,7 +482,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagNam
 [...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
 $('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
 $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
-$('comicon').checked=LS.get('tface','c')==='c';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
+$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
 $('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);
