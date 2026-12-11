@@ -153,9 +153,15 @@ const SIGNS=[
  {g:'six',emo:'🤙',name:'Six',hz:'六',py:'liù',en:'Chinese 6: thumb and little finger. Also "awesome" (666). To Westerners it looks like "call me".',clip:'n6'},
  {g:'eight',emo:'👆',name:'Eight',hz:'八',py:'bā',en:'Chinese 8: thumb and index finger, like an L. Careful: in Germany this means 2!',clip:'n8'},
  {g:'Closed_Fist',emo:'✊',name:'Ten / 加油',hz:'十 · 加油',py:'shí · jiāyóu',en:'a fist is 10 in many places, and the 加油 fist means "go for it".',clip:'jiayou'}];
-function ext(l,tip,pip){const w=l[0],d=(a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y);return d(tip,0)>d(pip,0)*1.12}
-function custom(l){const idx=ext(l,8,6),mid=ext(l,12,10),rin=ext(l,16,14),pin=ext(l,20,18);const th=Math.hypot(l[4].x-l[5].x,l[4].y-l[5].y)>Math.hypot(l[5].x-l[17].x,l[5].y-l[17].y)*.55;
- if(th&&pin&&!idx&&!mid&&!rin)return 'six';if(th&&idx&&!mid&&!rin&&!pin)return 'eight';return null}
+/* finger states from the 21 hand points: a finger is out when its tip is clearly farther from the wrist than its middle joint, folded when it is not.
+   Works for either hand, palm or back towards the camera. */
+const D2=(l,a,b)=>Math.hypot(l[a].x-l[b].x,l[a].y-l[b].y);
+const out=(l,tip,pip)=>D2(l,tip,0)>D2(l,pip,0)*1.05,folded=(l,tip,pip)=>D2(l,tip,0)<D2(l,pip,0)*1.02;
+function custom(l){const palm=D2(l,5,17)||1e-3,th=D2(l,4,5)/palm>.45&&D2(l,4,9)/palm>.75;
+ const idx=out(l,8,6),midF=folded(l,12,10),rinF=folded(l,16,14),pinO=out(l,20,18),pinF=folded(l,20,18),idxF=folded(l,8,6);
+ if(th&&pinO&&idxF&&midF&&rinF)return 'six';if(th&&idx&&midF&&rinF&&pinF)return 'eight';return null}
+/* a sign counts when it is seen in at least 3 of the last 6 frames, so one shaky frame neither fails nor passes it */
+let seenHist=[];
 async function camStart(){if(camOn)return true;$('camst').textContent='Loading the hand reader (a few seconds)…';
  try{const v=await import('./mp/vision_bundle.mjs');
   const fs=await v.FilesetResolver.forVisionTasks(new URL('mp/wasm',location.href).href);
@@ -163,9 +169,9 @@ async function camStart(){if(camOn)return true;$('camst').textContent='Loading t
   const cam=$('cam');cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}});await cam.play();cam.style.display='block';camOn=true;
   $('camst').textContent='Camera on. It stays in this browser: no picture is saved or sent.';
   const loop=()=>{if(!camOn||!$('seen'))return;if(cam.readyState>=2){const r=rec.recognizeForVideo(cam,performance.now());let g=null;
-   if(r.landmarks&&r.landmarks[0]){g=custom(r.landmarks[0])||(r.gestures[0]&&r.gestures[0][0].score>.55?r.gestures[0][0].categoryName:null)}
+   if(r.landmarks&&r.landmarks[0]){g=custom(r.landmarks[0])||(r.gestures[0]&&r.gestures[0][0].score>.5?r.gestures[0][0].categoryName:null)}seenHist.push(g);if(seenHist.length>6)seenHist.shift();
    $('seen').textContent=g?'I see: '+(SIGNS.find(s=>s.g===g)||{emo:'',name:g}).emo+' '+((SIGNS.find(s=>s.g===g)||{}).name||g):'';
-   if(g&&camWant&&camWant.list.includes(g)){const f=camWant.fn;camWant=null;f()}}camLoop=requestAnimationFrame(loop)};loop();return true}
+   const hits=camWant?seenHist.filter(x=>camWant.list.includes(x)).length:0;if(camWant&&hits>=3){seenHist=[];const f=camWant.fn;camWant=null;f()}}camLoop=requestAnimationFrame(loop)};loop();return true}
  catch(e){$('camst').textContent='The camera did not start ('+e.message+'). No problem: use the buttons.';return false}}
 function waitHand(list,fn){if(camOn)camWant={list,fn}}
 function camStop(){camOn=false;cancelAnimationFrame(camLoop);const c=$('cam');if(c&&c.srcObject){c.srcObject.getTracks().forEach(t=>t.stop());c.srcObject=null;c.style.display='none'}}
@@ -179,7 +185,7 @@ function hands(){si=0;$('panel').innerHTML=`<div class="card"><p>She shows a sig
  <div class="row" style="margin:6px 0"><button id="cnt">🔢 Count 1 to 10 with her</button></div><div id="hs"></div></div>`;
  $('cnt').onclick=countTen;$('cb').onclick=camStart;$('cx').onclick=()=>{camStop();$('camst').textContent='Camera off.'};signOne()}
 async function signOne(){if(si>=SIGNS.length){$('hs').innerHTML='<p>✅ All signs done. In China, people count to ten on one hand. Lesson 1 teaches all ten.</p><button class="main" onclick="go(\'air\')">Next: the napkin test →</button>';return}
- const s=SIGNS[si];$('hs').innerHTML=`<p class="mut">Sign ${si+1} of ${SIGNS.length}</p><p class="big">${s.emo}</p><p><b>${s.name}</b>. Show it with your hand.</p>
+ const s=SIGNS[si];$('hs').innerHTML=`<p class="mut">Sign ${si+1} of ${SIGNS.length}</p><p class="big">${s.emo}</p><p><b>${s.name}</b>. Show it with your <b>right</b> hand, like her: she holds up her right hand, so on screen it appears on your left, as in a mirror.</p>
  <div class="row"><button id="sd">✋ I did it</button></div><p id="sr" class="reveal"></p>`;
  if(s.clip){clip(s.clip)}else caption(s.emo+' '+s.name);
  const done=async()=>{camWant=null;caption('');$('sd').disabled=true;move('nod');playSound('enen',100);$('sr').innerHTML=`<span class="hz">${s.hz}</span> <b>${s.py}</b>: ${s.en} <button class="main" id="sn">Next →</button>`;$('sn').onclick=()=>{si++;signOne()}};
