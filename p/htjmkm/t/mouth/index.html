@@ -88,6 +88,7 @@ label{font-size:14px}
     <g fill="none" stroke="#ff9ec4" stroke-width="2.6" stroke-linecap="round" filter="url(#glow)">
      <path id="ulip"/><path id="llip"/>
     </g>
+    <g id="labels" style="display:none" font-family="Noto Sans,sans-serif" font-size="9" fill="#e8f6ff"><text x="300" y="196">ridge 齿龈</text><text x="222" y="186">hard palate 硬腭</text><text x="120" y="226">soft palate 软腭</text><text x="320" y="272">teeth 牙齿</text><text x="200" y="272">tongue 舌头</text><text x="344" y="228">lips 嘴唇</text></g>
     <!-- where the tongue touches -->
     <circle id="touch" r="12" fill="url(#hit)" opacity="0"/>
     <!-- napkin -->
@@ -99,7 +100,7 @@ label{font-size:14px}
   <div class="row" style="margin-top:8px">
    <button id="show">✨ Show me inside</button>
    <label><input type="checkbox" id="slow" checked> slow motion</label>
-   <label><input type="checkbox" id="voice" checked> her voice</label>
+   <label><input type="checkbox" id="voice" checked> her voice</label><label><input type="checkbox" id="lab"> labels</label>
   </div>
  </div>
  <div>
@@ -158,9 +159,10 @@ let cur=JSON.parse(JSON.stringify(P.rest));
 function render(st){const j=st.jaw;
  $('jaw').setAttribute('transform',`translate(0 ${j*.55}) rotate(${-j*.25} 180 240)`);
  const t=st.t.map((p,i)=>[p[0],p[1]+(i>2?0:0)]);
- /* lower edge of the tongue follows the jaw */
- const tip=t[0];const low=[[tip[0]-4,tip[1]+10+j*.3],[262,286+j*.5],[210,292+j*.4],[170,318]];
- $('tongue').setAttribute('d',spline([...t,[166,290],[160,322]])+' '+spline([[160,322],...low.slice().reverse()]).replace(/^M[^C]*/,'')+` C${tip[0]+2},${tip[1]+8} ${tip[0]+3},${tip[1]+2} ${tip[0]},${tip[1]}Z`);
+ /* underside of the tongue: from just under the tip down to the floor behind the lower teeth, then back to the root */
+ const tip=t[0],dj=j*.5;const under=[[tip[0]-3,tip[1]+9],[tip[0]-12,Math.max(tip[1]+20,262+dj)],[282,282+dj],[240,294+dj],[200,302+dj*.6],[164,322]];
+ const up=[...t,[166,286],[164,322]];
+ $('tongue').setAttribute('d',spline(up)+' '+spline(under.slice().reverse()).replace(/^M[^C]*/,'')+` C${tip[0]+3},${tip[1]+7} ${tip[0]+4},${tip[1]+2} ${tip[0]},${tip[1]}Z`);
  /* lips: gap and spread */
  const g=Math.max(-1,st.lip),sp=st.spread*3,uy=226-Math.max(0,g)*.15,ly=252+j*.55;
  $('ulip').setAttribute('d',`M331 216 C334 220 ${338-sp} 224 ${338-sp} ${uy+4} C${338-sp} ${uy+8} ${334-sp} ${240-Math.max(0,g)*.5} ${322-sp} ${240-Math.max(0,g)*.5}`);
@@ -199,8 +201,10 @@ async function play(k){if(busy)return;busy=true;const s=S[k],slow=$('slow').chec
  await tween(P[s.v],180*slow);await wait(420*slow);await tween(P.rest,320*slow);
  $('say').style.opacity=0;busy=false}
 /* ---------- UI ---------- */
-$('pairs').innerHTML=GROUPS.map(([t,ks],gi)=>`<div class="pair"><div class="t">${t}</div>${ks.map(k=>`<button data-k="${k}" data-g="${gi}">${S[k].hz}<small>${S[k].py}</small></button>`).join('')}</div>`).join('');
-document.querySelectorAll('.pair button').forEach(b=>b.onclick=()=>{$('note').innerHTML=`<b>${GROUPS[b.dataset.g][0]}</b><br>${GROUPS[b.dataset.g][2]}`;play(b.dataset.k)});
+$('pairs').innerHTML=GROUPS.map(([t,ks],gi)=>`<div class="pair"><div class="t">${t}</div>${ks.map(k=>`<button data-k="${k}" data-g="${gi}">${S[k].hz}<small>${S[k].py}</small></button>`).join('')}<button class="both" data-g="${gi}" style="font-size:13px">▶ compare</button></div>`).join('');
+document.querySelectorAll('.pair button.both').forEach(b=>b.onclick=async()=>{const g=GROUPS[b.dataset.g];$('note').innerHTML=`<b>${g[0]}</b><br>${g[2]}`;for(const k of g[1]){await play(k);await wait(350)}});
+document.querySelectorAll('.pair button[data-k]').forEach(b=>b.onclick=()=>{$('note').innerHTML=`<b>${GROUPS[b.dataset.g][0]}</b><br>${GROUPS[b.dataset.g][2]}`;play(b.dataset.k)});
+$('lab').onchange=()=>{$('labels').style.display=$('lab').checked?'':'none'};
 $('show').onclick=()=>{stage.classList.toggle('inside');$('show').textContent=stage.classList.contains('inside')?'🙂 Back to her face':'✨ Show me inside'};
 render(cur);napkin(0);airTick();
 </script>
