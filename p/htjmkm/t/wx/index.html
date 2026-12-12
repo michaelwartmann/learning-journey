@@ -77,18 +77,18 @@ const SYS=`You are 柯乐笛 (Kē Lèdí), a warm, playful young Chinese woman (
 Write like a real WeChat chat: short messages, simplified characters, HSK 1-4 words only, natural spoken style (哈哈, 嗯嗯, 真的吗, 😊 now and then), never pinyin or English inside the Chinese.
 Reply ONLY with JSON: {"fix":"","msgs":[""],"song":null,"story":null}
 - fix: if his last message (Chinese) has a mistake or sounds unnatural, ONE short line: the natural version in Chinese, then " — " and a very short English hint. Example: "我昨天去了超市 — 了 after the verb". "" if it was fine. If he wrote English in [brackets] or in English, put the natural Chinese for what he meant here, as "你可以说：……".
-- msgs: 1 to 3 short chat messages (each max 30 characters) answering him and keeping the chat going with a question now and then. Be curious about his life and his China trip; share small things about yourself.
-- song: now and then (about every 6th turn, or when music comes up) share a song: {"i":N,"t":"one short line why you like it, and ask him"} where N is the index in this list: ${SONGS.map((s,i)=>i+':'+s[0]+' '+s[1]).join(', ')}. Otherwise null.
-- story: rarely (about every 8th turn, or if he asks for something to read) send a tiny story of 4-6 short sentences at HSK 3 level: {"title":"","t":""}. Then ask one question about it in msgs. Otherwise null.`;
+- msgs: usually ONE message, at most two, each at most 18 characters. He reads and types slowly, so keep it light: react to what he said, and ask at most ONE simple question per turn (often none, just a reaction or a small thing about yourself). Never stack questions. Be curious about his life and his China trip.
+- song: rarely (about every 12th turn, or when music comes up) share a song: {"i":N,"t":"one short line why you like it, and ask him"} where N is the index in this list: ${SONGS.map((s,i)=>i+':'+s[0]+' '+s[1]).join(', ')}. Otherwise null.
+- story: very rarely (only if he asks for something to read, or about every 20th turn) send a tiny story of 4-6 short sentences at HSK 3 level: {"title":"","t":""}. Then ask one question about it in msgs. Otherwise null.`;
 async function her(userText){$('typing').hidden=false;$('note').textContent='';
  const ctx=H.slice(-24).map(m=>({role:m.me?'user':'assistant',content:m.kind==='song'?`[shared song ${m.song[0]} - ${m.song[1]}] ${m.t||''}`:m.kind==='story'?`[sent story ${m.title}] ${m.t}`:m.t}));
  let j;try{j=await ask([{role:'system',content:SYS},...ctx,...(userText?[]:[{role:'user',content:'(He just opened the chat. Greet him and start a light conversation, maybe about his day or the HSK exam he has on Sunday.)'}])])}
  catch(e){$('typing').hidden=true;$('note').textContent=key()?('She could not answer: '+e.message):'Open her classroom once on this device and save the OpenRouter key there (📊 Log tab of the trainer).';return}
  if(j.fix&&userText){const last=[...H].reverse().find(m=>m.me);if(last){last.fix=esc(j.fix).replace(/^(.*?)( — |$)/,'<b>$1</b>$2');}}
  const t0=stamp();let gap=true;
- for(const t of (j.msgs||[]).filter(Boolean)){await new Promise(r=>setTimeout(r,500+Math.min(2200,t.length*70)));H.push({t,time:t0,gap});gap=false;save();render()}
- if(j.song&&SONGS[j.song.i]){await new Promise(r=>setTimeout(r,900));H.push({kind:'song',song:SONGS[j.song.i],t:j.song.t||'',time:t0});save();render()}
- if(j.story&&j.story.t){await new Promise(r=>setTimeout(r,1400));H.push({kind:'story',title:j.story.title,t:j.story.t,time:t0});save();render()}
+ for(const t of (j.msgs||[]).filter(Boolean)){await new Promise(r=>setTimeout(r,1500+Math.min(9000,t.length*380)));H.push({t,time:t0,gap});gap=false;save();render()}
+ if(j.song&&SONGS[j.song.i]){await new Promise(r=>setTimeout(r,2500));H.push({kind:'song',song:SONGS[j.song.i],t:j.song.t||'',time:t0});save();render()}
+ if(j.story&&j.story.t){await new Promise(r=>setTimeout(r,6000));H.push({kind:'story',title:j.story.title,t:j.story.t,time:t0});save();render()}
  $('typing').hidden=true;render()}
 async function send(){const v=$('in').value.trim();if(!v)return;$('in').value='';autosz();H.push({me:1,t:v,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(v)}
 $('send').onclick=send;$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
