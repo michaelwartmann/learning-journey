@@ -68,8 +68,11 @@ select,input[type=range]{font:inherit}
 label{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
 textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 #cmds button.tapme{outline:3px solid #2e7d32;background:#e8f5e9;animation:tapp 1.6s ease-in-out infinite}@keyframes tapp{50%{transform:scale(1.04)}}
+.stage>div:first-child>.card{margin-top:10px}
+@media (min-width:761px){.facewrap{height:min(52vh,560px)}.facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}#cmds button u{display:none}}
+.pm{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 7px;font:inherit;cursor:pointer}
 </style></head><body><main>
-<header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí<span> · your teacher</span></h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
+<header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí</h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
 
 <div id="mv"><div id="mvw"><video id="mvv" controls playsinline preload="metadata" poster="../../../media/keledi/poster.jpg" src="../../../media/keledi/sing-along.mp4"></video><button id="mvgo">▶ 你好！ Tap and sing with me</button></div><div class="row"><button id="mvx">✕ Skip</button></div><label id="mvl"><input type="checkbox" id="mvauto"> play her song when I open this page</label></div>
 <div class="stage">
@@ -78,16 +81,17 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
   <div class="bar"><i id="vu"></i></div>
  </div>
  <div>
-  <div class="card">
+  <div class="card" id="ctlcard">
    <div id="status">Loading…</div><div id="costline" style="font-size:13px;color:#6f675b;margin-top:4px"></div>
    <div class="say" id="say"></div>
    <div id="ladpick" class="hide" style="margin-top:8px;font-size:14px">🌳 <select id="lsec"><option value="">all slices</option><option value="travel">旅行 Travel</option><option value="food">吃喝 Food</option><option value="home">家 Home & family</option><option value="work">工作学习 Work & study</option><option value="body">身体心情 Health & feelings</option><option value="china">中国·科技·道 China, tech & Dao</option></select> <label><input type="checkbox" id="lshow"> show the sentence at once</label> <span style="color:#6f675b">Starts at 我是 and climbs ring by ring.</span></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="work">💼 My work</option><option value="food">🍜 Food</option><option value="city">🏙️ Life in a Chinese city</option><option value="health">💪 Health, sport, feelings</option><option value="nature">🌿 Nature, seasons, cycling</option><option value="tale">📖 She tells a story, then we talk</option><option value="ask">❓ I ask her questions</option><optgroup label="Add-ons"><option value="dao">☯️ 道 Daoism</option><option value="tech">🤖 Technology & AI</option><option value="tennis">🎾 Tennis</option></optgroup></select> 🆕 <select id="h4n"><option value="0">no new words</option><option value="2">2 new HSK 4 words</option><option value="3">3 new HSK 4 words</option><option value="5">5 new HSK 4 words</option></select> <label><input type="checkbox" id="taletext"> story text</label> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
    <div style="font-size:13px;margin-top:6px"><button id="ankibtn" type="button">📥 New words → Anki</button> <a href="#" id="ankiall" style="font-size:12px">all again</a></div>
+   <div style="font-size:13px;margin-top:6px;color:var(--mut)">🐢 speed <button class="pm" data-k="spd" data-d="-0.05">−</button> <b id="spdq"></b> <button class="pm" data-k="spd" data-d="0.05">+</button> &nbsp; 📏 length <button class="pm" data-k="len" data-d="-1">−</button> <b id="lenq"></b> <button class="pm" data-k="len" data-d="1">+</button></div>
    <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
   </div>
   <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
-  <div class="card">
+  <div class="card" id="cmdcard">
    <div id="cmds">
     <button data-c="done"><b>说完了</b><i>shuō wán le</i><u>I'm done · Space</u></button>
     <button data-c="again"><b>🔁 再说一遍</b><i>zài shuō yí biàn</i><u>repeat what you said · R</u></button>
@@ -99,7 +103,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    </div>
    <p class="say" style="margin:8px 0 0">You can also just <b>say</b> these to her. She listens for them.</p>
   </div>
-  <div class="card meter" id="meter"></div>
+  <details class="card" id="statbox"><summary>📊 Session stats</summary><div class="meter" id="meter" style="margin-top:6px"></div></details>
   <details class="card"><summary>Settings &amp; log</summary>
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
@@ -363,10 +367,21 @@ const charOffset=(x,wi)=>x.w.slice(0,wi).reduce((a,w)=>a+[...w[0]].length,0);
 
 /* ---------- what she knows about me (the controller's state) ---------- */
 let S=LS.get('teach',null)||{speed:.85,len:7,streak:0,stretch:'len',n:0,frame:null,inFrame:0,word:{},sent:{},queue:[],recent:[],hard:0};
-const saveS=()=>LS.set('teach',S);let TL=LS.get('tlog',[]);const logT=r=>{r.t=new Date().toISOString().slice(0,19);TL.push(r);LS.set('tlog',TL.slice(-2000))};
+const saveS=()=>LS.set('teach',S);let TL=LS.get('tlog',[]);const logT=r=>{r.t=new Date().toISOString().slice(0,19);TL.push(r);LS.set('tlog',TL.slice(-2000));coachCount(r)};
+/* her own sense of how it is going: a good run → praise and offer something harder; a rough patch or a long session → suggest a break.
+   Counted from the log; she says it at the next quiet moment, at most every few minutes. */
+const CO={good:0,bad:0,since:0,t0:0,lastSay:0,pend:null};
+function coachCount(r){if(!CO.t0)CO.t0=Date.now();let ok=null;if(r.mode==='ladder')ok=r.ok&&r.first;else if(r.mode==='stuck'||r.mode==='selfok')ok=false;else if('pass' in r&&!r.mode)ok=r.pass&&r.clean;if(ok===null)return;
+ if(ok){CO.good++;CO.bad=0}else{CO.bad++;CO.good=0}CO.since++;
+ const min=(Date.now()-CO.t0)/60000,quiet=Date.now()-CO.lastSay>4*60000;if(!quiet)return;
+ if(CO.good>=10)CO.pend=['你今天很专注！要不要难一点儿？','You are really focused today! Want something harder? (📏 length +)'];
+ else if(CO.bad>=4)CO.pend=['有点儿难，对吧？我们慢一点儿，或者休息一下？','That was a tough patch. Slower, or a short break?'];
+ else if(min>40&&CO.since>30)CO.pend=['我们已经练了四十分钟了，休息一下吧！','Forty minutes already. Time for a little break!']}
+async function coachSay(){if(!CO.pend||STOP)return;const [zh,en]=CO.pend;CO.pend=null;CO.lastSay=Date.now();CO.good=CO.bad=0;if(zh.includes('四十'))CO.t0=Date.now();
+ $('board').innerHTML=`<div class="en" style="text-align:center">💬 ${esc(zh)}<br><small>${esc(en)}</small></div>`;try{await sayLive(zh)}catch(e){}await wait(1500)}
 const lenOf=x=>x.w.reduce((a,w)=>a+norm(w[0]).length,0);
 const isNew=w=>!(S.word[w]&&S.word[w].ok>0);
-function meter(){const known=Object.values(S.word).filter(w=>w.ok>0).length;const done=Object.values(S.sent).filter(s=>s.clean>0).length;
+function meter(){try{pmShow()}catch(e){}const known=Object.values(S.word).filter(w=>w.ok>0).length;const done=Object.values(S.sent).filter(s=>s.clean>0).length;
  $('meter').innerHTML=`<span>Her speed <b>${S.speed.toFixed(2)}×</b></span><span>Sentence length <b>~${S.len}</b></span><span>Clean in a row <b>${S.streak}</b></span><span>Sentences caught first time <b>${done}/${D.p1.length}</b></span><span>Words caught by ear <b>${known}</b></span><span>To come back <b>${S.queue.length}</b></span>`;
  $('spd').value=S.speed;$('spdv').textContent=S.speed.toFixed(2)+'×';$('len').value=S.len;$('lenv').textContent=S.len}
 /* next sentence: everything familiar, ONE thing new (a word, the pattern, a bit longer, or a bit faster) */
@@ -416,7 +431,7 @@ function addOR(j,est){const c=(j&&j.usage&&+j.usage.cost)||est||0;COST.or+=c;COS
 function addEL(chars){const cr=chars*.5;COST.el+=cr;CMON.el+=cr;costShow()}
 function costTick(on){const now=Date.now();if(COST.since){COST.ms+=now-COST.since;CMON.ms+=now-COST.since}COST.since=on?now:0;LS.set('costmon',CMON);costShow()}
 setInterval(()=>{if(COST.since)costTick(true)},10000);
-function costShow(){const el=$('costline');if(!el)return;const min=COST.ms/60000,eur=COST.or*USD2EUR+COST.el*elEur();const ph=min>2?eur/min*60:null;
+function costShow(){const el=$('costline');if(!el)return;if(RUN||!COST.full){const m0=COST.ms/60000,e0=COST.or*USD2EUR+COST.el*elEur();el.textContent=`💶 ${e0.toFixed(2)} € · ${m0.toFixed(0)} min`;return}const min=COST.ms/60000,eur=COST.or*USD2EUR+COST.el*elEur();const ph=min>2?eur/min*60:null;
  const monEur=CMON.or*USD2EUR+CMON.el*elEur();
  el.innerHTML=`💶 this session ${min.toFixed(0)} min: <b>${eur.toFixed(3)} €</b> (Qwen ${(COST.or*USD2EUR).toFixed(3)} € · ElevenLabs ${Math.round(COST.el)} credits = ${(COST.el*elEur()).toFixed(3)} €${COST.saved?`, ${Math.round(COST.saved)} saved by her memory`:''})${ph!=null?` · pace <b>${ph.toFixed(2)} €/hour</b>, ${Math.round(COST.el/min*60)} credits/hour`:''}<br><small>this month: ${(CMON.ms/3600000).toFixed(1)} h · ${monEur.toFixed(2)} € · ElevenLabs ${Math.round(CMON.el)} of ${LS.get('elcred',40000)} credits</small>`}
 /* ---------- 💬 Talk: she asks, I answer freely, she reacts ---------- */
@@ -608,7 +623,7 @@ async function ladderLoop(){let tr;try{tr=await loadTree()}catch(e){KEEP=e.messa
  await loadHSK();const G=LS.get('ladder',{});const sec=LS.get('lsec','');let k=0;
  const inSec=i=>!sec||i.sec===sec||i.sec==='core';
  const ringOf=()=>{for(let r=0;r<=5;r++){const L=tr.items.filter(i=>i.ring===r&&inSec(i));const g=L.filter(i=>G[i.id]===2).length;if(g<L.length*.8)return r}return 5};
- while(!STOP){const ring=ringOf();const L=tr.items.filter(i=>i.ring===ring&&inSec(i));const open=L.filter(i=>G[i.id]!==2);const x=pickOf(open.length?open:L);
+ while(!STOP){await coachSay();if(STOP)break;const ring=ringOf();const L=tr.items.filter(i=>i.ring===ring&&inSec(i));const open=L.filter(i=>G[i.id]!==2);const x=pickOf(open.length?open:L);
   $('board').innerHTML=`<span class="frame">🌳 ring ${ring} · ${esc((tr.secs.find(z=>z.id===x.sec)||{t:'核心 Core'}).t)} · ${L.filter(i=>G[i.id]===2).length}/${L.length} green</span>`+(S.write!==false?'':'');
   setCur(x.h,x.p,x.e);const words=norm(x.h).map(c=>[c,'']);let first=true,ok=false;const heardHist=[];
   for(let t=0;t<3&&!STOP;t++){$('board').innerHTML=`<span class="frame">🌳 ring ${ring} · ${L.filter(i=>G[i.id]===2).length}/${L.length} green</span>`+(t>0||LS.get('lshow',false)?boardFree(x.h)+`<div class="en">${esc(x.e)}</div>`:'<div class="en">👂 listen, then say it</div>');
@@ -690,10 +705,18 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  let KEEPm='';if(MODE==='ladder'){KEEP='';await ladderLoop();KEEPm=KEEP;STOP=true}
  if(MODE==='chat'){if(!orKey()){st('Chat needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else{await chatLoop($('chattopic').value);STOP=true}}
- let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
+ let since=0;while(!STOP){await coachSay();if(STOP)break;const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
   if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
   await wait(500)}
- costTick(false);hush();mode(null);if(typeof KEEPm!=='undefined'&&KEEPm){$('status').innerHTML=KEEPm}else st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
+ costTick(false);hush();mode(null);RUN=false;COST.full=COST.ms>60000;costShow();COST.full=false;RUN=true;if(typeof KEEPm!=='undefined'&&KEEPm){$('status').innerHTML=KEEPm}else st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
+/* wide screens: controls and the 说完了… buttons go under her picture, the board stays right next to her, all in view without scrolling */
+(function layout(){const left=document.querySelector('.stage>div:first-child');const wide=matchMedia('(min-width:761px)');
+ const place=()=>{const ctl=$('ctlcard'),cmd=$('cmdcard'),right=document.querySelector('.stage>div:last-child');
+  if(wide.matches){left.appendChild(ctl);left.appendChild(cmd)}else{right.insertBefore(cmd,right.children[1]||null);right.insertBefore(ctl,right.firstChild)}};
+ place();wide.addEventListener('change',place)})();
+document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
+function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
+['spd','len'].forEach(k=>$(k).addEventListener('input',pmShow));setTimeout(pmShow,300);
 $('go').onclick=()=>{if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}if(!RUN)lesson()};
 try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{OUT&&OUT.c&&OUT.c.resume()})}catch(e){}$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-ladder').onclick=()=>setMode('ladder');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
