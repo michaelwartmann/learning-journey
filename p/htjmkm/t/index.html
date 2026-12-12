@@ -91,7 +91,14 @@ body.lay2 .stage{display:block}
  body.phone main{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  body.phone .stage{flex:1;min-height:0;display:flex!important;flex-direction:column}
  body.phone .stage>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px 6px}
- body.phone .stage>div:last-child>.card:first-child{flex:1;min-height:0;max-height:none!important;overflow:auto;margin:0;padding:10px 10px 26px}
+ body.phone .stage>div:last-child>.card:first-child{flex:1;min-height:0;max-height:none!important;overflow:hidden;margin:0;padding:6px 8px 4px;display:flex;flex-direction:column}
+ #bscroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#bscroll #board{min-height:0}
+ #foot{position:static!important;background:none!important;border-top:1px dashed var(--line);padding-top:2px;flex:none}
+ body.phone .shows{display:flex;gap:4px;flex-wrap:nowrap;align-items:center}body.phone .shows button{padding:2px 8px;font-size:13px}body.phone #pickbtn{padding:2px 8px;font-size:12px}
+ body.phone .w .hz{font-size:24px}body.phone .sent .py,body.phone .w .py{font-size:12px}body.phone .sent{gap:2px 8px}
+ body.phone #peek .hz{font-size:20px}body.phone #peek{font-size:14px}body.phone .fix{margin-top:4px}body.phone .en{font-size:14px}body.phone #heard{font-size:13px}
+ body.phone #sidefold summary{font-size:12px;padding:0}body.phone #sidefold details.card{padding:5px 8px}body.phone #vubar{margin-top:4px;height:5px}
+ body.phone #mtop{padding-bottom:4px}
  #foot{position:absolute;left:10px;right:10px;bottom:4px;font-size:11px;color:var(--mut);display:flex;gap:10px;justify-content:space-between;pointer-events:auto;background:linear-gradient(transparent,#fffdf8 40%)}#foot #costline{margin:0!important;font-size:11px}#foot>div{margin:0!important;font-size:11px}
  .sheet{position:absolute;left:8px;right:8px;top:40px;z-index:7;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 20px #0002;margin:0!important}
  #sidefold .sheetbody{position:fixed;left:8px;right:8px;bottom:8px;max-height:62dvh;overflow:auto;z-index:40;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 -6px 24px #0003}
@@ -159,7 +166,7 @@ header [data-tip]:hover::after{left:auto;right:0}header .modes [data-tip]:hover:
    <p class="say" style="margin:8px 0 0">You can also just say them: 说完了 · 再说一遍 · 慢一点儿 · 没听懂 · 什么意思 · 下一个</p>
   </div>
   <details class="card" id="statbox"><summary>📊 Stats</summary><div class="meter" id="meter" style="margin-top:6px"></div></details>
-  <details class="card"><summary>⚙️ Settings &amp; log</summary>
+  <details class="card"><summary>⚙️ Settings</summary>
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
@@ -819,7 +826,7 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
   la.appendChild($('ctlcard'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');
   const sb=document.createElement('div');sb.id='sidefold';sb.appendChild($('statbox'));if(set)sb.appendChild(set);ms.appendChild(sb);low.appendChild(la)
   board.after(low);if(!wide.matches){
-   board.style.position='relative';const foot=document.createElement('div');foot.id='foot';foot.appendChild($('costline'));foot.appendChild($('vocline').parentNode);board.appendChild(foot);
+   board.style.position='relative';const bs=document.createElement('div');bs.id='bscroll';[...board.childNodes].forEach(n=>bs.appendChild(n));board.appendChild(bs);board.querySelector('.shows').firstChild.textContent='';const foot=document.createElement('div');foot.id='foot';foot.appendChild($('costline'));foot.appendChild($('vocline').parentNode);board.appendChild(foot);
    ['chatpick','ladpick'].forEach(id=>{const el=$(id);el.classList.add('sheet');board.appendChild(el);el.insertAdjacentHTML('beforeend','<div style="text-align:right;margin-top:6px"><button class="main pickok" style="padding:4px 14px">✓ OK</button></div>')});
    document.querySelectorAll('.pickok').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.add('hide'));
    board.querySelector('.shows').insertAdjacentHTML('beforeend',' <button id="pickbtn" class="hide" style="margin-left:auto">⚙️ topic</button>');
