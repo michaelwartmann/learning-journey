@@ -83,11 +83,14 @@ body.lay2 .stage{display:block}
  #mside #cmds button u{display:none}
 }
 #act{display:flex;gap:8px;align-items:stretch}#act #go,#act #stop{flex:0 0 auto;min-width:64px;font-size:22px;padding:8px 18px}
-#act [data-c=done]{flex:1;font-size:22px;border-radius:12px;border:2px solid #2e7d32;cursor:pointer;background:#2e7d32;color:#fff}#act [data-c=done] b{color:#fff;font-size:26px}#act [data-c=done].tapme{outline:3px solid #a5d6a7}
+#act [data-c=done]{flex:0 0 auto;min-width:86px;font-size:20px;padding:6px 22px;border-radius:12px;border:2px solid #2e7d32;cursor:pointer;background:#2e7d32;color:#fff}#act [data-c=done] b{color:#fff;font-size:22px}#act [data-c=done].tapme{outline:3px solid #a5d6a7}
 #cmds{display:flex!important;flex-wrap:wrap;gap:6px}#cmds button{flex:0 0 auto!important;min-width:46px;padding:6px 10px!important;font-size:20px!important;width:auto!important;grid-column:auto!important}#cmds button b{font-size:20px!important;font-weight:400!important}
+#tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#tools #cmds{flex-wrap:nowrap}#tools #pmrow{margin:0!important}
+#sidefold{display:flex;gap:8px}#sidefold>details{flex:1;min-width:0}#sidefold details[open]{flex-basis:100%}#sidefold{flex-wrap:wrap}
 #mside details.card{margin:0;padding:8px 12px;border-radius:12px}#mside details.card summary{font-size:13px}
 .helpnear{margin:0 0 0 auto!important;font-size:12px!important}.helpnear span{display:none}
-body.lay2 #lower{grid-template-columns:1fr}
+body.lay2 #lower{display:block}
+.modes button{padding:6px 10px!important}header label:has(#help){margin-left:auto}
 @media (max-width:760px){body.lay2 #lower{grid-template-columns:1fr}#act #go,#act #stop{min-width:52px;padding:6px 12px;font-size:20px}#act [data-c=done]{font-size:20px}#cmds button{min-width:40px;padding:4px 7px!important;font-size:17px!important}#cmds button b{font-size:17px!important}}
 #cmds button[data-c=done]{background:#2e7d32;color:#fff;border-color:#2e7d32;font-size:17px}#cmds button[data-c=done] i,#cmds button[data-c=done] u{color:#e8f5e9}
 @media (max-width:760px){
@@ -144,8 +147,8 @@ header [data-tip]:hover::after{left:auto;right:0}header .modes [data-tip]:hover:
    </div>
    <p class="say" style="margin:8px 0 0">You can also just say them: 说完了 · 再说一遍 · 慢一点儿 · 没听懂 · 什么意思 · 下一个</p>
   </div>
-  <details class="card" id="statbox"><summary>📊 Session stats</summary><div class="meter" id="meter" style="margin-top:6px"></div></details>
-  <details class="card"><summary>Settings &amp; log</summary>
+  <details class="card" id="statbox"><summary>📊 Stats</summary><div class="meter" id="meter" style="margin-top:6px"></div></details>
+  <details class="card"><summary>⚙️ Settings &amp; log</summary>
    <p><label>Her speed <input type="range" id="spd" min="0.6" max="1.15" step="0.05"> <b id="spdv"></b></label>
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
@@ -797,13 +800,13 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
 /* wide screens: controls and the 说完了… buttons go under her picture, the board stays right next to her, all in view without scrolling */
 (function layout(){const wide=matchMedia('(min-width:761px)');const stage=document.querySelector('.stage'),left=stage.children[0],right=stage.children[1];
  {const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
-  ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));const act=document.createElement('div');act.id='act';act.appendChild($('go'));act.appendChild($('stop'));act.appendChild($('cmds').querySelector('[data-c=done]'));ms.appendChild(act);$('gorow').classList.add('hide');ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
+  ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));const act=document.createElement('div');act.id='act';act.appendChild($('go'));act.appendChild($('stop'));act.appendChild($('cmds').querySelector('[data-c=done]'));ms.appendChild(act);$('gorow').classList.add('hide');const tl=document.createElement('div');tl.id='tools';tl.appendChild($('cmds'));tl.appendChild($('pmrow'));ms.appendChild(tl);
   top.appendChild(ml);top.appendChild(ms);stage.insertBefore(top,stage.firstChild);left.classList.add('hide');$('cmdcard').classList.add('hide');
   const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);if(!wide.matches)document.body.classList.add('phone');document.body.classList.add('lay2');
   /* below the board: lesson choices + cost on the left half, stats and settings on the right half */
   const low=document.createElement('div');low.id='lower';const la=document.createElement('div'),lb=document.createElement('div');
   la.appendChild($('ctlcard'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');
-  if(wide.matches){ms.appendChild($('statbox'));if(set)ms.appendChild(set);low.appendChild(la)}else{lb.appendChild($('statbox'));if(set)lb.appendChild(set);low.appendChild(la);low.appendChild(lb)}
+  const sb=document.createElement('div');sb.id='sidefold';sb.appendChild($('statbox'));if(set)sb.appendChild(set);ms.appendChild(sb);low.appendChild(la)
   board.after(low);if(!wide.matches){const h=document.querySelector('label:has(#help)');const h1=document.querySelector('header h1');if(h&&h1){h1.after(h);h.classList.add('helpnear')}}}
  wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
