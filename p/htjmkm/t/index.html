@@ -71,9 +71,12 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 .stage>div:first-child>.card{margin-top:10px}
 @media (min-width:761px){.facewrap{height:min(52vh,560px)}.facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}#cmds button u{display:none}}
 body.lay2 .stage{display:block}
+#lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#lower .card{margin-top:0}#lower>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:760px){#lower{grid-template-columns:1fr}#lower>div:last-child{flex-direction:row}#lower>div:last-child>details{flex:1}}
 @media (min-width:761px){
- #mtop{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;margin-bottom:14px;align-items:start}
- #mtop .facewrap{height:min(46vh,440px)}#mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+ #mtop{display:grid;grid-template-columns:270px 1fr;gap:16px;margin-bottom:12px;align-items:stretch}
+ #mtop>div:first-child{display:flex;flex-direction:column}#mtop .facewrap{height:auto;flex:1;min-height:250px}#mtop .facewrap canvas{position:absolute;inset:0}
+ body.lay2 .stage>div:last-child>.card:first-child{min-height:min(26vh,250px)}#lower #ctlcard{padding-top:10px;padding-bottom:10px}#lower #ctlcard>div{margin-top:4px!important}#mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
  #mside{display:flex;flex-direction:column;gap:10px;background:var(--card,#fffdf8);border:1px solid var(--line);border-radius:16px;padding:14px}
  #mside #status{font-size:14px;color:var(--mut)}#mside #gorow{margin:0!important}
  #mside #cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#mside #cmds button[data-c=done]{grid-column:1/-1;font-size:20px;padding:12px}
@@ -773,7 +776,11 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
  {const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
   ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));ms.appendChild($('gorow'));ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
   top.appendChild(ml);top.appendChild(ms);stage.insertBefore(top,stage.firstChild);left.classList.add('hide');$('cmdcard').classList.add('hide');
-  const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);if(!wide.matches)document.body.classList.add('phone');document.body.classList.add('lay2')}
+  const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);if(!wide.matches)document.body.classList.add('phone');document.body.classList.add('lay2');
+  /* below the board: lesson choices + cost on the left half, stats and settings on the right half */
+  const low=document.createElement('div');low.id='lower';const la=document.createElement('div'),lb=document.createElement('div');
+  la.appendChild($('ctlcard'));lb.appendChild($('statbox'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');if(set)lb.appendChild(set);
+  low.appendChild(la);low.appendChild(lb);board.after(low)}
  wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
