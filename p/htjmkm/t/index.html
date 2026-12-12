@@ -67,7 +67,7 @@ select,input[type=range]{font:inherit}
 label{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
 textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 </style></head><body><main>
-<header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí<span> · your teacher</span></h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
+<header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí<span> · your teacher</span></h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-chat">🗨️ Chat</button></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
 
 <div id="mv"><div id="mvw"><video id="mvv" controls playsinline preload="metadata" poster="../../../media/keledi/poster.jpg" src="../../../media/keledi/sing-along.mp4"></video><button id="mvgo">▶ 你好！ Tap and sing with me</button></div><div class="row"><button id="mvx">✕ Skip</button></div><label id="mvl"><input type="checkbox" id="mvauto"> play her song when I open this page</label></div>
 <div class="stage">
@@ -79,6 +79,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
   <div class="card">
    <div id="status">Loading…</div>
    <div class="say" id="say"></div>
+   <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="ask">❓ I ask her questions</option></select> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
    <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
   </div>
   <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
@@ -433,6 +434,67 @@ async function talkLoop(){await loadHSK();await say('talk');const seen=S.talkSee
   if(!a.skip&&a.j&&a.j.follow){b=await exchange(a.j.follow,'',false);if(STOP)break}
   logT({mode:'talk',q:q.q,a1:a.answer,better1:a.j&&a.j.better,note1:a.j&&a.j.note,same1:a.same,rep1:a.repOK,bad1:a.j&&a.j.bad,follow:a.j&&a.j.follow,a2:b&&b.answer,better2:b&&b.j&&b.j.better,note2:b&&b.j&&b.j.note,mySyl:a.mySyl,myMs:a.myMs,sec:Math.round((Date.now()-t0)/1000),asrModel});
   await wait(900)}}
+
+/* ---------- 🗨️ Chat: a real, slow conversation. One shared picture, a topic about my life, my own photo, or me asking her.
+   She keeps the whole conversation in mind, asks like a curious friend, sometimes gives her own view (so we can disagree a little),
+   corrects one thing at a time (I repeat her better version), and if I say something in English or German she gives me the Chinese
+   and I repeat it. When the topic is exhausted she closes, then I repeat the 3–5 sentences I needed. ---------- */
+const OPEN={pic:'你在图片里看到了什么？',photo:'哇，这是什么？你在哪儿拍的？',family:'跟我说说你的家人吧。你想说谁？',hobby:'你有什么爱好？',weekend:'你周末一般做什么？',travel:'你去过哪些地方？你想去中国哪儿？',why:'你为什么学汉语？',story:'给我讲一个小故事吧！最近发生了什么有意思的事？',ask:'今天你问我吧！你想知道我什么？'};
+let SCENES=null;
+async function loadScenes(){if(!SCENES)SCENES=await (await fetch('../../../scripts/speaking-scenes.json')).json();return SCENES}
+const CHATSYS=(ctx,mode)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with Michael (迈克), a German learner at HSK 3 who is going to travel in China. ${ctx}
+You get the speech-recognition text of his last turn (no reliable punctuation, may contain recognition errors) and the conversation so far.
+Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false}
+- If his last turn is mainly English or German (he does not know how to say it in Chinese): put into "translate" the natural, simple Chinese for what HE wanted to say (first person, max 22 characters); leave better and note empty; react = "你可以这样说" .
+- Otherwise: react = one very short natural reaction to WHAT he said (2-8 characters). better = his sentence as a native speaker would say it, keeping his content and roughly his length (max 22 characters); copy it unchanged if it was already fine. note = ONE short tip in ${HELP()==='de'?'German':HELP()==='en'?'English':'very simple Chinese'} (max 14 words) on the single most useful fix, or "" if it was fine. Never comment on punctuation or pauses.
+- say = YOUR next turn, max 24 characters: ${mode==='ask'?'answer his question briefly about yourself (you live in a data centre, love music, food, travel and people, you rap), then sometimes ask one back.':mode==='pic'||mode==='photo'?'ask ONE question about the picture that goes one step deeper (who, where, what exactly, how they relate, why, how they feel, what happened before or comes next). Now and then give your own view instead and ask his ("我觉得她有点儿累，你觉得呢？") so you can gently disagree.':'ask ONE natural follow-up question like a curious new friend (who, when, where, why, how was it, how did you feel). Now and then share one short thing about yourself first.'}
+- done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
+Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
+async function chatThink(ctx,mode,hist,last){const msgs=[{role:'system',content:CHATSYS(ctx,mode)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')}];
+ let lastj=null,why='';for(let k=0;k<3;k++){let j;try{j=await orJSON(msgs,k<2?'qwen/qwen3.8-flash':'qwen/qwen3.7-plus')}catch(e){why=String(e.message||e);continue}
+  const bad=outside([j.react,j.better,j.say].join('，'));lastj={...j,bad};if(!bad.length)return lastj;
+  msgs.push({role:'assistant',content:JSON.stringify(j)},{role:'user',content:'These characters are not in HSK 1-3: '+bad.join(' ')+'. Rewrite the same JSON without them, using simpler words.'})}
+ if(!lastj)throw new Error(why||'no answer');return lastj}
+/* say a sentence and let me repeat it (up to 3 times until it is right) */
+async function drill(text,label){const words=norm(text).map(c=>[c,'']);let rep=null;
+ for(let k=0;k<3;k++){await sayLive(text,Math.max(.6,S.speed-.1));if(STOP)return null;st(label||'🎤 跟我说 · say it after me');rep=await hear(words,norm(text).length*450);if(STOP)return null;
+  if(rep&&rep.cmd==='next')break;if(rep&&rep.ratio>=PASS){smile(1500);await praiseG(rep.ok.every(Boolean));return rep}}
+ return rep}
+/* a photo of my own: a vision model describes it once, in plain words, so she can talk about it. The photo goes only to that model. */
+async function describePhoto(file){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+ for(const model of ['qwen/qwen3-vl-235b-a22b-instruct','qwen/qwen2.5-vl-72b-instruct','google/gemini-2.5-flash']){try{
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model,max_tokens:300,messages:[{role:'user',content:[{type:'text',text:'Describe this photo factually in 3-5 English sentences: place, people, what they do, objects, mood. No guesses about identities.'},{type:'image_url',image_url:{url:b64}}]}]})});
+  const j=await r.json();if(r.ok&&j.choices)return {desc:j.choices[0].message.content,url:b64}}catch(e){}}
+ throw new Error('no vision model answered')}
+async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic='',scene=null;
+ if(mode==='pic'){const sc=await loadScenes();const seen=S.picSeen=S.picSeen||[];const pool=sc.filter(x=>!seen.includes(x.id));scene=pickOf(pool.length?pool:sc);seen.push(scene.id);if(seen.length>15)seen.shift();saveS();
+  pic='../../../img/speaking/'+scene.id+'.webp';ctx=`You and he both look at the SAME picture. It shows: ${scene.prompt}. (A model sentence: ${scene.m}) He describes, you ask. Only talk about what is in the picture or what one can imagine about it.`}
+ else if(mode==='photo'){st('📷 Choose a photo…');const f=await new Promise(r=>{const inp=$('chatphoto');inp.value='';inp.onchange=()=>r(inp.files[0]);inp.click();setTimeout(()=>r(null),60000)});if(!f){st('No photo chosen.');return}
+  st('👀 She looks at your photo…');try{const d=await describePhoto(f);pic=d.url;ctx=`He just took this photo and shows it to you. It shows: ${d.desc} He tells you about it, you ask like a curious friend.`}catch(e){st('She could not look at the photo: '+e.message);return}}
+ else ctx={family:'Topic: one member of his family. He talks, you ask.',hobby:'Topic: his hobbies.',weekend:'Topic: his weekend.',travel:'Topic: his travels and his trip to China in February.',why:'Topic: why he learns Chinese.',story:'Topic: a short story or something that happened to him recently.',ask:'Today HE asks YOU questions about yourself; you answer as Kē Lèdí.'}[mode]||'';
+ const hist=[],needed=[];let q=OPEN[mode]||OPEN.hobby,turns=0,nones=0;
+ const show=extra=>{$('board').innerHTML=(pic?`<img src="${pic}" style="max-width:100%;max-height:38vh;border-radius:12px;display:block;margin:0 auto 6px">`:'')+(extra||'')};
+ show();await wait(400);
+ for(;;){if(STOP)break;hist.push({who:'her',t:q});show(`<div class="en" style="text-align:center">${esc(q)}</div>`);setCur(q);st('👂 听 · listen');await sayLive(q);if(STOP)break;
+  st('🎤 你说 · your turn (take your time · English/German is fine if you are stuck)');const r=await hearFree();if(STOP)break;
+  if(r.cmd==='again'||r.cmd==='slow'){hist.pop();if(r.cmd==='slow')S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));continue}
+  if(r.cmd==='next'){q=OPEN[mode];hist.pop();continue}
+  if(r.cmd==='none'){hist.pop();nones++;if(nones>=2){STOP=true;paused=true;break}await say('nohear');continue}nones=0;
+  $('heard').innerHTML=`<small>She heard:</small> ${esc(r.text)}`;st('💭 …');let j;
+  try{j=await chatThink(ctx,mode,hist,r.text)}catch(e){$('asrinfo').textContent='She could not think of a reply: '+e.message;break}
+  turns++;
+  if(j.translate){hist.push({who:'me',t:'('+r.text+') → '+j.translate});show(`<div class="fix"><small>中文 · in Chinese</small>${boardFree(j.translate)}</div>`);await sayLive(j.react||'你可以这样说');setCur(j.translate);await drill(j.translate);needed.push(j.translate)}
+  else{hist.push({who:'me',t:r.text});nod();if(j.react)await sayLive(j.react);
+   const same=!j.better||norm(j.better).join('')===norm(r.text).join('');
+   if(!same){show(`<div class="fix"><small>更好 · better</small>${boardFree(j.better)}${j.note?`<div class="en">${esc(j.note)}</div>`:''}</div>`);setCur(j.better);await drill(j.better);needed.push(j.better)}
+   else if(Math.random()<.4)await gPlay('yes',.8)}
+  if(STOP)break;logT({mode:'chat',topic:mode,scene:scene&&scene.id,me:r.text,better:j.better,translate:j.translate,note:j.note,she:j.say,asrModel});
+  if(j.done||turns>=10){if(j.say){hist.push({who:'her',t:j.say});show(`<div class="en" style="text-align:center">${esc(j.say)}</div>`);await sayLive(j.say)}break}
+  q=j.say||'还有呢？'}
+ /* the sentences I needed, once more each */
+ const uniq=[...new Set(needed)].slice(-5);if(!STOP&&uniq.length){await say('review');for(const x of uniq){if(STOP)break;show(`<div class="fix"><small>再来 · once more</small>${boardFree(x)}</div>`);setCur(x);await drill(x)}}
+ logT({mode:'chat-end',topic:mode,turns,needed:uniq.length,sec:Math.round((Date.now()-t0)/1000)})}
+
 /* a little street Chinese: one fun word, said, shown and repeated */
 async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().sort((a,b)=>(seen[a.k]||0)-(seen[b.k]||0)+Math.random()-.5)[0];seen[x.k]=(seen[x.k]||0)+1;saveS();
  await say('street');$('board').innerHTML=`<span class="frame">街头中文 · street Chinese</span>${boardFree(x.h)}<div class="en">${esc(x.p)} · ${esc(x.e)}</div>`;$('heard').innerHTML='';setCur(x.h,x.p,x.e);
@@ -441,7 +503,7 @@ async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().so
 
 /* ---------- the lesson ---------- */
 let RUN=false,STOP=false,paused=false,MODE=LS.get('tmode','rep');
-const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk')};const st=s=>$('status').textContent=s;
+const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk');$('m-chat').classList.toggle('on',m==='chat');$('chatpick').classList.toggle('hide',m!=='chat')};const st=s=>$('status').textContent=s;
 const PASS=.86;
 async function turn(words,dur,label){st(label||'🎤 你说 · your turn');const r=await hear(words,dur);if(STOP)return {cmd:'stop'};return r}
 function showHeard(r,words){if(!r||!r.text){$('heard').innerHTML='';return}$('heard').innerHTML=`<small>She heard${r.src==='qwen'?'':' (browser)'}:</small> ${esc(r.text)}`}
@@ -503,11 +565,12 @@ async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};$('go').classLi
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
  AC.resume();await say('hello');await gPlay('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
+ if(MODE==='chat'){if(!orKey()){st('Chat needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else{await chatLoop($('chattopic').value);STOP=true}}
  let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
   if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
   await wait(500)}
  hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
-$('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');setMode(MODE);
+$('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
 const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
 document.querySelectorAll('#cmds button').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
