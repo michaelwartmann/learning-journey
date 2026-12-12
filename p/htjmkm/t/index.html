@@ -77,7 +77,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
  </div>
  <div>
   <div class="card">
-   <div id="status">Loading…</div>
+   <div id="status">Loading…</div><div id="costline" style="font-size:13px;color:#6f675b;margin-top:4px"></div>
    <div class="say" id="say"></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="ask">❓ I ask her questions</option></select> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
    <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
@@ -100,6 +100,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
    <label><input type="checkbox" id="subs"> subtitles for what she says</label> <select id="subl"><option value="zh">中文 + pinyin</option><option value="en">+ English</option><option value="de">+ Deutsch</option></select> <label><input type="checkbox" id="tshort"> short corrections from the start</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label> <label><input type="checkbox" id="m3on"> new mouth (test)</label></p><p class="sm" id="elbox" style="margin-top:6px"><label><input type="checkbox" id="elon"> live voice: Shan Shan (ElevenLabs, test)</label> <input id="elkey" type="password" placeholder="ElevenLabs API key (stays in this browser)" style="width:15em"> <button id="eltest" type="button">▶ test</button> <span id="elinfo" class="sm"></span> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="laughon"> she laughs</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
+   <p style="font-size:13px">💶 ElevenLabs plan: <input id="elplan" type="number" step="1" style="width:4em"> € per month for <input id="elcred" type="number" step="1000" style="width:6em"> credits (for the running cost)</p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
    <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
@@ -237,7 +238,7 @@ const HELP=()=>$('help').value;
 let CUR=null;const SHOW=LS.get('tshow',{hz:false,py:false,en:false,de:false});const TRC=LS.get('ttr',{});
 async function translate(h){if(TRC[h])return TRC[h];if(!LS.get('orkey',''))return {en:'',de:'(needs the OpenRouter key)'};
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+LS.get('orkey',''),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
- const j=await r.json();const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
+ const j=await r.json();addOR(j,j.usage?(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7):0);const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
 async function peek(){document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));const el=$('peek');
  if(!CUR||!(SHOW.hz||SHOW.py||SHOW.en||SHOW.de)){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';
  if(SHOW.hz)o+=`<div class="hz">${esc(h)}</div>`;
@@ -278,7 +279,7 @@ const ASRM=['qwen/qwen-audio-3.1-asr-flash','qwen/qwen3-asr-0.6b'];
 async function asr1(b64,model){const key=LS.get('orkey','');
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
  const res=await fetch('https://openrouter.ai/api/v1/audio/transcriptions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'HSK3 speaking trainer'},
-  body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);return (j.text||'').trim()}
+  body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);const sec=b64.length*.75/32000;addOR(j,sec*(model.includes('0.6b')?3.33e-6:25*1.5e-7));return (j.text||'').trim()}
 /* both recognisers hear every answer at once: the first in the list decides, the other is the backup, and both results are kept so they can be compared on MY voice */
 let TC=LS.get('tcmp',[]),cmpTarget='';
 /* toneless closeness of what a recogniser heard to the sentence she asked for (0..1) */
@@ -356,6 +357,21 @@ function pick(){const due=S.queue.findIndex(q=>q.due<=S.n);if(due>=0){const q=S.
   const c=2.2*Math.max(0,nw-1)+(nw===0?.8:0)+.7*Math.abs(lenOf(x)-S.len)+(S.frame&&x.g!==S.frame?3:0)+Math.random()*.6;if(c<bs){bs=c;best=x}}
  if(!best){best=pickOf(D.p1)}return {x:best,review:false}}
 
+
+/* ---------- 💶 running cost: what this session really spends ----------
+   OpenRouter: the cost it reports with each answer (usage.cost, in dollars); if it reports none, an estimate from the token prices.
+   ElevenLabs: Flash v2.5 uses half a credit per character; a sentence she already said in this session comes from memory and costs nothing.
+   Euro per ElevenLabs credit = plan price / credits (Starter: 6 € for 40,000). Dollars to euro at 0.86. */
+const USD2EUR=.86;const COST={or:0,el:0,ms:0,since:0,calls:0};let CMON=LS.get('costmon',{m:'',or:0,el:0,ms:0});
+const curMon=()=>new Date().toISOString().slice(0,7);if(CMON.m!==curMon())CMON={m:curMon(),or:0,el:0,ms:0};
+const elEur=()=>LS.get('elplan',6)/LS.get('elcred',40000);
+function addOR(j,est){const c=(j&&j.usage&&+j.usage.cost)||est||0;COST.or+=c;COST.calls++;CMON.or+=c;costShow()}
+function addEL(chars){const cr=chars*.5;COST.el+=cr;CMON.el+=cr;costShow()}
+function costTick(on){const now=Date.now();if(COST.since){COST.ms+=now-COST.since;CMON.ms+=now-COST.since}COST.since=on?now:0;LS.set('costmon',CMON);costShow()}
+setInterval(()=>{if(COST.since)costTick(true)},10000);
+function costShow(){const el=$('costline');if(!el)return;const min=COST.ms/60000,eur=COST.or*USD2EUR+COST.el*elEur();const ph=min>2?eur/min*60:null;
+ const monEur=CMON.or*USD2EUR+CMON.el*elEur();
+ el.innerHTML=`💶 this session ${min.toFixed(0)} min: <b>${eur.toFixed(3)} €</b> (Qwen ${(COST.or*USD2EUR).toFixed(3)} € · ElevenLabs ${Math.round(COST.el)} credits = ${(COST.el*elEur()).toFixed(3)} €)${ph!=null?` · pace <b>${ph.toFixed(2)} €/hour</b>, ${Math.round(COST.el/min*60)} credits/hour`:''}<br><small>this month: ${(CMON.ms/3600000).toFixed(1)} h · ${monEur.toFixed(2)} € · ElevenLabs ${Math.round(CMON.el)} of ${LS.get('elcred',40000)} credits</small>`}
 /* ---------- 💬 Talk: she asks, I answer freely, she reacts ---------- */
 let HSK=null,HSKC=null;
 async function loadHSK(){if(HSK)return;const a=await (await fetch('hsk.json')).json();HSK=new Set(a.concat(['迈克','柯乐笛','德国','中国','北京','上海','成都','汉语','中文','网球','瑜伽','桑拿']));HSKC=new Set(a.join(''));'迈克柯乐笛德瑜伽桑拿'.split('').forEach(c=>HSKC.add(c))}
@@ -365,7 +381,7 @@ function outside(text){const bad=[];for(const run of String(text).match(/[\u4e00
 const orKey=()=>LS.get('orkey','');
 async function orJSON(messages,model){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),14000);
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Ke Ledi teacher'},
-  body:JSON.stringify({model,messages,temperature:.6,max_tokens:500,reasoning:{enabled:false},response_format:{type:'json_object'}})});const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+  body:JSON.stringify({model,messages,temperature:.6,max_tokens:500,reasoning:{enabled:false},response_format:{type:'json_object'}})});const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);addOR(j,j.usage?(j.usage.prompt_tokens*2.2e-7+j.usage.completion_tokens*8.8e-7):0);
  const t=j.choices[0].message.content;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
 const TEACHER=()=>`You are 柯乐笛 (Kē Lèdí), a warm, playful Mandarin teacher on a video call with Michael (迈克), a German learner at HSK 3. You asked him a question and he answered by voice. You get the speech-recognition text of his answer; it has no reliable punctuation and may contain recognition errors.
 Reply ONLY with JSON: {"react":"","better":"","note":"","follow":""}
@@ -384,7 +400,7 @@ const VIS=py=>{const o=[];if(/^[bpm]/.test(py))o.push('M');else if(/^f/.test(py)
 let liveN=0;const liveCache={};
 async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];if(LS.get('elon',false)&&LS.get('elkey',''))return liveCache[key]=await liveEL(text);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
  const r=await fetch('https://openrouter.ai/api/v1/audio/speech',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen-audio-3.1-tts-flash',input:text,voice:LS.get('tvoice','longanhuan_v3.1'),response_format:'mp3',speed})});
- clearTimeout(to);if(!r.ok)throw new Error('voice: '+r.status);const blob=await r.blob();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(await blob.arrayBuffer());c.close&&c.close();
+ clearTimeout(to);if(!r.ok)throw new Error('voice: '+r.status);addOR(null,text.length*2*2.3e-7+text.length/4*25*1.87e-6);const blob=await r.blob();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(await blob.arrayBuffer());c.close&&c.close();
  const d=b.getChannelData(0),hop=Math.round(b.sampleRate*.02),env=[];for(let i=0;i+hop<=d.length;i+=hop){let q=0;for(let k=i;k<i+hop;k++)q+=d[k]*d[k];env.push(Math.sqrt(q/hop))}
  const th=Math.max(...env)*.08,voiced=env.map(v=>v>th);const chars=norm(text),n=chars.length,tot=voiced.filter(Boolean).length||1,per=tot/Math.max(1,n);
  const v=[],cc=[];let acc=0,ci=-1,sil=0;for(let f=0;f<env.length;f++){const t=f*20;if(!voiced[f]){sil++;if(sil===6)v.push([t-60,'R']);continue}sil=0;const k=Math.min(n-1,Math.floor(acc/per));acc++;
@@ -394,7 +410,7 @@ async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])retur
 const EL_VOICE='ByhETIclHirOlWnWKhHc';
 async function liveEL(text){const t0=performance.now();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE+'/with-timestamps?output_format=mp3_44100_128',{method:'POST',signal:ctl.signal,headers:{'xi-api-key':LS.get('elkey',''),'Content-Type':'application/json'},body:JSON.stringify({text,model_id:LS.get('elmodel','eleven_flash_v2_5')})});
- clearTimeout(to);if(!r.ok)throw new Error('ElevenLabs '+r.status+' '+(await r.text()).slice(0,120));const j=await r.json();const ms=Math.round(performance.now()-t0);
+ clearTimeout(to);if(!r.ok)throw new Error('ElevenLabs '+r.status+' '+(await r.text()).slice(0,120));const j=await r.json();const ms=Math.round(performance.now()-t0);addEL(text.length);
  const bin=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const blob=new Blob([bin],{type:'audio/mpeg'});
  const al=j.normalized_alignment||j.alignment;const ch=al.characters,st=al.character_start_times_seconds,en=al.character_end_times_seconds;
  const v=[],cc=[];let last=0;
@@ -464,7 +480,7 @@ async function drill(text,label){const words=norm(text).map(c=>[c,'']);let rep=n
 async function describePhoto(file){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
  for(const model of ['qwen/qwen3-vl-235b-a22b-instruct','qwen/qwen2.5-vl-72b-instruct','google/gemini-2.5-flash']){try{
   const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model,max_tokens:300,messages:[{role:'user',content:[{type:'text',text:'Describe this photo factually in 3-5 English sentences: place, people, what they do, objects, mood. No guesses about identities.'},{type:'image_url',image_url:{url:b64}}]}]})});
-  const j=await r.json();if(r.ok&&j.choices)return {desc:j.choices[0].message.content,url:b64}}catch(e){}}
+  const j=await r.json();if(r.ok&&j.choices){addOR(j,j.usage?(j.usage.prompt_tokens*8e-7+j.usage.completion_tokens*2e-6):.002);}if(r.ok&&j.choices)return {desc:j.choices[0].message.content,url:b64}}catch(e){}}
  throw new Error('no vision model answered')}
 async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic='',scene=null;
  if(mode==='pic'){const sc=await loadScenes();const seen=S.picSeen=S.picSeen||[];const pool=sc.filter(x=>!seen.includes(x.id));scene=pickOf(pool.length?pool:sc);seen.push(scene.id);if(seen.length>15)seen.shift();saveS();
@@ -561,7 +577,7 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  saveS();meter();
  logT({asrModel,help_lang:HELP(),garbled:garbs,id:x.id,g:x.g,h:x.h,review,tries,help,pass,clean,skipped,rate:+rate.toFixed(2),len:lenOf(x),heard:res&&res.text,asr:res&&res.src,miss:res&&res.ok?x.w.filter((w,i)=>!res.ok[i]).map(w=>w[0]):[],first:firstOk?x.w.filter((w,i)=>!firstOk[i]).map(w=>w[0]):[],mySyl:res&&res.syl,myMs:res&&res.speechMs,herSyl:lenOf(x),herMs:Math.round(dur/rate),sec:Math.round((Date.now()-t0)/1000),change});
  return change}
-async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};$('go').classList.add('hide');$('stop').classList.remove('hide');
+async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
  AC.resume();await say('hello');await gPlay('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
@@ -569,7 +585,7 @@ async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};$('go').classLi
  let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
   if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
   await wait(500)}
- hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
+ costTick(false);hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
 $('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
 const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
@@ -581,7 +597,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagNam
 [...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
 $('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
 $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
-$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
+$('elplan').value=LS.get('elplan',6);$('elcred').value=LS.get('elcred',40000);$('elplan').onchange=()=>{LS.set('elplan',+$('elplan').value||6);costShow()};$('elcred').onchange=()=>{LS.set('elcred',+$('elcred').value||40000);costShow()};costShow();$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
 $('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);$('subl').value=LS.get('tsubl','en');$('subl').onchange=()=>LS.set('tsubl',$('subl').value);$('tshort').checked=LS.get('tshort',false);$('tshort').onchange=()=>LS.set('tshort',$('tshort').checked);
