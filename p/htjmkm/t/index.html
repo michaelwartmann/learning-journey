@@ -70,6 +70,23 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 #cmds button.tapme{outline:3px solid #2e7d32;background:#e8f5e9;animation:tapp 1.6s ease-in-out infinite}@keyframes tapp{50%{transform:scale(1.04)}}
 .stage>div:first-child>.card{margin-top:10px}
 @media (min-width:761px){.facewrap{height:min(52vh,560px)}.facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}#cmds button u{display:none}}
+#cmds button[data-c=done]{background:#2e7d32;color:#fff;border-color:#2e7d32;font-size:17px}#cmds button[data-c=done] i,#cmds button[data-c=done] u{color:#e8f5e9}
+@media (max-width:760px){
+ body.phone .stage{display:block}
+ #mtop{display:grid;grid-template-columns:36vw 1fr;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 8px 8px}
+ #mtop .facewrap{height:27vh;border-width:2px;border-radius:12px}
+ #mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 18%}#mtop #mvbtn{display:none}
+ #mside{display:flex;flex-direction:column;gap:5px;min-width:0}
+ #mside #status{font-size:13px;line-height:1.3;max-height:3.9em;overflow:hidden}
+ #mside #gorow{margin:0!important}#mside #go,#mside #stop{padding:6px 12px;font-size:15px}
+ #mside #cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ #mside #cmds button{padding:5px 1px;min-height:0;min-width:0;width:100%;font-size:11px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mside .lbl{display:none}
+ body.phone .modes button,body.phone .modes a{padding:4px 7px!important;font-size:12px!important}body.phone h1{white-space:nowrap;font-size:14px}body.phone header .help,body.phone header select{font-size:11px}#mside #cmds button i,#mside #cmds button u{display:none}#mside #cmds button b{font-weight:500;font-size:12.5px}
+ #mside #cmds button[data-c=done]{grid-column:1/-1;font-size:18px;padding:9px 4px}#mside #cmds button[data-c=done] b{font-weight:700;font-size:18px}
+ #mside #pmrow{margin:0!important;font-size:12px}
+ body.phone .stage>div:last-child>.card:first-child{max-height:calc(100dvh - 27vh - 120px);overflow:auto;margin-top:0}
+ #tapme,.tapme{}
+}
 .pm{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 7px;font:inherit;cursor:pointer}
 </style></head><body><main>
 <header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí</h1><div class="modes"><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
@@ -78,7 +95,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 <div class="stage">
  <div>
   <div class="facewrap" id="fw"><canvas id="face" width="720" height="960"></canvas><button id="mvbtn" title="Her music video">🎬 她的歌 · her song</button></div>
-  <div class="bar"><i id="vu"></i></div>
+  <div class="bar" id="vubar"><i id="vu"></i></div>
  </div>
  <div>
   <div class="card" id="ctlcard">
@@ -87,8 +104,8 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <div id="ladpick" class="hide" style="margin-top:8px;font-size:14px">🌳 <select id="lsec"><option value="">all slices</option><option value="travel">旅行 Travel</option><option value="food">吃喝 Food</option><option value="home">家 Home & family</option><option value="work">工作学习 Work & study</option><option value="body">身体心情 Health & feelings</option><option value="china">中国·科技·道 China, tech & Dao</option></select> <label><input type="checkbox" id="lshow"> show the sentence at once</label> <span style="color:#6f675b">Starts at 我是 and climbs ring by ring.</span></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="work">💼 My work</option><option value="food">🍜 Food</option><option value="city">🏙️ Life in a Chinese city</option><option value="health">💪 Health, sport, feelings</option><option value="nature">🌿 Nature, seasons, cycling</option><option value="tale">📖 She tells a story, then we talk</option><option value="ask">❓ I ask her questions</option><optgroup label="Add-ons"><option value="dao">☯️ 道 Daoism</option><option value="tech">🤖 Technology & AI</option><option value="tennis">🎾 Tennis</option></optgroup></select> 🆕 <select id="h4n"><option value="0">no new words</option><option value="2">2 new HSK 4 words</option><option value="3">3 new HSK 4 words</option><option value="5">5 new HSK 4 words</option></select> <label><input type="checkbox" id="taletext"> story text</label> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
    <div style="font-size:13px;margin-top:6px"><button id="ankibtn" type="button">📥 New words → Anki</button> <a href="#" id="ankiall" style="font-size:12px">all again</a></div>
-   <div style="font-size:13px;margin-top:6px;color:var(--mut)">🐢 speed <button class="pm" data-k="spd" data-d="-0.05">−</button> <b id="spdq"></b> <button class="pm" data-k="spd" data-d="0.05">+</button> &nbsp; 📏 length <button class="pm" data-k="len" data-d="-1">−</button> <b id="lenq"></b> <button class="pm" data-k="len" data-d="1">+</button></div>
-   <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
+   <div id="pmrow" style="font-size:13px;margin-top:6px;color:var(--mut)">🐢<span class="lbl"> speed</span> <button class="pm" data-k="spd" data-d="-0.05">−</button> <b id="spdq"></b> <button class="pm" data-k="spd" data-d="0.05">+</button> &nbsp; 📏<span class="lbl"> length</span> <button class="pm" data-k="len" data-d="-1">−</button> <b id="lenq"></b> <button class="pm" data-k="len" data-d="1">+</button></div>
+   <div class="row" id="gorow" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
   </div>
   <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
   <div class="card" id="cmdcard">
@@ -710,10 +727,13 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
   await wait(500)}
  costTick(false);hush();mode(null);RUN=false;COST.full=COST.ms>60000;costShow();COST.full=false;RUN=true;if(typeof KEEPm!=='undefined'&&KEEPm){$('status').innerHTML=KEEPm}else st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
 /* wide screens: controls and the 说完了… buttons go under her picture, the board stays right next to her, all in view without scrolling */
-(function layout(){const left=document.querySelector('.stage>div:first-child');const wide=matchMedia('(min-width:761px)');
- const place=()=>{const ctl=$('ctlcard'),cmd=$('cmdcard'),right=document.querySelector('.stage>div:last-child');
-  if(wide.matches){left.appendChild(ctl);left.appendChild(cmd)}else{right.insertBefore(cmd,right.children[1]||null);right.insertBefore(ctl,right.firstChild)}};
- place();wide.addEventListener('change',place)})();
+(function layout(){const wide=matchMedia('(min-width:761px)');const stage=document.querySelector('.stage'),left=stage.children[0],right=stage.children[1];
+ if(wide.matches){left.appendChild($('ctlcard'));left.appendChild($('cmdcard'))}
+ else{const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
+  ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));ms.appendChild($('gorow'));ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
+  top.appendChild(ml);top.appendChild(ms);stage.insertBefore(top,stage.firstChild);left.classList.add('hide');$('cmdcard').classList.add('hide');
+  const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);document.body.classList.add('phone')}
+ wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
 ['spd','len'].forEach(k=>$(k).addEventListener('input',pmShow));setTimeout(pmShow,300);
