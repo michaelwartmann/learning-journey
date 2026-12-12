@@ -74,6 +74,11 @@ body.lay2 .stage{display:block}
 #lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#lower .card{margin-top:0}#lower>div{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:760px){#lower{grid-template-columns:1fr}#lower>div:last-child{flex-direction:row}#lower>div:last-child>details{flex:1}}
 @media (min-width:761px){
+ html,body{height:100%;overflow:hidden}body.lay2 main{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+ body.lay2 .stage{flex:1;min-height:0;display:flex!important;flex-direction:column}
+ body.lay2 .stage>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-bottom:10px;width:100%}
+ body.lay2 .stage>div:last-child>.card:first-child{flex:1;min-height:0!important;overflow:auto;margin:0}
+ body.lay2 #lower{flex:none}
  #mtop{display:grid;grid-template-columns:270px 1fr;gap:16px;margin-bottom:12px;align-items:stretch}
  #mtop>div:first-child{display:flex;flex-direction:column}#mtop .facewrap{height:auto;flex:1;min-height:250px}#mtop .facewrap canvas{position:absolute;inset:0}
  body.lay2 .stage>div:last-child>.card:first-child{min-height:min(26vh,250px)}#lower #ctlcard{padding-top:10px;padding-bottom:10px}#lower #ctlcard>div{margin-top:4px!important}#mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
@@ -512,12 +517,12 @@ async function examPics(){const sc=await loadScenes();const done=LS.get('picPass
   $('board').innerHTML=`<img src="${pic}" style="max-width:100%;max-height:42vh;border-radius:12px;display:block;margin:0 auto 6px"><div class="en" style="text-align:center">⏱️ ${res.length+1}/${order.length} · 请说一说这张图片。</div>`;
   await sayLive('请说一说这张图片。');if(STOP)break;const t0=performance.now();st('🎤 describe it · tap ✔ when done');
   const r=await hearFree();if(STOP)break;if(r.cmd==='next'){continue}
-  const startS=r.first?r.first/1000:null;const total=(performance.now()-t0)/1000;
+  const startS=r.first?r.first/1000:null;const total=(performance.now()-t0)/1000;$('heard').innerHTML=r.text?`<small>She heard:</small> ${esc(r.text)}`:'';
   if(r.cmd==='none'||!r.text){res.push({id:x.id,score:0,start:null,total:Math.round(total)});await say('nohear');continue}
   st('💭 …');let j={};try{j=await orJSON([{role:'system',content:'You are an HSKK examiner for the picture task (describe a photo in 2-4 sentences: who, where, what they are doing, how they seem). Reply ONLY with JSON {"score":0,"good":"","fix":"","model":""}. score 0-3 (3 = clear, correct, 2+ sentences with who/where/what; 2 = understandable with small errors; 1 = fragments; 0 = nothing relevant). good = one short English praise of what worked; fix = one short English tip; model = a natural model answer in simplified Chinese, 2-3 short sentences, HSK 3 words.'},{role:'user',content:`The picture shows: ${x.prompt}\nHis answer (speech recognition): ${r.text}${ASRALT&&ASRALT!==r.text?'\nA second, weaker recogniser heard: '+ASRALT+' (if they differ, assume the more sensible one)':''}`}],'qwen/qwen3.8-flash')}catch(e){}
   const score=+j.score||0,pass=score>=2&&(startS===null||startS<=10);if(pass){done[x.id]=Date.now();LS.set('picPass',done)}
   res.push({id:x.id,score,start:startS&&+startS.toFixed(1),total:Math.round(total),pass});logT({mode:'exampic',id:x.id,score,start:startS,total,me:r.text,pass});
-  $('board').innerHTML=`<img src="${pic}" style="max-width:100%;max-height:26vh;border-radius:10px;display:block;margin:0 auto 4px"><div style="text-align:center;font-size:18px">${'★'.repeat(score)}${'☆'.repeat(3-score)} · start ${startS?startS.toFixed(1)+' s':'—'} · ${Math.round(total)} s ${pass?'· ✅ passed':''}</div>`+(j.good?`<div class="en">✓ ${esc(j.good)}</div>`:'')+(j.fix?`<div class="en">→ ${esc(j.fix)}</div>`:'')+(j.model?`<div class="fix"><small>示范 · model</small>${boardFree(j.model)}</div>`:'')+`<div style="text-align:center;margin-top:8px"><button class="main" id="expnext">▶ next picture</button></div>`;
+  $('board').innerHTML=`<img src="${pic}" style="float:left;max-width:40%;max-height:20vh;border-radius:10px;margin:0 12px 6px 0"><div style="font-size:18px">${'★'.repeat(score)}${'☆'.repeat(3-score)} · start ${startS?startS.toFixed(1)+' s':'—'} · ${Math.round(total)} s ${pass?'· ✅ passed':''}</div>`+(j.good?`<div class="en">✓ ${esc(j.good)}</div>`:'')+(j.fix?`<div class="en">→ ${esc(j.fix)}</div>`:'')+`<div class="en" style="margin-top:4px"><small>🎤 you said:</small> ${esc(r.text)}</div>`+(j.model?`<div class="fix"><small>示范 · model</small><div style="font-family:'Noto Serif SC',serif;font-size:22px;line-height:1.4">${esc(j.model)}</div><div class="py" style="color:var(--acc);font-size:14px">${esc(window.pinyinPro?pinyinPro.pinyin(j.model):'')}</div></div>`:'')+`<div style="clear:both"></div><button id="expnext" class="hide"></button>`;$('heard').innerHTML='';st('⏭ or ✔ → next picture');
   if(j.model)setCur(j.model);if(pass)smile(1500);
   await new Promise(res2=>{const go=()=>{cmdResolve=null;res2()};$('expnext').onclick=go;cmdResolve=c=>{if(c==='stop'){STOP=true}go()}});if(STOP)break}
  if(res.length){const avg=(res.reduce((a,b)=>a+b.score,0)/res.length).toFixed(1);const left=sc.filter(x=>!done[x.id]).length;
