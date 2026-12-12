@@ -75,6 +75,8 @@ body.lay2 .stage{display:block}
 @media (max-width:760px){#lower{grid-template-columns:1fr}#lower>div:last-child{flex-direction:row}#lower>div:last-child>details{flex:1}}
 @media (min-width:761px){
  html,body{height:100%;overflow:hidden}body.lay2 main{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body.lay2 main{padding-bottom:6px;box-sizing:border-box}
+@media (min-width:701px) and (max-height:820px){#mtop .facewrap{min-height:0!important;height:190px!important;flex:none!important}#mtop{grid-template-columns:190px 1fr!important;margin-bottom:6px!important}body.lay2 header{margin-bottom:2px!important}#lower .card{padding-top:6px!important;padding-bottom:6px!important}}
  body.lay2 .stage{flex:1;min-height:0;display:flex!important;flex-direction:column}
  body.lay2 .stage>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-bottom:10px;width:100%}
  body.lay2 .stage>div:last-child>.card:first-child{flex:1;min-height:0!important;overflow:auto;margin:0}
@@ -515,7 +517,7 @@ function onboard(force){if(!force&&LS.get('onb',null))return;if(!force&&$('mv')&
 async function examPics(set){const sc=(await loadExam()).pics.filter(x=>x.set===set);const done=LS.get('picPass',{});const order=[...sc.filter(x=>!done[x.id]),...sc.filter(x=>done[x.id])];const res=[];
  if(!order.filter(x=>!done[x.id]).length)st('All pictures of this set passed 🎉 — going round again for practice.');
  for(const x of order){if(STOP)break;const pic=PICURL(x);
-  $('board').innerHTML=`<img src="${pic}" style="max-width:100%;max-height:42vh;border-radius:12px;display:block;margin:0 auto 6px"><div class="en" style="text-align:center">⏱️ ${res.length+1}/${order.length} · 请说一说这张图片。</div>`;
+  $('board').innerHTML=`<img class="fitpic" src="${pic}" style="max-width:100%;max-height:30vh;border-radius:12px;display:block;margin:0 auto 6px;cursor:zoom-in"><div class="en" style="text-align:center">⏱️ ${res.length+1}/${order.length} · 请说一说这张图片。</div>`;
   await sayLive('请说一说这张图片。');if(STOP)break;const t0=performance.now();st('🎤 describe it · tap ✔ when done');
   const r=await hearFree();if(STOP)break;if(r.cmd==='next'){continue}
   const startS=r.first?r.first/1000:null;const total=(performance.now()-t0)/1000;$('heard').innerHTML=r.text?`<small>She heard:</small> ${esc(r.text)}`:'';
@@ -523,7 +525,7 @@ async function examPics(set){const sc=(await loadExam()).pics.filter(x=>x.set===
   st('💭 …');let j={};try{j=await orJSON([{role:'system',content:'You are an HSKK examiner for the picture task (describe a photo in 2-4 sentences: who, where, what they are doing, how they seem). Reply ONLY with JSON {"score":0,"good":"","fix":"","model":""}. score 0-3 (3 = clear, correct, 2+ sentences with who/where/what; 2 = understandable with small errors; 1 = fragments; 0 = nothing relevant). good = one short English praise of what worked; fix = one short English tip; model = "" (the reference answer is shown separately).'},{role:'user',content:`The picture shows (reference answer in the exam frame): ${x.s1}${x.s2} (${x.e})\nHis answer (speech recognition): ${r.text}${ASRALT&&ASRALT!==r.text?'\nA second, weaker recogniser heard: '+ASRALT+' (if they differ, assume the more sensible one)':''}`}],'qwen/qwen3.8-flash')}catch(e){}
   const score=+j.score||0,pass=score>=2&&(startS===null||startS<=10);if(pass){done[x.id]=Date.now();LS.set('picPass',done)}
   res.push({id:x.id,score,start:startS&&+startS.toFixed(1),total:Math.round(total),pass});logT({mode:'exampic',id:x.id,score,start:startS,total,me:r.text,pass});
-  $('board').innerHTML=`<img src="${pic}" style="float:left;max-width:40%;max-height:20vh;border-radius:10px;margin:0 12px 6px 0"><div style="font-size:18px">${'★'.repeat(score)}${'☆'.repeat(3-score)} · start ${startS?startS.toFixed(1)+' s':'—'} · ${Math.round(total)} s ${pass?'· ✅ passed':''}</div>`+(j.good?`<div class="en">✓ ${esc(j.good)}</div>`:'')+(j.fix?`<div class="en">→ ${esc(j.fix)}</div>`:'')+`<div class="en" style="margin-top:4px"><small>🎤 you said:</small> ${esc(r.text)}</div>`+`<div class="fix"><small>示范 · model (frame: who + 在 place + doing · 好像 + feeling)</small><div style="font-family:'Noto Serif SC',serif;font-size:22px;line-height:1.4">${esc(x.s1+x.s2)}</div><div class="py" style="color:var(--acc);font-size:14px">${esc(x.p)}</div></div>`+`<div style="clear:both"></div><button id="expnext" class="hide"></button>`;$('heard').innerHTML='';st('⏭ or ✔ → next picture');
+  $('board').innerHTML=`<img class="zoompic" src="${pic}" style="float:left;max-width:40%;max-height:20vh;border-radius:10px;margin:0 12px 6px 0;cursor:zoom-in"><div style="font-size:18px">${'★'.repeat(score)}${'☆'.repeat(3-score)} · start ${startS?startS.toFixed(1)+' s':'—'} · ${Math.round(total)} s ${pass?'· ✅ passed':''}</div>`+(j.good?`<div class="en">✓ ${esc(j.good)}</div>`:'')+(j.fix?`<div class="en">→ ${esc(j.fix)}</div>`:'')+`<div class="en" style="margin-top:4px"><small>🎤 you said:</small> ${esc(r.text)}</div>`+`<div class="fix"><small>示范 · model (frame: who + 在 place + doing · 好像 + feeling)</small><div style="font-family:'Noto Serif SC',serif;font-size:22px;line-height:1.4">${esc(x.s1+x.s2)}</div><div class="py" style="color:var(--acc);font-size:14px">${esc(x.p)}</div></div>`+`<div style="clear:both"></div><button id="expnext" class="hide"></button>`;$('heard').innerHTML='';st('⏭ or ✔ → next picture');
   setCur(x.s1+x.s2,x.p,x.e);if(pass)smile(1500);
   await new Promise(res2=>{const go=()=>{cmdResolve=null;res2()};$('expnext').onclick=go;cmdResolve=c=>{if(c==='stop'){STOP=true}go()}});if(STOP)break}
  if(res.length){const avg=(res.reduce((a,b)=>a+b.score,0)/res.length).toFixed(1);const left=sc.filter(x=>!done[x.id]).length;
@@ -722,7 +724,7 @@ async function chatLoop(mode){await loadHSK();if(mode==='exam'||mode==='exam2')r
   const told=[];for(const line of tl.lines){if(STOP)return;told.push(line);$('board').innerHTML=newBox()+`<div class="en" style="text-align:center">📖 ${esc(tl.title)}</div>`+(LS.get('taletext',true)?told.map(x=>boardFree(x)).join(''):'<div class="en">👂 just listen…</div>');setCur(line);await sayLive(line,Math.max(.6,S.speed-.1));await wait(350)}
   logT({mode:'tale',title:tl.title,lines:tl.lines,targets:targets.map(t=>t.w)})}
  const hist=[],needed=[],turnS=[];let q=OPEN[mode]||OPEN.hobby,turns=0,nones=0;
- const show=extra=>{$('board').innerHTML=(typeof newBox==='function'?newBox():'')+(pic?`<img src="${pic}" style="max-width:100%;max-height:38vh;border-radius:12px;display:block;margin:0 auto 6px">`:'')+(extra||'')};
+ const show=extra=>{$('board').innerHTML=(typeof newBox==='function'?newBox():'')+(pic?`<img class="fitpic" src="${pic}" style="max-width:100%;max-height:30vh;border-radius:12px;display:block;margin:0 auto 6px;cursor:zoom-in">`:'')+(extra||'')};
  show();await wait(400);
  for(;;){if(STOP)break;hist.push({who:'her',t:q});show(`<div class="en" style="text-align:center">${esc(q)}</div>`);setCur(q);st('👂 听 · listen');await sayLive(q);if(STOP)break;
   st('🎤 你说 · your turn (take your time · English/German is fine if you are stuck)');const r=await hearFree();if(STOP)break;
@@ -794,6 +796,16 @@ async function chunkDrill(x,it,ok,rate){
    const r=await turn(words,T.tr[s.name].d/rate);if(r.cmd==='stop')return;if(r.cmd==='next')return;showHeard(r,words);
    if(r.ratio>=PASS){nod();await say(pickOf(['good2','good1']));break}
    if(k===0)await say('oncemore')}}}
+
+/* pictures always fit the board without scrolling; tap = big view */
+function fitPics(){document.querySelectorAll('img.fitpic').forEach(im=>{const sc=im.closest('#bscroll')||$('board').closest('.card');if(!sc||!im.complete)return;
+ const other=sc.scrollHeight-im.offsetHeight;const h=Math.max(90,sc.clientHeight-other-4);im.style.maxHeight=h+'px';
+ if(sc.scrollHeight>sc.clientHeight+1)im.style.maxHeight=Math.max(90,h-(sc.scrollHeight-sc.clientHeight))+'px'})}
+new MutationObserver(()=>{document.querySelectorAll('img.fitpic').forEach(im=>{if(!im.dataset.f){im.dataset.f=1;im.addEventListener('load',fitPics);if(im.complete)fitPics()}})}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',fitPics);
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.fitpic,img.zoompic');if(!im)return;const o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;background:#000d;z-index:90;display:flex;align-items:center;justify-content:center;cursor:zoom-out';
+ o.innerHTML=`<img src="${im.src}" style="max-width:96vw;max-height:94vh;border-radius:10px">`;o.onclick=()=>o.remove();document.body.appendChild(o)});
 let curX=null;window.__T={cur:()=>curX,W,mouth:()=>cCur,lib:()=>[libCur,libPrev,!!LIB],gesture,g:()=>gCur?gCur.currentTime:-1};
 async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).padStart(3,'0'),dur=T.tr[name].d;
  let nones=0,garbs=0,skipSay=false,help=0,tries=0,rate=S.speed,res=null,pass=false,skipped=false,firstOk=null,wrote=false,meant=false;const t0=Date.now();
@@ -863,6 +875,7 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
    board.style.position='relative';const bs=document.createElement('div');bs.id='bscroll';[...board.childNodes].forEach(n=>bs.appendChild(n));board.appendChild(bs);board.querySelector('.shows').firstChild.textContent='';const foot=document.createElement('div');foot.id='foot';foot.appendChild($('costline'));foot.appendChild($('vocline').parentNode);board.appendChild(foot);
    ['chatpick','ladpick','reppick'].forEach(id=>{const el=$(id);el.classList.add('sheet');board.appendChild(el);el.insertAdjacentHTML('beforeend','<div style="text-align:right;margin-top:6px"><button class="main pickok" style="padding:4px 14px">✓ OK</button></div>')});
    document.querySelectorAll('.pickok').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.add('hide'));
+   const shut=()=>document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hide'));setTimeout(shut,0);$('go').addEventListener('click',shut);
    board.querySelector('.shows').insertAdjacentHTML('beforeend',' <button id="pickbtn" class="hide" style="margin-left:auto">⚙️ topic</button>');
    $('pickbtn').onclick=()=>{const id=MODE==='chat'?'chatpick':MODE==='rep'?'reppick':'ladpick';$(id).classList.toggle('hide')};
    document.querySelectorAll('#sidefold details').forEach(d=>{const w=document.createElement('div');w.className='sheetbody';[...d.childNodes].filter(n=>n.nodeName!=='SUMMARY').forEach(n=>w.appendChild(n));w.insertAdjacentHTML('afterbegin','<div style="position:sticky;top:0;text-align:right;margin:-4px -4px 0 0"><button class="sheetx" style="border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px">✕</button></div>');w.querySelector('.sheetx').onclick=e=>{e.preventDefault();d.open=false};d.appendChild(w);d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#sidefold details').forEach(o=>{if(o!==d)o.open=false})})});
