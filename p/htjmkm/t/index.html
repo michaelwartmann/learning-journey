@@ -70,6 +70,15 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
 #cmds button.tapme{outline:3px solid #2e7d32;background:#e8f5e9;animation:tapp 1.6s ease-in-out infinite}@keyframes tapp{50%{transform:scale(1.04)}}
 .stage>div:first-child>.card{margin-top:10px}
 @media (min-width:761px){.facewrap{height:min(52vh,560px)}.facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}#cmds button u{display:none}}
+body.lay2 .stage{display:block}
+@media (min-width:761px){
+ #mtop{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:16px;margin-bottom:14px;align-items:start}
+ #mtop .facewrap{height:min(46vh,440px)}#mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+ #mside{display:flex;flex-direction:column;gap:10px;background:var(--card,#fffdf8);border:1px solid var(--line);border-radius:16px;padding:14px}
+ #mside #status{font-size:17px}#mside #gorow{margin:0!important}
+ #mside #cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#mside #cmds button[data-c=done]{grid-column:1/-1;font-size:20px;padding:12px}
+ #mside #cmds button u{display:none}
+}
 #cmds button[data-c=done]{background:#2e7d32;color:#fff;border-color:#2e7d32;font-size:17px}#cmds button[data-c=done] i,#cmds button[data-c=done] u{color:#e8f5e9}
 @media (max-width:760px){
  body.phone .stage{display:block}
@@ -728,11 +737,10 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
  costTick(false);hush();mode(null);RUN=false;COST.full=COST.ms>60000;costShow();COST.full=false;RUN=true;if(typeof KEEPm!=='undefined'&&KEEPm){$('status').innerHTML=KEEPm}else st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
 /* wide screens: controls and the 说完了… buttons go under her picture, the board stays right next to her, all in view without scrolling */
 (function layout(){const wide=matchMedia('(min-width:761px)');const stage=document.querySelector('.stage'),left=stage.children[0],right=stage.children[1];
- if(wide.matches){left.appendChild($('ctlcard'));left.appendChild($('cmdcard'))}
- else{const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
+ {const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
   ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));ms.appendChild($('gorow'));ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
   top.appendChild(ml);top.appendChild(ms);stage.insertBefore(top,stage.firstChild);left.classList.add('hide');$('cmdcard').classList.add('hide');
-  const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);document.body.classList.add('phone')}
+  const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);if(!wide.matches)document.body.classList.add('phone');document.body.classList.add('lay2')}
  wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
