@@ -583,13 +583,13 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
    She says one, I say it back (up to 3 times). Right the first time = green. A ring opens when 80% of the ring before is green.
    Every 6 sentences she asks me one small free question on the same topic, so it does not stay pure repeating.
    The tree's data is unlocked with the key the tree page saved on this device; progress is shared with nothing. ---------- */
-let TREE=null;
+let TREE=null,KEEP='';
 async function loadTree(){if(TREE)return TREE;const raw=localStorage.getItem('tree.key');if(!raw)throw new Error('notree');
  const html=await (await fetch('../../wagixl/index.html',{cache:'no-cache'})).text();const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
  const k=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);const u=b64(html.match(/DATA="([^"]+)"/)[1]);
  TREE=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))));return TREE}
 const LQ={1:'你今天想去哪儿？',2:'你明天做什么？',3:'你在中国想问别人什么？',4:'你去过哪些地方？',5:'如果你有时间，你想做什么？'};
-async function ladderLoop(){let tr;try{tr=await loadTree()}catch(e){st(e.message==='notree'?'Open the 我是 sentence tree once on this device (and enter its password), then come back.':'Could not load the tree: '+e.message);return}
+async function ladderLoop(){let tr;try{tr=await loadTree()}catch(e){KEEP=e.message==='notree'?'🌳 The Ladder needs the 我是 sentence tree once: <a href="../../wagixl/" target="_blank">open it here</a>, enter its password, then come back and press Start.':'Could not load the tree: '+esc(e.message);return}
  await loadHSK();const G=LS.get('ladder',{});const sec=LS.get('lsec','');let k=0;
  const inSec=i=>!sec||i.sec===sec||i.sec==='core';
  const ringOf=()=>{for(let r=0;r<=5;r++){const L=tr.items.filter(i=>i.ring===r&&inSec(i));const g=L.filter(i=>G[i.id]===2).length;if(g<L.length*.8)return r}return 5};
@@ -672,12 +672,12 @@ async function lesson(){RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
  AC.resume();await say('hello');await gPlay('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
- if(MODE==='ladder'){await ladderLoop();STOP=true}
+ let KEEPm='';if(MODE==='ladder'){KEEP='';await ladderLoop();KEEPm=KEEP;STOP=true}
  if(MODE==='chat'){if(!orKey()){st('Chat needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else{await chatLoop($('chattopic').value);STOP=true}}
  let since=0;while(!STOP){const {x,review}=pick();const ch=await teach(x,review);if(STOP)break;if(++since%8===0){await street();if(STOP)break}
   if(ch==='faster')await say('fast');else if(ch==='longer')await say('harder');
   await wait(500)}
- costTick(false);hush();mode(null);st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
+ costTick(false);hush();mode(null);if(typeof KEEPm!=='undefined'&&KEEPm){$('status').innerHTML=KEEPm}else st(paused?'I heard nothing twice, so I paused. Press Start (Space) to go on.':'Stopped. Press Start to go on.');paused=false;$('say').textContent='';RUN=false;$('go').classList.remove('hide');$('stop').classList.add('hide')}
 $('go').onclick=()=>{if(!RUN)lesson()};$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-ladder').onclick=()=>setMode('ladder');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
 const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
