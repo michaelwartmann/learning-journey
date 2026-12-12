@@ -301,12 +301,16 @@ function closeness(text,tgt){const a=norm(tgt).map(syl),B=norm(text).map(syl);co
 async function asr(b64){const t0=performance.now();const tgt=cmpTarget.startsWith('(')?'':cmpTarget;
  const ps=ASRM.map(m=>asr1(b64,m).then(t=>({m,t,ms:Math.round(performance.now()-t0)}),e=>({m,err:e.name==='AbortError'?'timeout':String(e.message||e)})));
  Promise.all(ps).then(rs=>{TC.push({t:new Date().toISOString().slice(0,19),target:tgt,r:rs});LS.set('tcmp',TC.slice(-600))});
+ /* free answers (no target): wait for both and prefer the stronger recogniser (flash); the faster small one often mishears whole sentences.
+    The other version is kept in ASRALT so her reply can weigh both before blaming my pronunciation. */
+ ASRALT='';if(!tgt){const rs=await Promise.all(ps);const ok=rs.filter(r=>r.t&&/[一-鿿]/.test(r.t));const pick=ok.find(r=>r.m===ASRM[0])||ok[0]||rs.find(r=>r.t);
+  if(pick){asrModel=pick.m;ASRALT=(rs.find(r=>r!==pick&&r.t)||{}).t||'';return pick.t}if(rs.some(r=>r.t===''||/NO_WORDS/.test(r.err||'')))return '';throw new Error('no recogniser answered')}
  let best=null,bs=-1;const seen=new Set(),never=new Promise(()=>{});
  while(seen.size<ps.length){const {r,i}=await Promise.race(ps.map((p,k)=>seen.has(k)?never:p.then(r=>({r,i:k}))));seen.add(i);
   if(r.t!==undefined&&r.t!==''){const sc=tgt?closeness(r.t,tgt):1;if(sc>bs){bs=sc;best=r}if(sc>=.999)break}}
  if(best){asrModel=best.m;return best.t}
  const rs=await Promise.all(ps);if(rs.some(r=>r.t===''||/NO_WORDS/.test(r.err||'')))return '';throw new Error('no recogniser answered')}
-let asrBad=0,asrSkipUntil=0,asrModel='';
+let asrBad=0,asrSkipUntil=0,asrModel='',ASRALT='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let cmdResolve=null;   // a button or key ends the listening turn
 function listen(maxMs,pauseMs=1100,fullLen=0,manual=false){if(manual)maxMs=Math.max(maxMs,120000);return new Promise(async res=>{
@@ -535,7 +539,7 @@ Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"",
 - struggle = if this turn shows a real difficulty, ONE short English line naming it concretely, starting with a type: "understand: did not understand 'X' in the question", "word: did not know how to say 'Y'", "grammar: could not build a sentence with 把 / 了 / comparison …", "pronunciation: …" (only if the recognition text clearly shows it), "content: did not know what to say about the topic". Also record what he SAYS his problem is, in his words. "" if the turn went fine.
 - done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
 Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
-async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')}];
+async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')+(ASRALT&&ASRALT!==last?'\nA second, weaker recogniser heard: '+ASRALT+'\n(If the two differ, assume he said the more sensible version. Only treat something as his pronunciation mistake if BOTH recognisers got it wrong in the same way. Text in another European language at the start is usually the recogniser mishearing his thinking sounds, not him switching language: ignore it.)':'')}];
  let lastj=null,why='';for(let k=0;k<3;k++){let j;try{j=await orJSON(msgs,k<2?'qwen/qwen3.8-flash':'qwen/qwen3.7-plus')}catch(e){why=String(e.message||e);continue}
   const bad=outside([j.react,j.better,j.say].join('，'));lastj={...j,bad};if(!bad.length)return lastj;
   msgs.push({role:'assistant',content:JSON.stringify(j)},{role:'user',content:'These characters are not in HSK 1-3: '+bad.join(' ')+'. Rewrite the same JSON without them, using simpler words.'})}
