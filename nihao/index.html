@@ -67,6 +67,7 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 #mv button{background:#fffdf7}
 </style></head><body>
 <div id="gate">
+ <div id="gtop" style="position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center"><button id="gret" class="hide" style="font-size:15px;padding:6px 12px;border-radius:10px">‹ back</button><span id="glsw" style="font-size:14px"><button data-l2="en">English</button> <button data-l2="de">Deutsch</button></span></div>
  <h1>柯乐笛</h1>
  <p id="gsub">Kē Lèdí · 你好！</p>
  <input id="pw" class="hide" inputmode="numeric" autocomplete="off" placeholder="Passwort · password">
@@ -76,7 +77,7 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 </div>
 <div id="mv"><video id="mvv" playsinline preload="metadata" poster="../media/keledi/poster.jpg" src="../media/keledi/sing-along.mp4"></video><button id="mvx">⏭ Skip</button></div>
 <main>
- <div id="fw"><canvas id="face" width="720" height="960"></canvas><button id="songb">🎬</button><button id="skip">⏭</button>
+ <div id="fw"><canvas id="face" width="720" height="960"></canvas><button id="songb">🎬</button><button id="retb" title="back" style="position:absolute;bottom:10px;left:10px;z-index:3;background:#0008;color:#fff;border:0;border-radius:10px;padding:4px 10px;font-size:18px">‹</button><button id="skip">⏭</button>
   <div id="panda"><svg viewBox="0 0 100 100"><circle cx="24" cy="22" r="14" fill="#1d1b17"/><circle cx="76" cy="22" r="14" fill="#1d1b17"/><circle cx="50" cy="54" r="38" fill="#fff" stroke="#1d1b17" stroke-width="2.5"/><ellipse cx="34" cy="50" rx="10" ry="13" fill="#1d1b17" transform="rotate(18 34 50)"/><ellipse cx="66" cy="50" rx="10" ry="13" fill="#1d1b17" transform="rotate(-18 66 50)"/><circle cx="36" cy="49" r="4" fill="#fff"/><circle cx="64" cy="49" r="4" fill="#fff"/><circle cx="37" cy="50" r="2" fill="#1d1b17"/><circle cx="63" cy="50" r="2" fill="#1d1b17"/><ellipse cx="50" cy="63" rx="5" ry="3.4" fill="#1d1b17"/><path id="pm0" d="M42 71 Q50 77 58 71" fill="none" stroke="#1d1b17" stroke-width="2.5" stroke-linecap="round"/><ellipse id="pm1" cx="50" cy="74" rx="6" ry="5" fill="#b23b2e" stroke="#1d1b17" stroke-width="2" style="display:none"/><circle cx="24" cy="66" r="5" fill="#f6b6b0" opacity=".8"/><circle cx="76" cy="66" r="5" fill="#f6b6b0" opacity=".8"/></svg></div></div>
  <div id="turn"></div>
  <div id="board"></div>
@@ -106,6 +107,11 @@ const TRX={ma1:['Mama','mum'],ma2:['Hanf','hemp'],ma3:['Pferd','horse'],ma4:['sc
 let unlocked=LS.get('ok',false);try{const q=new URLSearchParams(location.search);if(q.get('from')==='keledi'){LS.set('done1',false)}}catch(e){}
 if(!unlocked&&await sha(decodeURIComponent(location.hash.slice(1)))===PWH){unlocked=true;LS.set('ok',true)}
 if(location.hash){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+const backURL=LS.get('back','');
+document.querySelectorAll('[data-l2]').forEach(b=>b.onclick=()=>{lang=b.dataset.l2;LS.set('lang',lang);U=UI[lang];document.querySelectorAll('[data-l2]').forEach(x=>x.style.fontWeight=x.dataset.l2===lang?'700':'400');gateUI()});
+document.querySelectorAll('[data-l2]').forEach(x=>x.style.fontWeight=x.dataset.l2===lang?'700':'400');
+$('retb').onclick=()=>{if(backURL)location.href=backURL.replace('?mode=ladder','');else if(history.length>1)history.back();else location.reload()};
+if(backURL||history.length>1){$('gret').classList.remove('hide');$('gret').onclick=()=>{if(backURL)location.href=backURL.replace('?mode=ladder','');else history.back()}}
 const gateUI=()=>{U=UI[lang];const P=LS.get('p',null);$('pw').classList.toggle('hide',unlocked);$('gmsg').textContent=unlocked?'':UI.de.pw+' '+UI.en.pw;
  $('glang').classList.toggle('hide',!!P);$('gback').classList.toggle('hide',!P);
  if(P){$('gsub').textContent=U.hi(P.name);$('gstart').textContent=U.start;$('gnew').textContent=U.neu}else $('gsub').textContent='Kē Lèdí · '+UI.de.first+' · '+UI.en.first};
