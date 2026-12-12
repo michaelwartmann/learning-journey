@@ -25,9 +25,13 @@
 
   if(lang!=='en'){ document.documentElement.style.visibility='hidden'; setTimeout(()=>document.documentElement.style.visibility='',1500); }
 
+  const SKIP='#deck,#show,header.top,[data-no-i18n],svg,.langs';
   function blocks(root){
-    return [...root.querySelectorAll(SEL)].filter(el=>!el.querySelector(SEL)
-      && !el.closest('#deck,#show,header.top,[data-no-i18n],svg,.langs'));
+    const a=[...root.querySelectorAll(SEL)].filter(el=>!el.querySelector(SEL) && !el.closest(SKIP));
+    // short labels outside those blocks: buttons as links, tags, small headings
+    const b=[...root.querySelectorAll('a,b,span,div,small,strong,em')].filter(el=>el.children.length===0
+      && !el.closest(SEL) && !el.closest(SKIP) && /[A-Za-z]{2}/.test(el.textContent));
+    return a.concat(b);
   }
   function apply(root){
     root=root||document.body;
@@ -63,7 +67,9 @@
   }
   async function loadDict(){
     if(dict) return dict;
-    try{ dict=await (await fetch('i18n/'+page+'.json',{cache:'no-cache'})).json(); }catch(e){ dict={}; }
+    const get=async u=>{ try{ return await (await fetch(u,{cache:'no-cache'})).json(); }catch(e){ return {}; } };
+    const [c,p]=await Promise.all([get('i18n/_common.json'),get('i18n/'+page+'.json')]);
+    dict={de:Object.assign({},c.de,p.de),zh:Object.assign({},c.zh,p.zh)};
     return dict;
   }
   async function setLang(l){

@@ -208,5 +208,6 @@ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{au.playbackRate=
 $('vid').onclick=()=>{showVid=!showVid;$('vid').classList.toggle('on',showVid);sv.hidden=!showVid;if(showVid){sv.preload='auto';sv.currentTime=au.currentTime;sv.playbackRate=au.playbackRate;if(!au.paused)sv.play().catch(()=>{})}else sv.pause()};
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:"."}).catch(()=>{})</script>
+<script src="i18n.js"></script>
 </body>
 </html>

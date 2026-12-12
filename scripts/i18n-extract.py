@@ -10,7 +10,7 @@ def blocks(path):
     for el in soup.find_all(SEL):
         if el.find(SEL): continue
         if el.find_parent(attrs={'data-no-i18n':True}) or el.has_attr('data-no-i18n'): continue
-        if el.find_parent(id='deck') or el.find_parent('header'): continue
+        if el.find_parent(id='deck') or el.find_parent('header',class_='top'): continue
         txt=norm(el.get_text())
         if not re.search(r'[A-Za-z]{2}',txt): continue
         out[txt]=norm(el.decode_contents())
