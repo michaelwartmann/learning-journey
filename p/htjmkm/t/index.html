@@ -361,6 +361,20 @@ function pick(){const due=S.queue.findIndex(q=>q.due<=S.n);if(due>=0){const q=S.
 
 
 
+
+/* ---------- 📋 feedback loop: what I struggled with → session report → what the next session works on ----------
+   Each turn she notes a concrete difficulty (did not understand, did not know a word, could not build the sentence, or what I said my problem was).
+   At the end of a chat she writes a short report (summary, struggles, 2-3 things to work on next). The next chat starts with that focus:
+   she weaves those words and patterns into her questions until I manage them. All kept on this device; "Copy log for Claude" includes it. */
+let STRUG=LS.get('struggles',[]),REPORTS=LS.get('reports',[]);
+function addStruggle(o){o.d=new Date().toISOString().slice(0,16);STRUG.push(o);LS.set('struggles',STRUG.slice(-300))}
+function FOCUS(){const r=REPORTS[REPORTS.length-1];const open=STRUG.slice(-12).map(x=>x.what).filter(Boolean);
+ if(!r&&!open.length)return '';return `\nFROM HIS LAST SESSIONS (work on these gently, weave them into your questions and reactions, do not lecture): ${r&&r.next?r.next.join('; '):''}${open.length?' | Recent difficulties: '+open.slice(-6).join('; '):''}`}
+async function sessionReport(mode,hist,turnS){if(!hist.length)return null;
+ try{const j=await orJSON([{role:'system',content:'You are an experienced Mandarin teacher writing a short private note after a conversation lesson with Michael (HSK 3, going to China). Reply ONLY with JSON {"summary":"","went_well":[""],"struggles":[""],"next":[""],"next_words":[""]}. English, concrete, short. next = 2 or 3 concrete things the next session should practise (a word, a sentence pattern, a type of question), next_words = up to 5 Chinese words or patterns to bring back.'},
+  {role:'user',content:`Topic: ${mode}\nConversation:\n${hist.map(h=>(h.who==='me'?'Michael: ':'Kē Lèdí: ')+h.t).join('\n')}\n\nDifficulties noted during the chat:\n${turnS.join('\n')||'(none)'}`}],'qwen/qwen3.8-flash');
+  j.d=new Date().toISOString().slice(0,16);j.mode=mode;REPORTS.push(j);LS.set('reports',REPORTS.slice(-60));return j}catch(e){return null}}
+function showReport(j){if(!j)return;$('board').innerHTML=`<div style="font-size:15px;line-height:1.5"><b>📋 What today showed</b><br>${esc(j.summary||'')}<br>${(j.went_well||[]).length?'✅ '+j.went_well.map(esc).join(' · ')+'<br>':''}${(j.struggles||[]).length?'🧗 '+j.struggles.map(esc).join(' · ')+'<br>':''}${(j.next||[]).length?'➡️ <b>Next time:</b> '+j.next.map(esc).join(' · '):''}${(j.next_words||[]).length?'<br>🔁 '+j.next_words.map(esc).join('、'):''}</div>`}
 /* ---------- 📥 words that came up in conversation → Anki ----------
    Every word I needed in a chat is kept on this device with the sentence it came in. The button gives a file Anki imports
    (Hanzi, pinyin, English, example; tab-separated). Words already exported are marked, so the next file has only new ones.
@@ -496,13 +510,15 @@ async function makeTale(targets){const tw=targets.map(t=>t.w).join('、');
  for(let k=0;k<3;k++){let j;try{j=await orJSON([{role:'system',content:'You write very short stories for a Mandarin learner at HSK 3. Reply ONLY with JSON {"title":"","lines":["",""],"en":""}.'},{role:'user',content:`Write a small, warm or funny everyday story in 6 to 8 short sentences (each at most 18 characters), simplified characters, ONLY HSK 1-3 words plus these new words, each used once: ${tw}. Something happens, a little surprise at the end. en = one-sentence English summary.${k?' Use simpler words than last time.':''}`}],'qwen/qwen3.8-flash')}catch(e){continue}
   if(!j.lines||!j.lines.length)continue;const bad=outside(j.lines.join('，'));if(bad.length<=2||k===2)return j}return null}
 async function loadScenes(){if(!SCENES)SCENES=await (await fetch('../../../scripts/speaking-scenes.json')).json();return SCENES}
-const CHATSYS=(ctx,mode,tg)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with Michael (迈克), a German learner at HSK 3 who is going to travel in China. ${ctx}${tg&&tg.length?`\nTODAY'S NEW WORDS (HSK 4): ${tg.map(t=>t.w+' ('+t.e+')').join(', ')}. Use each of them in your own lines early in the chat, naturally and more than once, and gently invite him to use them. When he uses one, react happily. These words are allowed although they are above HSK 3.`:''}
+const CHATSYS=(ctx,mode,tg)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with Michael (迈克), a German learner at HSK 3 who is going to travel in China. ${ctx}${FOCUS()}${tg&&tg.length?`\nTODAY'S NEW WORDS (HSK 4): ${tg.map(t=>t.w+' ('+t.e+')').join(', ')}. Use each of them in your own lines early in the chat, naturally and more than once, and gently invite him to use them. When he uses one, react happily. These words are allowed although they are above HSK 3.`:''}
 You get the speech-recognition text of his last turn (no reliable punctuation, may contain recognition errors) and the conversation so far.
-Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[]}
+Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[],"struggle":""}
+- If his last turn says (in any language) that he did NOT UNDERSTAND your question ("I don't understand", "what does X mean", "听不懂", "什么意思"): react = "没关系", say = your question again in simpler words (you may explain one word in a very short Chinese way), leave better, note and translate empty.
 - If his last turn is mainly English or German (he does not know how to say it in Chinese): put into "translate" the natural, simple Chinese for what HE wanted to say (first person, max 22 characters); leave better and note empty; react = "你可以这样说" .
 - Otherwise: react = one very short natural reaction to WHAT he said (2-8 characters). better = his sentence as a native speaker would say it, keeping his content and roughly his length (max 22 characters); copy it unchanged if it was already fine. note = ONE short tip in ${HELP()==='de'?'German':HELP()==='en'?'English':'very simple Chinese'} (max 14 words) on the single most useful fix, or "" if it was fine. Never comment on punctuation or pauses.
 - say = YOUR next turn, max 24 characters: ${mode==='ask'?'answer his question briefly about yourself (you live in a data centre, love music, food, travel and people, you rap), then sometimes ask one back.':mode==='pic'||mode==='photo'?'ask ONE question about the picture that goes one step deeper (who, where, what exactly, how they relate, why, how they feel, what happened before or comes next). Now and then give your own view instead and ask his ("我觉得她有点儿累，你觉得呢？") so you can gently disagree.':'ask ONE natural follow-up question like a curious new friend (who, when, where, why, how was it, how did you feel). Now and then share one short thing about yourself first.'}
 - new = the words in translate or better that he clearly did not know yet (he said them in English/German, left them out, or used a wrong word instead), as [{"w":"word","e":"short English meaning"}], at most 3, words only (no whole sentences); [] if none.
+- struggle = if this turn shows a real difficulty, ONE short English line naming it concretely, starting with a type: "understand: did not understand 'X' in the question", "word: did not know how to say 'Y'", "grammar: could not build a sentence with 把 / 了 / comparison …", "pronunciation: …" (only if the recognition text clearly shows it), "content: did not know what to say about the topic". Also record what he SAYS his problem is, in his words. "" if the turn went fine.
 - done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
 Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
 async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')}];
@@ -534,7 +550,7 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
   ctx=TOPICS.tale+'\nThe story ('+tl.title+'): '+tl.lines.join('');$('board').innerHTML=newBox()+`<div class="en" style="text-align:center">📖 ${esc(tl.title)}</div>`;await sayLive(tl.title);
   const told=[];for(const line of tl.lines){if(STOP)return;told.push(line);$('board').innerHTML=newBox()+`<div class="en" style="text-align:center">📖 ${esc(tl.title)}</div>`+(LS.get('taletext',true)?told.map(x=>boardFree(x)).join(''):'<div class="en">👂 just listen…</div>');setCur(line);await sayLive(line,Math.max(.6,S.speed-.1));await wait(350)}
   logT({mode:'tale',title:tl.title,lines:tl.lines,targets:targets.map(t=>t.w)})}
- const hist=[],needed=[];let q=OPEN[mode]||OPEN.hobby,turns=0,nones=0;
+ const hist=[],needed=[],turnS=[];let q=OPEN[mode]||OPEN.hobby,turns=0,nones=0;
  const show=extra=>{$('board').innerHTML=(typeof newBox==='function'?newBox():'')+(pic?`<img src="${pic}" style="max-width:100%;max-height:38vh;border-radius:12px;display:block;margin:0 auto 6px">`:'')+(extra||'')};
  show();await wait(400);
  for(;;){if(STOP)break;hist.push({who:'her',t:q});show(`<div class="en" style="text-align:center">${esc(q)}</div>`);setCur(q);st('👂 听 · listen');await sayLive(q);if(STOP)break;
@@ -550,6 +566,7 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
    const same=!j.better||norm(j.better).join('')===norm(r.text).join('');
    if(!same){show(`<div class="fix"><small>更好 · better</small>${boardFree(j.better)}${j.note?`<div class="en">${esc(j.note)}</div>`:''}</div>`);setCur(j.better);await drill(j.better);needed.push(j.better)}
    else if(Math.random()<.4)await gPlay('yes',.8)}
+  if(j.struggle){turnS.push(j.struggle);addStruggle({mode,q,me:r.text,what:j.struggle})}
   for(const t of targets){const h=H4[t.w]=H4[t.w]||{seen:0,used:0,e:t.e};if(norm(r.text).join('').includes(t.w)){h.used++;smile(900)}if((j.say||'').includes(t.w)||(j.react||'').includes(t.w))h.seen++}saveH4();
   for(const n of (j.new||[]))if(n&&n.w&&/[\u4e00-\u9fff]/.test(n.w))saveWord(n.w,n.e,j.translate||j.better);
   if(STOP)break;logT({mode:'chat',topic:mode,scene:scene&&scene.id,me:r.text,better:j.better,translate:j.translate,note:j.note,she:j.say,asrModel});
@@ -557,6 +574,7 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
   q=j.say||'还有呢？'}
  /* the sentences I needed, once more each */
  const uniq=[...new Set(needed)].slice(-5);if(!STOP&&uniq.length){await say('review');for(const x of uniq){if(STOP)break;show(`<div class="fix"><small>再来 · once more</small>${boardFree(x)}</div>`);setCur(x);await drill(x)}}
+ if(!STOP||hist.length>4){st('📋 She writes her note…');const rp=await sessionReport(mode,hist,turnS);showReport(rp);logT({mode:'report',topic:mode,rp})}
  for(const t of targets){const ex=(hist.find(h=>h.who==='her'&&h.t.includes(t.w))||{}).t||'';saveWord(t.w,t.e,ex)}
  saveChat(mode,hist);logT({mode:'chat-end',topic:mode,turns,needed:uniq.length,sec:Math.round((Date.now()-t0)/1000)})}
 
@@ -581,7 +599,7 @@ async function ladderLoop(){let tr;try{tr=await loadTree()}catch(e){st(e.message
   for(let t=0;t<3&&!STOP;t++){$('board').innerHTML=`<span class="frame">🌳 ring ${ring} · ${L.filter(i=>G[i.id]===2).length}/${L.length} green</span>`+(t>0||LS.get('lshow',false)?boardFree(x.h)+`<div class="en">${esc(x.e)}</div>`:'<div class="en">👂 listen, then say it</div>');
    await sayLive(x.h,Math.max(.6,S.speed-(t?.1:0)));if(STOP)break;const rep=await turn(words,norm(x.h).length*450,'🎤 跟我说 · say it after me');if(STOP||rep.cmd==='stop')break;if(rep.cmd==='next')break;
    if(rep.ratio>=PASS){ok=true;smile(1200);await praiseG(rep.ok.every(Boolean));break}first=false;showHeard(rep,words)}
-  if(STOP)break;if(ok)G[x.id]=first?2:Math.max(G[x.id]||0,1);LS.set('ladder',G);logT({mode:'ladder',id:x.id,ring,first,ok});
+  if(STOP)break;if(!ok)addStruggle({mode:'ladder',q:x.h,what:'say: could not repeat "'+x.h+'" in 3 tries'});if(ok)G[x.id]=first?2:Math.max(G[x.id]||0,1);LS.set('ladder',G);logT({mode:'ladder',id:x.id,ring,first,ok});
   if(++k%6===0&&ring>=1&&orKey()){const q=LQ[ring]||LQ[1];const a=await exchange(q,'',false);if(STOP)break}
   await wait(400)}}
 /* a little street Chinese: one fun word, said, shown and repeated */
@@ -675,7 +693,7 @@ $('lsec').value=LS.get('lsec','');$('lsec').onchange=()=>LS.set('lsec',$('lsec')
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
 $('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);$('subl').value=LS.get('tsubl','en');$('subl').onchange=()=>LS.set('tsubl',$('subl').value);$('tshort').checked=LS.get('tshort',false);$('tshort').onchange=()=>LS.set('tshort',$('tshort').checked);
-$('copy').onclick=()=>{const t=JSON.stringify({state:{speed:S.speed,len:S.len,n:S.n,queue:S.queue.length},log:TL.slice(-150),recognisers:TC.slice(-150)});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
+$('copy').onclick=()=>{const t=JSON.stringify({state:{speed:S.speed,len:S.len,n:S.n,queue:S.queue.length},log:TL.slice(-150),recognisers:TC.slice(-150),struggles:STRUG.slice(-60),reports:REPORTS.slice(-10),words:WORDS.slice(-60).map(x=>x.w),h4:H4});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
 $('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
 $('asrinfo').textContent=LS.get('orkey','')?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'No OpenRouter key saved in the trainer (📊 Log tab): using the browser\'s own recognition.';
 meter();st('Ready. Headphones on, then press Start (or Space).');$('go').disabled=false;
