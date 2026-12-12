@@ -80,6 +80,7 @@ textarea{width:100%;min-height:80px;font:12px/1.4 monospace}
    <div id="status">Loading…</div><div id="costline" style="font-size:13px;color:#6f675b;margin-top:4px"></div>
    <div class="say" id="say"></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="ask">❓ I ask her questions</option></select> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
+   <div style="font-size:13px;margin-top:6px"><button id="ankibtn" type="button">📥 New words → Anki</button> <a href="#" id="ankiall" style="font-size:12px">all again</a></div>
    <div class="row" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
   </div>
   <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
@@ -358,6 +359,19 @@ function pick(){const due=S.queue.findIndex(q=>q.due<=S.n);if(due>=0){const q=S.
  if(!best){best=pickOf(D.p1)}return {x:best,review:false}}
 
 
+
+/* ---------- 📥 words that came up in conversation → Anki ----------
+   Every word I needed in a chat is kept on this device with the sentence it came in. The button gives a file Anki imports
+   (Hanzi, pinyin, English, example; tab-separated). Words already exported are marked, so the next file has only new ones.
+   The conversations themselves are also kept here (last 60), as the start of her knowing me. Nothing leaves the device. */
+let WORDS=LS.get('words',[]);
+function saveWord(w,e,sent){if(WORDS.some(x=>x.w===w))return;const py=window.pinyinPro?pinyinPro.pinyin(w):'';WORDS.push({w,py,e:e||'',s:sent||'',sp:sent&&window.pinyinPro?pinyinPro.pinyin(sent):'',d:new Date().toISOString().slice(0,10),x:0});LS.set('words',WORDS);wordsShow()}
+function saveChat(mode,hist){const C=LS.get('chats',[]);C.push({d:new Date().toISOString(),mode,h:hist});LS.set('chats',C.slice(-60))}
+function wordsShow(){const b=$('ankibtn');if(!b)return;const n=WORDS.filter(x=>!x.x).length;b.textContent=`📥 New words → Anki (${n} new, ${WORDS.length} total)`}
+function ankiExport(all){const L=WORDS.filter(x=>all||!x.x);if(!L.length){st('No new words yet. They appear when you need a word in 🗨️ Chat.');return}
+ const tsv='#separator:tab\n#html:true\n#notetype:Basic\n#deck:柯乐笛 conversation words\n#tags column:3\n'+L.map(x=>[x.w,`${x.py}<br>${esc(x.e)}<br><br>${esc(x.s)}<br><small>${esc(x.sp)}</small>`,'keledi '+x.d].join('\t')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tsv],{type:'text/tab-separated-values'}));a.download='keledi-words-'+new Date().toISOString().slice(0,10)+'.txt';a.click();
+ L.forEach(x=>x.x=1);LS.set('words',WORDS);wordsShow()}
 /* ---------- 💶 running cost: what this session really spends ----------
    OpenRouter: the cost it reports with each answer (usage.cost, in dollars); if it reports none, an estimate from the token prices.
    ElevenLabs: Flash v2.5 uses half a credit per character; a sentence she already said in this session comes from memory and costs nothing.
@@ -460,10 +474,11 @@ let SCENES=null;
 async function loadScenes(){if(!SCENES)SCENES=await (await fetch('../../../scripts/speaking-scenes.json')).json();return SCENES}
 const CHATSYS=(ctx,mode)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with Michael (迈克), a German learner at HSK 3 who is going to travel in China. ${ctx}
 You get the speech-recognition text of his last turn (no reliable punctuation, may contain recognition errors) and the conversation so far.
-Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false}
+Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[]}
 - If his last turn is mainly English or German (he does not know how to say it in Chinese): put into "translate" the natural, simple Chinese for what HE wanted to say (first person, max 22 characters); leave better and note empty; react = "你可以这样说" .
 - Otherwise: react = one very short natural reaction to WHAT he said (2-8 characters). better = his sentence as a native speaker would say it, keeping his content and roughly his length (max 22 characters); copy it unchanged if it was already fine. note = ONE short tip in ${HELP()==='de'?'German':HELP()==='en'?'English':'very simple Chinese'} (max 14 words) on the single most useful fix, or "" if it was fine. Never comment on punctuation or pauses.
 - say = YOUR next turn, max 24 characters: ${mode==='ask'?'answer his question briefly about yourself (you live in a data centre, love music, food, travel and people, you rap), then sometimes ask one back.':mode==='pic'||mode==='photo'?'ask ONE question about the picture that goes one step deeper (who, where, what exactly, how they relate, why, how they feel, what happened before or comes next). Now and then give your own view instead and ask his ("我觉得她有点儿累，你觉得呢？") so you can gently disagree.':'ask ONE natural follow-up question like a curious new friend (who, when, where, why, how was it, how did you feel). Now and then share one short thing about yourself first.'}
+- new = the words in translate or better that he clearly did not know yet (he said them in English/German, left them out, or used a wrong word instead), as [{"w":"word","e":"short English meaning"}], at most 3, words only (no whole sentences); [] if none.
 - done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
 Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
 async function chatThink(ctx,mode,hist,last){const msgs=[{role:'system',content:CHATSYS(ctx,mode)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')}];
@@ -504,12 +519,13 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
    const same=!j.better||norm(j.better).join('')===norm(r.text).join('');
    if(!same){show(`<div class="fix"><small>更好 · better</small>${boardFree(j.better)}${j.note?`<div class="en">${esc(j.note)}</div>`:''}</div>`);setCur(j.better);await drill(j.better);needed.push(j.better)}
    else if(Math.random()<.4)await gPlay('yes',.8)}
+  for(const n of (j.new||[]))if(n&&n.w&&/[\u4e00-\u9fff]/.test(n.w))saveWord(n.w,n.e,j.translate||j.better);
   if(STOP)break;logT({mode:'chat',topic:mode,scene:scene&&scene.id,me:r.text,better:j.better,translate:j.translate,note:j.note,she:j.say,asrModel});
   if(j.done||turns>=10){if(j.say){hist.push({who:'her',t:j.say});show(`<div class="en" style="text-align:center">${esc(j.say)}</div>`);await sayLive(j.say)}break}
   q=j.say||'还有呢？'}
  /* the sentences I needed, once more each */
  const uniq=[...new Set(needed)].slice(-5);if(!STOP&&uniq.length){await say('review');for(const x of uniq){if(STOP)break;show(`<div class="fix"><small>再来 · once more</small>${boardFree(x)}</div>`);setCur(x);await drill(x)}}
- logT({mode:'chat-end',topic:mode,turns,needed:uniq.length,sec:Math.round((Date.now()-t0)/1000)})}
+ saveChat(mode,hist);logT({mode:'chat-end',topic:mode,turns,needed:uniq.length,sec:Math.round((Date.now()-t0)/1000)})}
 
 /* a little street Chinese: one fun word, said, shown and repeated */
 async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().sort((a,b)=>(seen[a.k]||0)-(seen[b.k]||0)+Math.random()-.5)[0];seen[x.k]=(seen[x.k]||0)+1;saveS();
@@ -597,7 +613,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagNam
 [...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
 $('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
 $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
-$('elplan').value=LS.get('elplan',6);$('elcred').value=LS.get('elcred',40000);$('elplan').onchange=()=>{LS.set('elplan',+$('elplan').value||6);costShow()};$('elcred').onchange=()=>{LS.set('elcred',+$('elcred').value||40000);costShow()};costShow();$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
+$('ankibtn').onclick=()=>ankiExport(false);$('ankiall').onclick=e=>{e.preventDefault();ankiExport(true)};wordsShow();$('elplan').value=LS.get('elplan',6);$('elcred').value=LS.get('elcred',40000);$('elplan').onchange=()=>{LS.set('elplan',+$('elplan').value||6);costShow()};$('elcred').onchange=()=>{LS.set('elcred',+$('elcred').value||40000);costShow()};costShow();$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('m3on').checked=LS.get('tface','c')==='c3';$('m3on').onchange=()=>{LS.set('tface',$('m3on').checked?'c3':'c');location.reload()};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
 $('vidon').checked=LS.get('tvid',true);$('vidon').onchange=()=>{LS.set('tvid',$('vidon').checked);location.reload()};
 $('subs').checked=LS.get('tsubs',false);$('subs').onchange=()=>LS.set('tsubs',$('subs').checked);$('subl').value=LS.get('tsubl','en');$('subl').onchange=()=>LS.set('tsubl',$('subl').value);$('tshort').checked=LS.get('tshort',false);$('tshort').onchange=()=>LS.set('tshort',$('tshort').checked);
