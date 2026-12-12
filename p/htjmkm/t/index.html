@@ -82,6 +82,13 @@ body.lay2 .stage{display:block}
  #mside #cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#mside #cmds button[data-c=done]{grid-column:1/-1;font-size:20px;padding:12px}
  #mside #cmds button u{display:none}
 }
+#act{display:flex;gap:8px;align-items:stretch}#act #go,#act #stop{flex:0 0 auto;min-width:64px;font-size:22px;padding:8px 18px}
+#act [data-c=done]{flex:1;font-size:22px;border-radius:12px;border:2px solid #2e7d32;cursor:pointer;background:#2e7d32;color:#fff}#act [data-c=done] b{color:#fff;font-size:26px}#act [data-c=done].tapme{outline:3px solid #a5d6a7}
+#cmds{display:flex!important;flex-wrap:wrap;gap:6px}#cmds button{flex:0 0 auto!important;min-width:46px;padding:6px 10px!important;font-size:20px!important;width:auto!important;grid-column:auto!important}#cmds button b{font-size:20px!important;font-weight:400!important}
+#mside details.card{margin:0;padding:8px 12px;border-radius:12px}#mside details.card summary{font-size:13px}
+.helpnear{margin:0 0 0 auto!important;font-size:12px!important}.helpnear span{display:none}
+body.lay2 #lower{grid-template-columns:1fr}
+@media (max-width:760px){body.lay2 #lower{grid-template-columns:1fr}#act #go,#act #stop{min-width:52px;padding:6px 12px;font-size:20px}#act [data-c=done]{font-size:20px}#cmds button{min-width:40px;padding:4px 7px!important;font-size:17px!important}#cmds button b{font-size:17px!important}}
 #cmds button[data-c=done]{background:#2e7d32;color:#fff;border-color:#2e7d32;font-size:17px}#cmds button[data-c=done] i,#cmds button[data-c=done] u{color:#e8f5e9}
 @media (max-width:760px){
  body.phone .stage{display:block}
@@ -120,21 +127,21 @@ header [data-tip]:hover::after{left:auto;right:0}header .modes [data-tip]:hover:
    <div id="ladpick" class="hide" style="margin-top:8px;font-size:14px">🌳 <select id="lsec"><option value="">all slices</option><option value="travel">旅行 Travel</option><option value="food">吃喝 Food</option><option value="home">家 Home & family</option><option value="work">工作学习 Work & study</option><option value="body">身体心情 Health & feelings</option><option value="china">中国·科技·道 China, tech & Dao</option></select> <label><input type="checkbox" id="lshow"> show the sentence at once</label> <span style="color:#6f675b">Starts at 我是 and climbs ring by ring.</span></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="work">💼 My work</option><option value="food">🍜 Food</option><option value="city">🏙️ Life in a Chinese city</option><option value="health">💪 Health, sport, feelings</option><option value="nature">🌿 Nature, seasons, cycling</option><option value="tale">📖 She tells a story, then we talk</option><option value="ask">❓ I ask her questions</option><optgroup label="Add-ons"><option value="dao">☯️ 道 Daoism</option><option value="tech">🤖 Technology & AI</option><option value="tennis">🎾 Tennis</option></optgroup></select> 🆕 <select id="h4n"><option value="0">no new words</option><option value="2">2 new HSK 4 words</option><option value="3">3 new HSK 4 words</option><option value="5">5 new HSK 4 words</option></select> <label><input type="checkbox" id="taletext"> story text</label> <input type="file" id="chatphoto" accept="image/*" class="hide"> <span style="color:#6f675b">Stuck? Just say it in English or German: she gives you the Chinese.</span></div>
    <div style="font-size:13px;margin-top:6px"><span id="vocline" style="color:var(--mut)"></span> <a href="#" id="ankibtn" style="font-size:12px">export for Anki</a> <a href="#" id="ankiall" style="font-size:12px">(all)</a></div>
-   <div id="pmrow" style="font-size:13px;margin-top:6px;color:var(--mut)">🐢<span class="lbl"> speed</span> <button class="pm" data-k="spd" data-d="-0.05">−</button> <b id="spdq"></b> <button class="pm" data-k="spd" data-d="0.05">+</button> &nbsp; 📏<span class="lbl"> length</span> <button class="pm" data-k="len" data-d="-1">−</button> <b id="lenq"></b> <button class="pm" data-k="len" data-d="1">+</button></div>
-   <div class="row" id="gorow" style="margin-top:8px"><button class="main" id="go" disabled>▶ 开始 Start</button> <button id="stop" class="hide">■ Stop (Esc)</button></div>
+   <div id="pmrow" style="font-size:13px;margin-top:6px;color:var(--mut)">⚡<span class="lbl"> speed</span> <button class="pm" data-k="spd" data-d="-0.05">−</button> <b id="spdq"></b> <button class="pm" data-k="spd" data-d="0.05">+</button> &nbsp; 📏<span class="lbl"> length</span> <button class="pm" data-k="len" data-d="-1">−</button> <b id="lenq"></b> <button class="pm" data-k="len" data-d="1">+</button></div>
+   <div class="row" id="gorow" style="margin-top:8px"><button class="main" id="go" disabled data-tip="开始 · Start (Space). Headphones on — she listens through the microphone." aria-label="Start">▶</button><button id="stop" class="hide" data-tip="停 · Stop (Esc)" aria-label="Stop">⏹</button></div>
   </div>
   <div class="card"><div class="shows">Show now: <button data-s="hz">汉字</button><button data-s="py">pīnyīn</button><button data-s="en">English</button><button data-s="de">Deutsch</button></div><div id="board"></div><div id="peek" class="hide"></div><div class="heard" id="heard"></div></div>
   <div class="card" id="cmdcard">
    <div id="cmds">
-    <button data-c="done"><b>说完了</b><i>shuō wán le</i><u>I'm done · Space</u></button>
-    <button data-c="again"><b>🔁 再说一遍</b><i>zài shuō yí biàn</i><u>repeat what you said · R</u></button>
-    <button data-c="slow"><b>慢一点儿</b><i>màn yìdiǎnr</i><u>slower · S</u></button>
-    <button data-c="write"><b>没听懂</b><i>méi tīng dǒng</i><u>write it for me · W</u></button>
-    <button data-c="mean"><b>什么意思？</b><i>shénme yìsi</i><u>meaning · E</u></button>
-    <button data-c="selfok" id="selfok" class="hide"><b>✅ 我说对了</b><i>wǒ shuō duì le</i><u>I said it right</u></button>
-    <button data-c="next"><b>下一个</b><i>xià yí ge</i><u>next · N</u></button>
+    <button data-c="done" data-tip="说完了 · I'm done (Space)" aria-label="说完了 · I'm done (Space)"><b>✔</b></button>
+    <button data-c="again" data-tip="再说一遍 · say it again (R)" aria-label="再说一遍 · say it again (R)"><b>🔁</b></button>
+    <button data-c="slow" data-tip="慢一点儿 · slower (S)" aria-label="慢一点儿 · slower (S)"><b>🐢</b></button>
+    <button data-c="write" data-tip="没听懂 · write it for me (W)" aria-label="没听懂 · write it for me (W)"><b>📝</b></button>
+    <button data-c="mean" data-tip="什么意思？ · meaning (E)" aria-label="什么意思？ · meaning (E)"><b>❓</b></button>
+    <button data-c="selfok" id="selfok" class="hide" data-tip="我说对了 · I said it right" aria-label="我说对了 · I said it right"><b>👍</b></button>
+    <button data-c="next" data-tip="下一个 · next (N)" aria-label="下一个 · next (N)"><b>⏭</b></button>
    </div>
-   <p class="say" style="margin:8px 0 0">You can also just <b>say</b> these to her. She listens for them.</p>
+   <p class="say" style="margin:8px 0 0">You can also just say them: 说完了 · 再说一遍 · 慢一点儿 · 没听懂 · 什么意思 · 下一个</p>
   </div>
   <details class="card" id="statbox"><summary>📊 Session stats</summary><div class="meter" id="meter" style="margin-top:6px"></div></details>
   <details class="card"><summary>Settings &amp; log</summary>
@@ -367,7 +374,7 @@ function listen(maxMs,pauseMs=1100,fullLen=0,manual=false){if(manual)maxMs=Math.
   if(first&&t-last>(full?550:pauseMs)&&last-first>250)finish(null);else if(!first&&t>7000)finish('none');else if(t>maxMs)finish(null)},50)})}
 /* when do I end my own turn with a tap (说完了 / Space)? long sentences and free answers by default, so a thinking pause never cuts me off */
 const TAPEND=()=>LS.get('tapend','long');
-function tapHint(on){const b=document.querySelector('#cmds button[data-c="done"]');if(b)b.classList.toggle('tapme',on);if(on)$('heard').innerHTML='<small>👉 take your time · tap <b>说完了</b> (or Space) when you are done</small>'}
+function tapHint(on){const b=document.querySelector('button[data-c="done"]');if(b)b.classList.toggle('tapme',on);if(on)$('heard').innerHTML='<small>👉 take your time · tap <b>说完了</b> (or Space) when you are done</small>'}
 const CMD=[['again',/再说|再来|再听|再读/],['slow',/慢一点|慢点|太快/],['fast',/快一点|快点|太慢/],['write',/没听懂|听不懂|不明白|没明白|不懂|没懂|写出来|写一下/],['mean',/什么意思/],['next',/下一个|下一句/]];
 async function hear(words,durMs){
  const nSyl=words.reduce((a,w)=>a+norm(w[0]).length,0);const man=TAPEND()==='always'||(TAPEND()==='long'&&nSyl>=9);tapHint(man);   // long sentences: a thinking pause mid-sentence does not end my turn
@@ -774,13 +781,14 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
 /* wide screens: controls and the 说完了… buttons go under her picture, the board stays right next to her, all in view without scrolling */
 (function layout(){const wide=matchMedia('(min-width:761px)');const stage=document.querySelector('.stage'),left=stage.children[0],right=stage.children[1];
  {const top=document.createElement('div');top.id='mtop';const ml=document.createElement('div'),ms=document.createElement('div');ms.id='mside';
-  ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));ms.appendChild($('gorow'));ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
+  ml.appendChild($('fw'));ml.appendChild($('vubar'));ms.appendChild($('status'));const act=document.createElement('div');act.id='act';act.appendChild($('go'));act.appendChild($('stop'));act.appendChild($('cmds').querySelector('[data-c=done]'));ms.appendChild(act);$('gorow').classList.add('hide');ms.appendChild($('cmds'));ms.appendChild($('pmrow'));
   top.appendChild(ml);top.appendChild(ms);stage.insertBefore(top,stage.firstChild);left.classList.add('hide');$('cmdcard').classList.add('hide');
   const board=right.querySelector('#board').closest('.card');right.insertBefore(board,right.firstChild);if(!wide.matches)document.body.classList.add('phone');document.body.classList.add('lay2');
   /* below the board: lesson choices + cost on the left half, stats and settings on the right half */
   const low=document.createElement('div');low.id='lower';const la=document.createElement('div'),lb=document.createElement('div');
-  la.appendChild($('ctlcard'));lb.appendChild($('statbox'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');if(set)lb.appendChild(set);
-  low.appendChild(la);low.appendChild(lb);board.after(low)}
+  la.appendChild($('ctlcard'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');
+  if(wide.matches){ms.appendChild($('statbox'));if(set)ms.appendChild(set);low.appendChild(la)}else{lb.appendChild($('statbox'));if(set)lb.appendChild(set);low.appendChild(la);low.appendChild(lb)}
+  board.after(low);if(!wide.matches){const h=document.querySelector('label:has(#help)');const h1=document.querySelector('header h1');if(h&&h1){h1.after(h);h.classList.add('helpnear')}}}
  wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
@@ -791,7 +799,7 @@ $('go').onclick=()=>{if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume(
 try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{OUT&&OUT.c&&OUT.c.resume()})}catch(e){}$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-voc').onclick=()=>setMode('voc');$('m-ladder').onclick=()=>setMode('ladder');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
 const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
-document.querySelectorAll('#cmds button').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
+document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
 addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
  if(e.code==='Space'){e.preventDefault();if(!RUN)lesson();else cmd('done')}
  else if(k==='r')cmd('again');else if(k==='s')cmd('slow');else if(k==='w')cmd('write');else if(k==='e')cmd('mean');else if(k==='n')cmd('next');else if(e.key==='Escape')$('stop').onclick()});
