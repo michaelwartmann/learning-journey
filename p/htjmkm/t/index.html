@@ -582,12 +582,9 @@ async function chatLoop(mode){await loadHSK();const t0=Date.now();let ctx='',pic
 /* ---------- 🌳 Ladder: the 252 sentences of the sentence tree (我是 in the middle, each ring a bit harder, each slice a topic).
    She says one, I say it back (up to 3 times). Right the first time = green. A ring opens when 80% of the ring before is green.
    Every 6 sentences she asks me one small free question on the same topic, so it does not stay pure repeating.
-   The tree's data is unlocked with the key the tree page saved on this device; progress is shared with nothing. ---------- */
+   The sentences come from ladder.json, a copy of the tree with the personal family lines made general (no password needed); progress stays on this device. ---------- */
 let TREE=null,KEEP='';
-async function loadTree(){if(TREE)return TREE;const raw=localStorage.getItem('tree.key');if(!raw)throw new Error('notree');
- const html=await (await fetch('../../wagixl/index.html',{cache:'no-cache'})).text();const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
- const k=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);const u=b64(html.match(/DATA="([^"]+)"/)[1]);
- TREE=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))));return TREE}
+async function loadTree(){if(TREE)return TREE;TREE=await (await fetch('ladder.json',{cache:'no-cache'})).json();TREE.items.forEach(i=>{if(!i.p&&window.pinyinPro)i.p=pinyinPro.pinyin(i.h)});return TREE}
 const LQ={1:'你今天想去哪儿？',2:'你明天做什么？',3:'你在中国想问别人什么？',4:'你去过哪些地方？',5:'如果你有时间，你想做什么？'};
 async function ladderLoop(){let tr;try{tr=await loadTree()}catch(e){KEEP=e.message==='notree'?'🌳 The Ladder needs the 我是 sentence tree once: <a href="../../wagixl/" target="_blank">open it here</a>, enter its password, then come back and press Start.':'Could not load the tree: '+esc(e.message);return}
  await loadHSK();const G=LS.get('ladder',{});const sec=LS.get('lsec','');let k=0;
