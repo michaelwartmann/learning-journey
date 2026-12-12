@@ -28,11 +28,8 @@
 
 <section class="intro">
   <h1>My Mandarin roadmap, <span class="zh">一步一步</span></h1>
-  <p>Eight slides about learning Chinese with real people, flashcards and AI, now with <span class="zh">柯乐笛</span> Kē Lèdí, the teacher I built for the simple, fast things. Below them: <a href="#route">the route</a> for China in 2027. Read at your own pace: in Chinese mode each slide has the key points beside it, and you can point at (or tap) any character to see its pinyin; switch to All English if you don't read Chinese. Everything I built along the way is free on the <a href="resources.html">Resources</a> page.</p>
+  <p>Eight slides about learning Chinese with real people, flashcards and AI, now with <span class="zh">柯乐笛</span> Kē Lèdí, the teacher I built for the simple, fast things. Below them: <a href="#route">the route</a> for China in 2027. Read at your own pace. Choose your language at the top: in 中文 each slide has the key points beside it, and you can point at (or tap) any character to see its pinyin. Everything I built along the way is free on the <a href="resources.html">Resources</a> page.</p>
   <div class="controls">
-    <div class="seg" role="group" aria-label="Language">
-      <button data-lang="zh" class="on">中文 · hover for pinyin</button><button data-lang="en">All English</button>
-    </div>
     
     <button class="btn" id="present">▶ Present</button>
     <button class="btn" id="playall" hidden>🔊 Listen from the start</button>
@@ -74,6 +71,7 @@
 </footer>
 <script async src="vendor/hanzi-writer.min.js" onload="window.initWritersAll&&initWritersAll()"></script>
 <script>window.ROUTE = ['a1-cover','a2-map','a3-dates','a4-chengdu','a5-east-west','a6-south','a7-north'];</script>
+<script src="i18n.js"></script>
 <script src="deck.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{scope:"."}).catch(()=>{})</script>
 </body>

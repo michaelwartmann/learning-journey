@@ -9,7 +9,9 @@ const MAIN = (window.SLIDES_LIST || ['01-cover','02-ladder','03-anki','04-proble
   .map(id=>OWN.includes(id.slice(0,2)) ? `p-${PAGE}-${id.slice(0,2)}` : id);
 const SLIDES = MAIN.concat(ROUTE);
 const deck = document.getElementById('deck');
-let lang = (window.EN_ONLY || location.hash === '#en') ? 'en' : 'zh';
+let lang = window.LJ_LANG || ((window.EN_ONLY || location.hash === '#en') ? 'en' : 'zh');
+if(window.EN_ONLY && lang==='zh') lang='en';
+const T3=(en,de,zh)=>lang==='de'?de:lang==='zh'?zh:en;
 let cache = {};          // lang -> [{html, notes}]
 let audioOk = {};        // "lang/NN" -> bool
 const player = new Audio();
@@ -30,7 +32,7 @@ async function load(l){
     const d = await (await fetch('slides/zh.json',{cache:'no-cache'})).json();
     for(const id of SLIDES.filter(x=>x.startsWith('p-'))){ try{ d.push(await (await fetch(`slides/zh-${id}.json`,{cache:'no-cache'})).json()); }catch(e){} }
     const byId = Object.fromEntries(d.map(s=>[s.id,s]));
-    const route = await Promise.all(ROUTE.map(loadEn));
+    const route = await Promise.all(ROUTE.map(id=>byId[id]?Promise.resolve({html:byId[id].html,notes:byId[id].notes,bullets:byId[id].bullets}):loadEn(id)));
     return cache[l] = MAIN.map((id,i)=>byId[id]||d[i]).map(s=>({html:s.html, notes:s.notes, bullets:s.bullets})).concat(route);
   }
   const out = await Promise.all(SLIDES.map(async id=>{
@@ -46,7 +48,7 @@ async function load(l){
 
 function notesHTML(l, notes, bullets){
   if(l==='zh' && bullets && bullets.length) return '<p class="cue">我想说的（关键词）</p><ul class="bullets">'+bullets.map(b=>`<li>${b}</li>`).join('')+'</ul>';
-  if(l==='en' || typeof notes==='string') return notes.split(/\n\s*\n/).map(p=>`<p class="para"><span class="en" style="color:#222">${esc(p.trim())}</span></p>`).join('');
+  if(l!=='zh' || typeof notes==='string') return notes.split(/\n\s*\n/).map(p=>`<p class="para"><span class="en" style="color:#222">${esc(p.trim())}</span></p>`).join('');
   return notes.map(p=>`<p class="para"><span class="hz">${p.hz}</span><span class="py">${esc(p.py)}</span><span class="en">${esc(p.en)}</span></p>`).join('');
 }
 
@@ -90,8 +92,8 @@ player.addEventListener('ended',()=>{
 });
 
 async function render(){
-  document.body.classList.toggle('lang-en', lang==='en');
-  document.documentElement.lang = lang==='en' ? 'en' : 'zh-Hans';
+  document.body.classList.toggle('lang-en', lang!=='zh');
+  document.documentElement.lang = lang==='zh' ? 'zh-Hans' : lang;
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on', b.dataset.lang===lang));
   const data = await load(lang);
   deck.innerHTML = '';
@@ -99,16 +101,17 @@ async function render(){
     const row = document.createElement('article'); row.className='slide'; row.id='s'+i;
     const r = i - MAIN.length;   // >= 0: a route slide
     if(r===0){ const h=document.createElement('section'); h.className='intro routehead'; h.id='route';
-      h.innerHTML = lang==='en' ? '<h2>The route: train nights, bathhouse days <span class="zh">澡堂地图</span></h2><p>A rough loop, and it keeps changing: Shanghai, west to Chengdu for Spring Festival, Chongqing, south to Shenzhen, a hop to Hong Kong, along the south coast and north to Beijing, back to Shanghai. Sleep on night trains; between trains, a day in a 24-hour bathhouse.</p>'
-        : '<h2>路线：晚上坐火车，白天去澡堂 <span class="zh">澡堂地图</span></h2><p>A rough loop, and it keeps changing: Shanghai, west to Chengdu for Spring Festival, Chongqing, south to Shenzhen, a hop to Hong Kong, along the south coast and north to Beijing, back to Shanghai. These slides are in English; point at a character to see its pinyin.</p>';
+      h.innerHTML = T3('<h2>The route: train nights, bathhouse days <span class="zh">澡堂地图</span></h2><p>A rough loop, and it keeps changing: Shanghai, west to Chengdu for Spring Festival, Chongqing, south to Shenzhen, a hop to Hong Kong, along the south coast and north to Beijing, back to Shanghai. Sleep on night trains; between trains, a day in a 24-hour bathhouse.</p>',
+        '<h2>Die Route: Nächte im Zug, Tage im Badehaus <span class="zh">澡堂地图</span></h2><p>Eine grobe Runde, und sie ändert sich ständig: Shanghai, nach Westen zum Frühlingsfest in Chengdu, Chongqing, nach Süden nach Shenzhen, ein Abstecher nach Hongkong, die Südküste entlang und hoch nach Peking, zurück nach Shanghai. Geschlafen wird im Nachtzug; zwischen zwei Zügen ein Tag im 24-Stunden-Badehaus.</p>',
+        '<h2>路线：晚上坐火车，白天去澡堂 <span class="zh">澡堂地图</span></h2><p>一个大概的路线，而且一直在变：上海，往西到成都过春节，重庆，往南到深圳，去一下香港，沿着南边的海岸走，再往北到北京，最后回上海。晚上在火车上睡觉；两趟火车之间，在24小时的澡堂过一天。</p>');
       deck.appendChild(h); }
-    const num = r>=0 ? (lang==='en' ? `Route ${r+1} of ${ROUTE.length}` : `路线 ${r+1} / ${ROUTE.length}`)
-                     : (lang==='en' ? `Slide ${i+1} of ${MAIN.length}` : `第 ${i+1} 张 / ${MAIN.length}`);
+    const num = r>=0 ? T3(`Route ${r+1} of ${ROUTE.length}`,`Route ${r+1} von ${ROUTE.length}`,`路线 ${r+1} / ${ROUTE.length}`)
+                     : T3(`Slide ${i+1} of ${MAIN.length}`,`Folie ${i+1} von ${MAIN.length}`,`第 ${i+1} 张 / ${MAIN.length}`);
     row.innerHTML = `<div class="stagewrap"><div class="stage">${s.html}</div></div>
       <div class="notes"><div class="num">${num}</div>
       <div class="bar"></div>${notesHTML(lang,s.notes,s.bullets)}</div>`;
     deck.appendChild(row);
-    checkAudio(lang,i).then(ok=>{ if(!ok) return; const b=document.createElement('button'); b.className='btn small listen'; b.textContent='🔊 Listen'; b.onclick=()=>{queue=[];playSlide(i,b);}; row.querySelector('.bar').appendChild(b); updatePlayAll(); });
+    checkAudio(lang,i).then(ok=>{ if(!ok) return; const b=document.createElement('button'); b.className='btn small listen'; b.textContent=T3('🔊 Listen','🔊 Anhören','🔊 听'); b.onclick=()=>{queue=[];playSlide(i,b);}; row.querySelector('.bar').appendChild(b); updatePlayAll(); });
   });
   requestAnimationFrame(()=>{ fitAll(); if(location.hash==='#route' && !render.jumped){ render.jumped=true; const t=document.getElementById('route'); if(t) t.scrollIntoView(); } });
   initWriters(deck);
@@ -125,6 +128,7 @@ document.getElementById('playall').onclick=()=>{
 };
 
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; history.replaceState(null,'',lang==='en'?'#en':'#zh'); player.pause(); render(); });
+window.addEventListener('langchange',e=>{ lang=e.detail; if(window.EN_ONLY&&lang==='zh') lang='en'; player.pause(); render(); });
 document.querySelectorAll('[data-layer]').forEach(b=>{ document.body.classList.toggle('hide-'+b.dataset.layer, !b.classList.contains('on')); b.onclick=()=>{ b.classList.toggle('on'); document.body.classList.toggle('hide-'+b.dataset.layer, !b.classList.contains('on')); }; });
 // Tap a character on touch screens to show its pinyin
 document.addEventListener('click',e=>{ const h=e.target.closest('.h'); document.querySelectorAll('.h.tap').forEach(x=>{ if(x!==h) x.classList.remove('tap'); }); if(h) h.classList.toggle('tap'); });
