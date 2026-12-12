@@ -86,6 +86,17 @@ body.lay2 .stage{display:block}
 #act [data-c=done]{flex:0 0 auto;min-width:86px;font-size:20px;padding:6px 22px;border-radius:12px;border:2px solid #2e7d32;cursor:pointer;background:#2e7d32;color:#fff}#act [data-c=done] b{color:#fff;font-size:22px}#act [data-c=done].tapme{outline:3px solid #a5d6a7}
 #cmds{display:flex!important;flex-wrap:wrap;gap:6px}#cmds button{flex:0 0 auto!important;min-width:46px;padding:6px 10px!important;font-size:20px!important;width:auto!important;grid-column:auto!important}#cmds button b{font-size:20px!important;font-weight:400!important}
 #tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#tools #cmds{flex-wrap:nowrap}#tools #pmrow{margin:0!important}
+@media (max-width:760px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ body.phone main{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ body.phone .stage{flex:1;min-height:0;display:flex!important;flex-direction:column}
+ body.phone .stage>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px 6px}
+ body.phone .stage>div:last-child>.card:first-child{flex:1;min-height:0;max-height:none!important;overflow:auto;margin:0;padding:10px 10px 26px}
+ #foot{position:absolute;left:10px;right:10px;bottom:4px;font-size:11px;color:var(--mut);display:flex;gap:10px;justify-content:space-between;pointer-events:auto;background:linear-gradient(transparent,#fffdf8 40%)}#foot #costline{margin:0!important;font-size:11px}#foot>div{margin:0!important;font-size:11px}
+ .sheet{position:absolute;left:8px;right:8px;top:40px;z-index:7;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 6px 20px #0002;margin:0!important}
+ #sidefold .sheetbody{position:fixed;left:8px;right:8px;bottom:8px;max-height:62dvh;overflow:auto;z-index:40;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 -6px 24px #0003}
+ #sidefold details[open]{flex-basis:auto}#foot>*{white-space:nowrap}#foot{overflow:hidden}
+}
 #sidefold{display:flex;gap:8px}#sidefold>details{flex:1;min-width:0}#sidefold details[open]{flex-basis:100%}#sidefold{flex-wrap:wrap}
 #mside details.card{margin:0;padding:8px 12px;border-radius:12px}#mside details.card summary{font-size:13px}
 .helpnear{margin:0 0 0 auto!important;font-size:12px!important}.helpnear span{display:none}
@@ -728,7 +739,7 @@ async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().so
 
 /* ---------- the lesson ---------- */
 let RUN=false,STOP=false,paused=false,MODE=LS.get('tmode','rep');
-const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk');$('m-chat').classList.toggle('on',m==='chat');$('m-voc').classList.toggle('on',m==='voc');$('m-ladder').classList.toggle('on',m==='ladder');$('chatpick').classList.toggle('hide',m!=='chat');$('ladpick').classList.toggle('hide',m!=='ladder')};const st=s=>$('status').textContent=s;
+const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk');$('m-chat').classList.toggle('on',m==='chat');$('m-voc').classList.toggle('on',m==='voc');$('m-ladder').classList.toggle('on',m==='ladder');$('chatpick').classList.toggle('hide',m!=='chat');if($('pickbtn'))$('pickbtn').classList.toggle('hide',!(m==='chat'||m==='ladder'));$('ladpick').classList.toggle('hide',m!=='ladder')};const st=s=>$('status').textContent=s;
 const PASS=.86;
 async function turn(words,dur,label){st(label||'🎤 你说 · your turn');const r=await hear(words,dur);if(STOP)return {cmd:'stop'};return r}
 function showHeard(r,words){if(!r||!r.text){$('heard').innerHTML='';return}$('heard').innerHTML=`<small>She heard${r.src==='qwen'?'':' (browser)'}:</small> ${esc(r.text)}`}
@@ -807,7 +818,14 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
   const low=document.createElement('div');low.id='lower';const la=document.createElement('div'),lb=document.createElement('div');
   la.appendChild($('ctlcard'));const set=[...right.querySelectorAll('details.card')].find(d=>d.id!=='statbox');
   const sb=document.createElement('div');sb.id='sidefold';sb.appendChild($('statbox'));if(set)sb.appendChild(set);ms.appendChild(sb);low.appendChild(la)
-  board.after(low);if(!wide.matches){const h=document.querySelector('label:has(#help)');const h1=document.querySelector('header h1');if(h&&h1){h1.after(h);h.classList.add('helpnear')}}}
+  board.after(low);if(!wide.matches){
+   board.style.position='relative';const foot=document.createElement('div');foot.id='foot';foot.appendChild($('costline'));foot.appendChild($('vocline').parentNode);board.appendChild(foot);
+   ['chatpick','ladpick'].forEach(id=>{const el=$(id);el.classList.add('sheet');board.appendChild(el);el.insertAdjacentHTML('beforeend','<div style="text-align:right;margin-top:6px"><button class="main pickok" style="padding:4px 14px">✓ OK</button></div>')});
+   document.querySelectorAll('.pickok').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.add('hide'));
+   board.querySelector('.shows').insertAdjacentHTML('beforeend',' <button id="pickbtn" class="hide" style="margin-left:auto">⚙️ topic</button>');
+   $('pickbtn').onclick=()=>{const id=MODE==='chat'?'chatpick':'ladpick';$(id).classList.toggle('hide')};
+   document.querySelectorAll('#sidefold details').forEach(d=>{const w=document.createElement('div');w.className='sheetbody';[...d.childNodes].filter(n=>n.nodeName!=='SUMMARY').forEach(n=>w.appendChild(n));w.insertAdjacentHTML('afterbegin','<div style="position:sticky;top:0;text-align:right;margin:-4px -4px 0 0"><button class="sheetx" style="border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px">✕</button></div>');w.querySelector('.sheetx').onclick=e=>{e.preventDefault();d.open=false};d.appendChild(w);d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#sidefold details').forEach(o=>{if(o!==d)o.open=false})})});
+   low.classList.add('hide');const h=document.querySelector('label:has(#help)');const h1=document.querySelector('header h1');if(h&&h1){h1.after(h);h.classList.add('helpnear')}}}
  wide.addEventListener('change',()=>location.reload())})();
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.k);el.value=+(+el.value+ +b.dataset.d).toFixed(2);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));pmShow()});
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
@@ -815,6 +833,7 @@ function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('len
 /* built-in manual: hover any main control (computer) to see what it does */
 const TIPS={"#m-rep": "🔁 Repeat — she says a sentence from the HSK 3 trainer, you say it back. She checks every syllable, helps with the words you missed, brings back the ones you struggled with, and adjusts speed and sentence length to you.", "#m-talk": "💬 Talk — she asks short everyday questions, you answer freely. She reacts, gives you a better version and lets you repeat it.", "#m-ladder": "🌳 Ladder — 252 sentences in rings, from 我是迈克 in the middle to longer sentences outside. Say each one after her; right the first time = green. A ring opens when 80% of the one before is green.", "#m-first":"🌱 First lesson — the guided beginner lesson: hello, your name, numbers with your hand, where you are from. For people who start from zero. Afterwards the 🌳 Ladder continues from 我是… .","#m-voc":"📚 Words — your own flashcards from the chats: say the word, see pinyin and meaning, mark knew it / not yet. Spaced repetition like Anki; words you miss twice get a short vocabulary training with sentences.","#m-chat": "🗨️ Chat — a real slow conversation: describe a picture (she keeps asking until it is used up), talk about your family, hobby, work…, hear a story, or ask her. Say English if stuck; tap 说完了 when done. Ends with a short note on what to practise next.", "a[href='wx/']": "💬 微信 — text chat with her like on WeChat. She corrects your message in one line and answers; tap 拼 for pinyin or EN for English under her messages.", "label:has(#help)": "Help language: which language she uses for help — the meaning shown with a sentence, her spoken explanations when you miss words, and the short tips in Chat. 中文 only = no translations, short corrections in Chinese.", "#go": "Start (or Space). Headphones on — she listens through the microphone.", "#ankibtn": "Downloads the words you needed in chats as a file for Anki (only new ones; 'all again' for everything).", "#pmrow": "Her speaking speed and the sentence length (number of syllables) for Repeat. She also adjusts both herself as you go.", ".shows": "Show now: reveal the characters, pinyin or translation of what she just said, only when you need it.", "#mvbtn": "Her music video — sing along with her."};for(const [q,t] of Object.entries(TIPS))document.querySelectorAll(q).forEach(e=>e.setAttribute('data-tip',t));
 try{const q=new URLSearchParams(location.search);if(q.get('mode')){setMode(q.get('mode'));history.replaceState(null,'',location.pathname);st('🌳 Well done with the first lesson! Now the Ladder: say each sentence after me. Press ▶.')}else setTimeout(()=>onboard(false),600)}catch(e){}
+$('go').addEventListener('click',()=>{document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hide'));document.querySelectorAll('#sidefold details').forEach(d=>d.open=false)});
 $('go').onclick=()=>{if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}if(!RUN)lesson()};
 try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{OUT&&OUT.c&&OUT.c.resume()})}catch(e){}$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-first').onclick=()=>firstLesson();$('m-voc').onclick=()=>setMode('voc');$('m-ladder').onclick=()=>setMode('ladder');setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
