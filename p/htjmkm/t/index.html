@@ -143,7 +143,7 @@ const norm=s=>[...String(s).replace(/[^一-鿿]/g,'').replace(/(.)儿/g,'$1').re
 const cv=$('face'),ctx=cv.getContext('2d');cv.width=F.w;cv.height=F.h;
 const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=FD+src});
 const base=await img('base.jpg');const SH=F.sh||['A','O','U','I','E','S'];const spr={};
-await Promise.all(SH.map(async v=>spr[v]=await img('m_'+v+'.webp')));const noMouth=F.comic?await img('m_NONE.webp'):null;   // the closed mouth of the base picture painted out, laid under every mouth shape so its corners do not show as a moustacheconst eyes=await img('e_blink.webp');const eyesH=F.comic?await img('e_hblink.webp'):null;
+await Promise.all(SH.map(async v=>spr[v]=await img('m_'+v+'.webp')));/* the closed mouth of the base picture painted out, laid under every mouth shape so its corners do not show as a moustache */const noMouth=F.comic?await img('m_NONE.webp'):null;const eyes=await img('e_blink.webp');const eyesH=F.comic?await img('e_hblink.webp'):null;
 /* moving head: a short looping video of her listening; the mouth shapes are pasted on with the head position tracked for every frame */
 let ID=null,vspr={},useVid=false,vt=0;const vid=document.createElement('video');
 try{if(F.comic)throw 0;ID=await (await fetch('face/idle.json')).json();await Promise.all(SH.map(async v=>vspr[v]=await img('v_'+v+'.webp')));
