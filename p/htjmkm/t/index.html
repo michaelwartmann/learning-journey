@@ -110,7 +110,7 @@ body.lay2 #lower{display:block}
  #mtop .facewrap{height:27vh;border-width:2px;border-radius:12px}
  #mtop .facewrap canvas{width:100%;height:100%;object-fit:cover;object-position:50% 18%}#mtop #mvbtn{display:none}
  #mside{display:flex;flex-direction:column;gap:5px;min-width:0}
- #mside #status{font-size:13px;line-height:1.3;max-height:3.9em;overflow:hidden}
+ #mside #status{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:none}
  #mside #gorow{margin:0!important}#mside #go,#mside #stop{padding:6px 12px;font-size:15px}
  #mside #cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
  #mside #cmds button{padding:5px 1px;min-height:0;min-width:0;width:100%;font-size:11px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mside .lbl{display:none}
@@ -856,6 +856,6 @@ $('copy').onclick=()=>{/* only today, compact, so it fits into one paste */const
   log:other.slice(-80),heard:TC.filter(td).slice(-80).map(x=>[x.t.slice(11,19),x.target,...x.r.map(r=>(r.t||r.err||'').slice(0,24))]),struggles:STRUG.filter(td),reports:REPORTS.filter(td),words:WORDS.filter(x=>x.d>=since.slice(0,10)).map(x=>x.w),h4:H4,cost:{min:Math.round(COST.ms/60000),or:+COST.or.toFixed(4),el:Math.round(COST.el),saved:Math.round(COST.saved||0)}});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
 $('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
 $('asrinfo').textContent=LS.get('orkey','')?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'No OpenRouter key saved in the trainer (📊 Log tab): using the browser\'s own recognition.';
-meter();st('Ready · headphones on · Start (Space)');$('go').disabled=false;
+meter();st('Ready · headphones on · ▶ Start');$('go').disabled=false;
 })();
 </script></body></html>
