@@ -318,11 +318,14 @@ async function translate(h){if(TRC[h])return TRC[h];if(!LS.get('orkey',''))retur
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+LS.get('orkey',''),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
  const j=await r.json();addOR(j,j.usage?(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7):0);const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
 async function peek(){document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));const el=$('peek');
- if(!CUR||!(SHOW.hz||SHOW.py||SHOW.en||SHOW.de)){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';
- if(SHOW.hz)o+=`<div class="hz">${esc(h)}</div>`;
- if(SHOW.py)o+=`<div class="py">${esc(CUR.py||(window.pinyinPro?pinyinPro.pinyin(h,{nonZh:'removed'}):''))}</div>`;
- if(SHOW.en)o+=`<div class="tr" id="pk-en">${esc(CUR.en||'…')}</div>`;if(SHOW.de)o+=`<div class="tr" id="pk-de">${esc(CUR.de||'…')}</div>`;el.innerHTML=o;
- if((SHOW.en&&!CUR.en)||(SHOW.de&&!CUR.de)){const c=CUR;try{const t=await translate(h);c.en=c.en||t.en||'—';c.de=c.de||t.de||'—'}catch(e){c.en=c.en||'(no translation)';c.de=c.de||'(keine Übersetzung)'}if(c===CUR)peek()}}
+ /* if the board already shows this sentence (e.g. her "better" version with pinyin), don't repeat characters and pinyin; only add the translation */
+ const zh=t=>String(t||'').replace(/[^\u4e00-\u9fff]/g,'');const onBoard=CUR&&zh(CUR.h).length>1&&zh($('board').textContent).includes(zh(CUR.h));
+ const want=onBoard?(SHOW.en||SHOW.de):(SHOW.hz||SHOW.py||SHOW.en||SHOW.de);
+ if(!CUR||!want){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';const V=onBoard?{...SHOW,hz:false,py:false}:SHOW;
+ if(V.hz)o+=`<div class="hz">${esc(h)}</div>`;
+ if(V.py)o+=`<div class="py">${esc(CUR.py||(window.pinyinPro?pinyinPro.pinyin(h,{nonZh:'removed'}):''))}</div>`;
+ if(V.en)o+=`<div class="tr" id="pk-en">${esc(CUR.en||'…')}</div>`;if(V.de)o+=`<div class="tr" id="pk-de">${esc(CUR.de||'…')}</div>`;el.innerHTML=o;
+ if((V.en&&!CUR.en)||(V.de&&!CUR.de)){const c=CUR;try{const t=await translate(h);c.en=c.en||t.en||'—';c.de=c.de||t.de||'—'}catch(e){c.en=c.en||'(no translation)';c.de=c.de||'(keine Übersetzung)'}if(c===CUR)peek()}}
 const setCur=(h,py,en)=>{CUR={h,py,en,de:(TRC[h]||{}).de};peek()};
 document.querySelectorAll('.shows button').forEach(b=>b.onclick=()=>{SHOW[b.dataset.s]=!SHOW[b.dataset.s];LS.set('tshow',SHOW);peek()});
 /* praise: plain words at first, then street Chinese as the streak grows; every slang word comes with a small card so it is taught, not just said */
