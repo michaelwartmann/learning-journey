@@ -16,7 +16,8 @@
     'journey.html':{de:'Der Weg',zh:'学习之路'},
     'resources.html':{de:'Material',zh:'学习资源'},
     'song.html':{de:'Das Lied',zh:'歌'},
-    'contact.html':{de:'Kontakt',zh:'联系我'}
+    'contact.html':{de:'Kontakt',zh:'联系我'},
+    'keledi.html':{de:'柯乐笛',zh:'柯乐笛'}
   };
   const SEL='h1,h2,h3,h4,p,li,td,th,figcaption,dt,dd,summary,label,button,blockquote,caption,legend,option';
   const norm=t=>t.replace(/\s+/g,' ').trim();
