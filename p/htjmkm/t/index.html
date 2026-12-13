@@ -580,7 +580,7 @@ async function examPics(set){const sc=(await loadExam()).pics.filter(x=>x.set===
   await new Promise(res2=>{const go=()=>{cmdResolve=null;res2()};$('expnext').onclick=go;cmdResolve=c=>{if(c==='stop'){STOP=true}go()}});if(STOP)break}
  if(res.length){const avg=(res.reduce((a,b)=>a+b.score,0)/res.length).toFixed(1);const left=sc.filter(x=>!done[x.id]).length;
   $('board').innerHTML=`<div style="font-size:15px"><b>⏱️ Round overview</b> · ${res.length} pictures · average ${avg} ★ · ${left} still to pass<table style="width:100%;margin-top:6px;font-size:13px">${res.map(r=>`<tr><td>#${String(r.id).slice(1)}</td><td>${'★'.repeat(r.score)}${'☆'.repeat(3-r.score)}</td><td>start ${r.start??'—'} s</td><td>${r.total} s</td><td>${r.pass?'✅':''}</td></tr>`).join('')}</table></div>`;
-  logT({mode:'exampic-end',n:res.length,avg:+avg,left})}}
+  logT({mode:'exampic-end',n:res.length,avg:+avg,left});if(res.length>=5&&(left===0||+avg>=2.5))kickReward()}}
 /* ---------- 📚 Words: her own flashcards, Anki-style but inside her ----------
    The words come from chats (what I needed, new HSK 4 words). Each card: she shows the characters, I say the word aloud,
    then she shows pinyin, meaning and her example and I mark 😊 knew it / 😕 not yet. Spaced repetition in boxes
@@ -823,7 +823,7 @@ async function ladderLoop(over){let tr;try{tr=over||await loadTree()}catch(e){KE
    await sayLive(x.h,Math.max(.6,S.speed-(t?.1:0)));if(STOP)break;$('selfok').classList.toggle('hide',t<2);const rep=await turn(words,norm(x.h).length*450,'🎤 跟我说 · say it after me');$('selfok').classList.add('hide');if(STOP||rep.cmd==='stop')break;if(rep.cmd==='next')break;
    if(rep.cmd==='selfok'){ok=true;first=false;logT({mode:'selfok',id:x.id,h:x.h,heard:heardHist});smile(900);break}heardHist.push(rep.text||'');
    if(rep.ratio>=PASS){ok=true;smile(1200);await praiseG(rep.ok.every(Boolean));break}first=false;showHeard(rep,words)}
-  if(STOP)break;if(!ok){addStruggle({mode:'ladder',q:x.h,what:'say: could not repeat "'+x.h+'" in 3 tries (heard: '+heardHist.join(' / ')+')'});logT({mode:'stuck',id:x.id,h:x.h,heard:heardHist})}if(ok)G[x.id]=first?2:Math.max(G[x.id]||0,1);LS.set(GK,G);logT({mode:'ladder',id:x.id,ring,first,ok});
+  if(STOP)break;if(!ok){addStruggle({mode:'ladder',q:x.h,what:'say: could not repeat "'+x.h+'" in 3 tries (heard: '+heardHist.join(' / ')+')'});logT({mode:'stuck',id:x.id,h:x.h,heard:heardHist})}if(ok)G[x.id]=first?2:Math.max(G[x.id]||0,1);LS.set(GK,G);logT({mode:'ladder',id:x.id,ring,first,ok});if(ok&&first){const nr=ringOf();const L2=tr.items.filter(i=>i.ring===ring&&inSec(i));if(nr>ring||(nr===ring&&L2.every(i=>G[i.id]===2)&&!LS.get('rw'+GK+ring,false))){LS.set('rw'+GK+ring,true);kickReward();st(over?'🥋 all exam sentences green!':'🥋 ring '+ring+' done — the next ring is open!');await wait(2500)}}
   if(++k%6===0&&ring>=1&&orKey()){const q=LQ[ring]||LQ[1];const a=await exchange(q,'',false);if(STOP)break}
   await wait(400)}}
 /* a little street Chinese: one fun word, said, shown and repeated */
@@ -860,6 +860,17 @@ addEventListener('resize',fitPics);
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.fitpic,img.zoompic');if(!im)return;const o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;background:#000d;z-index:90;display:flex;align-items:center;justify-content:center;cursor:zoom-out';
  o.innerHTML=`<img src="${im.src}" style="max-width:96vw;max-height:94vh;border-radius:10px">`;o.onclick=()=>o.remove();document.body.appendChild(o)});
+
+/* 柯乐笛's signature: the name kick. First visit: plays once in her face box (muted). Tap her name = again with sound. Rewards: the 笛 kick. */
+const KM='../../../media/keledi/';
+function kickIn(src,sound,dur){const fw=$('board').closest('.card');if(!fw||fw.querySelector('video.kick'))return;if(getComputedStyle(fw).position==='static')fw.style.position='relative';const v=document.createElement('video');v.className='kick';v.src=src;v.playsInline=true;v.muted=!sound;v.setAttribute('playsinline','');
+ v.style.cssText='position:absolute;left:0;right:0;top:0;width:100%;max-height:100%;aspect-ratio:16/9;object-fit:cover;z-index:6;background:#111;border-radius:12px;transition:opacity .5s;cursor:pointer';
+ const end=()=>{v.style.opacity=0;setTimeout(()=>v.remove(),500)};v.onended=()=>setTimeout(end,sound?900:1400);v.onclick=end;fw.appendChild(v);v.play().catch(end);if(dur)setTimeout(end,dur)}
+function kickReward(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;kickIn(KM+'kick-di.mp4',false);buzz([20,40,20,40,60])}
+(function kickIntro(n){if(LS.get('kick1',false)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const busy=($('mv')&&$('mv').classList.contains('on'))||document.getElementById('onb')||RUN;
+ if(busy){if((n||0)<240)setTimeout(()=>kickIntro((n||0)+1),1000);return}LS.set('kick1',true);kickIn(KM+'kick.mp4',false)})(0);
+{const h=document.querySelector('h1');if(h){h.style.cursor='pointer';h.title='tap: 柯乐笛 kicks her name into place';h.addEventListener('click',()=>kickIn('../../../nihao/v/name.mp4',true))}}
 let curX=null;window.__T={cur:()=>curX,W,mouth:()=>cCur,lib:()=>[libCur,libPrev,!!LIB],gesture,g:()=>gCur?gCur.currentTime:-1};
 async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).padStart(3,'0'),dur=T.tr[name].d;
  let nones=0,garbs=0,skipSay=false,help=0,tries=0,rate=S.speed,res=null,pass=false,skipped=false,firstOk=null,wrote=false,meant=false;const t0=Date.now();
