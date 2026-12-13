@@ -196,7 +196,7 @@ body.phone .stage,body.lay2 .stage{align-items:stretch!important}body.phone .sta
    <p style="font-size:13px">💶 ElevenLabs plan: <input id="elplan" type="number" step="1" style="width:4em"> € per month for <input id="elcred" type="number" step="1000" style="width:6em"> credits (for the running cost)</p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
-   <p><a href="#" id="reonb" style="font-size:13px">↺ redo the first questions</a></p>
+   <p><a href="#" id="reonb" style="font-size:13px">↺ redo the first questions (name, level, help language)</a> · <a href="../../../app.html" style="font-size:13px">📲 Give 柯乐笛 to a friend (QR code)</a></p>
    <p><button id="copy">Copy log for Claude</button> <button id="reset">Reset her memory of me</button></p>
    <textarea id="logbox" class="hide" readonly></textarea>
   </details>
@@ -334,6 +334,12 @@ function subline(k){const ph=T.ph[k];if(!$('subs').checked||!ph)return '';const 
 async function say(k,rate){$('say').innerHTML=subline(k);await speak('ph_'+k,rate||1);}
 const pickOf=a=>a[Math.floor(Math.random()*a.length)];
 const HELP=()=>$('help').value;
+/* who is learning: on Michael's devices (intro done before names existed) she keeps calling him 迈克; anyone else gives a name in the intro or in the first lesson */
+const MEN=()=>{const o=LS.get('onb',null);if(o&&!('name' in o))return '迈克';let n=((o&&o.name)||'').trim();if(!n){try{n=((JSON.parse(localStorage.getItem('nh.p')||'null')||{}).name||'').trim()}catch(e){}}return n.slice(0,20)};
+const ISME=()=>/^(迈克|michael|mike)$/i.test(MEN());
+const LVLT=()=>({0:'a complete beginner',1:'a beginner who knows a few words',2:'about HSK 1-2',3:'HSK 3 or more'})[String((LS.get('onb',null)||{}).lvl??'3')];
+const WHO=()=>ISME()?'Michael (迈克), a German learner at HSK 3':`${MEN()||'a learner'} (${LVLT()})`;
+const CALL=()=>MEN()||'学生';
 let CUR=null;const SHOW=LS.get('tshow',{hz:false,py:false,en:false,de:false});const TRC=LS.get('ttr',{});
 async function translate(h){if(TRC[h])return TRC[h];
  const r=await fetch(ORU('chat/completions'),{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
@@ -499,8 +505,8 @@ function addStruggle(o){o.d=new Date().toISOString().slice(0,16);STRUG.push(o);L
 function FOCUS(){const r=REPORTS[REPORTS.length-1];const open=STRUG.slice(-12).map(x=>x.what).filter(Boolean);
  if(!r&&!open.length)return '';return `\nFROM HIS LAST SESSIONS (work on these gently, weave them into your questions and reactions, do not lecture): ${r&&r.next?r.next.join('; '):''}${open.length?' | Recent difficulties: '+open.slice(-6).join('; '):''}`}
 async function sessionReport(mode,hist,turnS){if(!hist.length)return null;
- try{const j=await orJSON([{role:'system',content:'You are an experienced Mandarin teacher writing a short private note after a conversation lesson with Michael (HSK 3, going to China). Reply ONLY with JSON {"summary":"","went_well":[""],"struggles":[""],"next":[""],"next_words":[""]}. English, concrete, short. next = 2 or 3 concrete things the next session should practise (a word, a sentence pattern, a type of question), next_words = up to 5 Chinese words or patterns to bring back.'},
-  {role:'user',content:`Topic: ${mode}\nConversation:\n${hist.map(h=>(h.who==='me'?'Michael: ':'Kē Lèdí: ')+h.t).join('\n')}\n\nDifficulties noted during the chat:\n${turnS.join('\n')||'(none)'}`}],'qwen/qwen3.8-flash');
+ try{const j=await orJSON([{role:'system',content:`You are an experienced Mandarin teacher writing a short private note after a conversation lesson with ${ISME()?'Michael (HSK 3, going to China)':WHO()}. Reply ONLY with JSON {"summary":"","went_well":[""],"struggles":[""],"next":[""],"next_words":[""]}. English, concrete, short. next = 2 or 3 concrete things the next session should practise (a word, a sentence pattern, a type of question), next_words = up to 5 Chinese words or patterns to bring back.`},
+  {role:'user',content:`Topic: ${mode}\nConversation:\n${hist.map(h=>(h.who==='me'?CALL()+': ':'Kē Lèdí: ')+h.t).join('\n')}\n\nDifficulties noted during the chat:\n${turnS.join('\n')||'(none)'}`}],'qwen/qwen3.8-flash');
   j.d=new Date().toISOString().slice(0,16);j.mode=mode;REPORTS.push(j);LS.set('reports',REPORTS.slice(-60));return j}catch(e){return null}}
 function showReport(j){if(!j)return;const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
  const cards=[[`📋 What today showed`,`<p>${esc(j.summary||'')}</p>`]];
@@ -538,13 +544,14 @@ function ankiExport(all){const L=WORDS.filter(x=>all||!x.x);if(!L.length){st('No
    HSK 1–2 → Ladder. HSK 3+ → Repeat and Chat. Answers stay on this device; "redo the first questions" is in Settings. */
 function firstLesson(){try{localStorage.setItem('nh.ok','true');localStorage.setItem('nh.back',JSON.stringify(location.href.split('#')[0].split('?')[0]+'?mode=ladder'));localStorage.setItem('nh.lang',JSON.stringify(HELP()==='de'?'de':'en'))}catch(e){}location.href='../../../nihao/?from=keledi'}
 function onboard(force){if(!force&&LS.get('onb',null))return;if(!force&&$('mv')&&$('mv').classList.contains('on')){setTimeout(()=>onboard(false),1000);return}const o=document.createElement('div');o.id='onb';
- o.innerHTML=`<div class="ob"><div style="display:flex;gap:12px;align-items:center"><img src="icon192.png" style="width:56px;height:56px;border-radius:12px"><div><b style="font-size:20px">你好！我是柯乐笛。</b><br><span style="color:var(--mut)">Hello! I'm Kē Lèdí. Two quick questions so I start you in the right place.</span></div></div>
+ o.innerHTML=`<div class="ob"><div style="display:flex;gap:12px;align-items:center"><img src="icon192.png" style="width:56px;height:56px;border-radius:12px"><div><b style="font-size:20px">你好！我是柯乐笛。</b><br><span style="color:var(--mut)">Hello! I'm Kē Lèdí. Three quick questions so I start you in the right place.</span></div></div>
+ <p><b>What's your name?</b> <span style="color:var(--mut);font-size:13px">(so I can call you by it)</span></p><input id="obname" maxlength="20" autocomplete="given-name" placeholder="e.g. Anna or 安娜" style="font-size:17px;padding:8px 10px;border-radius:10px;border:1px solid #ccc;width:min(260px,90%)">
  <p><b>How much Chinese do you know?</b></p><div class="obq" data-q="lvl"><button data-v="0">🌱 Nothing yet</button><button data-v="1">🙂 A few words</button><button data-v="2">📗 About HSK 1–2</button><button data-v="3">📘 HSK 3 or more</button></div>
  <p><b>Which language should I help you in?</b></p><div class="obq" data-q="help"><button data-v="en">English</button><button data-v="de">Deutsch</button><button data-v="">中文 only</button></div>
  <p style="margin-top:14px"><button class="main" id="obgo" disabled>Let's go ▶</button> <a href="#" id="obskip" style="font-size:13px;margin-left:10px">skip</a></p></div>`;
- document.body.appendChild(o);const A={};o.querySelectorAll('.obq').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');A[g.dataset.q]=b.dataset.v;$('obgo').disabled=!('lvl' in A&&'help' in A)}));
- $('obskip').onclick=e=>{e.preventDefault();LS.set('onb',{lvl:'3',help:HELP()});o.remove()};
- $('obgo').onclick=()=>{LS.set('onb',A);$('help').value=A.help;LS.set('thelp',A.help);o.remove();const l=+A.lvl;
+ document.body.appendChild(o);$('obname').value=MEN();const A={};o.querySelectorAll('.obq').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');A[g.dataset.q]=b.dataset.v;$('obgo').disabled=!('lvl' in A&&'help' in A)}));
+ $('obskip').onclick=e=>{e.preventDefault();LS.set('onb',{lvl:'3',help:HELP(),name:$('obname').value.trim()});o.remove()};
+ $('obgo').onclick=()=>{A.name=$('obname').value.trim();LS.set('onb',A);$('help').value=A.help;LS.set('thelp',A.help);o.remove();const l=+A.lvl;
   if(l<=1){st('🌱 Your first lesson with me comes first. Then we climb the 🌳 Ladder from 我是… .');firstLesson()}else if(l===2){setMode('ladder');st('🌳 Start with the Ladder — say each sentence after me. Press ▶.')}else{setMode('rep');st('🔁 Repeat, 🌳 Ladder and 🗨️ Chat are all open for you. Press ▶.')}}}
 
 /* ---------- ⏱️ exam pictures (HSKK Part 2 style): one shot per picture, timed, judged, next ----------
@@ -629,7 +636,7 @@ async function orJSON(messages,model){const ctl=new AbortController();const to=s
  const r=await fetch(ORU('chat/completions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Ke Ledi teacher'},
   body:JSON.stringify({model,messages,temperature:.6,max_tokens:500,reasoning:{enabled:false},response_format:{type:'json_object'}})});const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);addOR(j,j.usage?(j.usage.prompt_tokens*2.2e-7+j.usage.completion_tokens*8.8e-7):0);
  const t=j.choices[0].message.content;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
-const TEACHER=()=>`You are 柯乐笛 (Kē Lèdí), a warm, playful Mandarin teacher on a video call with Michael (迈克), a German learner at HSK 3. You asked him a question and he answered by voice. You get the speech-recognition text of his answer; it has no reliable punctuation and may contain recognition errors.
+const TEACHER=()=>`You are 柯乐笛 (Kē Lèdí), a warm, playful Mandarin teacher on a video call with ${WHO()}. You asked him a question and he answered by voice. You get the speech-recognition text of his answer; it has no reliable punctuation and may contain recognition errors.
 Reply ONLY with JSON: {"react":"","better":"","note":"","follow":""}
 - react: one very short, natural spoken reaction to WHAT he said (2-8 characters), like a friend would give.
 - better: his answer the way a native speaker would say it. Keep HIS content and about his length, at most 22 characters, simple words. If his answer was already correct, copy it unchanged. If nothing understandable came through, give one simple model answer.
@@ -729,7 +736,7 @@ async function makeTale(targets){const tw=targets.map(t=>t.w).join('、');
  for(let k=0;k<3;k++){let j;try{j=await orJSON([{role:'system',content:'You write very short stories for a Mandarin learner at HSK 3. Reply ONLY with JSON {"title":"","lines":["",""],"en":""}.'},{role:'user',content:`Write a small, warm or funny everyday story in 6 to 8 short sentences (each at most 18 characters), simplified characters, ONLY HSK 1-3 words plus these new words, each used once: ${tw}. Something happens, a little surprise at the end. en = one-sentence English summary.${k?' Use simpler words than last time.':''}`}],'qwen/qwen3.8-flash')}catch(e){continue}
   if(!j.lines||!j.lines.length)continue;const bad=outside(j.lines.join('，'));if(bad.length<=2||k===2)return j}return null}
 async function loadScenes(){if(!SCENES)SCENES=await (await fetch('../../../scripts/speaking-scenes.json')).json();return SCENES}
-const CHATSYS=(ctx,mode,tg)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with Michael (迈克), a German learner at HSK 3 who is going to travel in China. ${ctx}${FOCUS()}${tg&&tg.length?`\nTODAY'S NEW WORDS (HSK 4): ${tg.map(t=>t.w+' ('+t.e+')').join(', ')}. Use each of them in your own lines early in the chat, naturally and more than once, and gently invite him to use them. When he uses one, react happily. These words are allowed although they are above HSK 3.`:''}
+const CHATSYS=(ctx,mode,tg)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with ${WHO()}${ISME()?' who is going to travel in China':''}. ${ctx}${FOCUS()}${tg&&tg.length?`\nTODAY'S NEW WORDS (HSK 4): ${tg.map(t=>t.w+' ('+t.e+')').join(', ')}. Use each of them in your own lines early in the chat, naturally and more than once, and gently invite him to use them. When he uses one, react happily. These words are allowed although they are above HSK 3.`:''}
 You get the speech-recognition text of his last turn (no reliable punctuation, may contain recognition errors) and the conversation so far.
 Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[],"struggle":""}
 - If his last turn says (in any language) that he did NOT UNDERSTAND your question ("I don't understand", "what does X mean", "听不懂", "什么意思"): react = "没关系", say = your question again in simpler words (you may explain one word in a very short Chinese way), leave better, note and translate empty.
@@ -740,7 +747,7 @@ Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"",
 - struggle = if this turn shows a real difficulty, ONE short English line naming it concretely, starting with a type: "understand: did not understand 'X' in the question", "word: did not know how to say 'Y'", "grammar: could not build a sentence with 把 / 了 / comparison …", "pronunciation: …" (only if the recognition text clearly shows it), "content: did not know what to say about the topic". Also record what he SAYS his problem is, in his words. "" if the turn went fine.
 - done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
 Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
-async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?'迈克: ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')+(ASRALT&&ASRALT!==last?'\nA second, weaker recogniser heard: '+ASRALT+'\n(If the two differ, assume he said the more sensible version. Only treat something as his pronunciation mistake if BOTH recognisers got it wrong in the same way. Text in another European language at the start is usually the recogniser mishearing his thinking sounds, not him switching language: ignore it.)':'')}];
+async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?CALL()+': ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')+(ASRALT&&ASRALT!==last?'\nA second, weaker recogniser heard: '+ASRALT+'\n(If the two differ, assume he said the more sensible version. Only treat something as his pronunciation mistake if BOTH recognisers got it wrong in the same way. Text in another European language at the start is usually the recogniser mishearing his thinking sounds, not him switching language: ignore it.)':'')}];
  let lastj=null,why='';for(let k=0;k<3;k++){let j;try{j=await orJSON(msgs,k<2?'qwen/qwen3.8-flash':'qwen/qwen3.7-plus')}catch(e){why=String(e.message||e);continue}
   const bad=outside([j.react,j.better,j.say].join('，'));lastj={...j,bad};if(!bad.length)return lastj;
   msgs.push({role:'assistant',content:JSON.stringify(j)},{role:'user',content:'These characters are not in HSK 1-3: '+bad.join(' ')+'. Rewrite the same JSON without them, using simpler words.'})}
@@ -898,7 +905,7 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  return change}
 async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
- AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}/* while the sound output wakes up she greets without words: a wave or the fist-and-palm salute, then speaks */if(gesture('hello'))await gDone();else await new Promise(r=>setTimeout(r,700))}await say('hello');
+ AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}/* while the sound output wakes up she greets without words: a wave or the fist-and-palm salute, then speaks */if(gesture('hello'))await gDone();else await new Promise(r=>setTimeout(r,700))}if(ISME())await say('hello');else await sayLive(MEN()?'你好，'+MEN()+'！我们开始吧。':'你好！我们开始吧。');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  if(MODE==='voc'){await vocLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='exam'){const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]});STOP=true}
