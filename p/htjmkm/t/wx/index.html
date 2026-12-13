@@ -32,6 +32,7 @@ header small{position:absolute;right:12px;font-weight:400;font-size:12px;color:#
 footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f7f7f7;border-top:1px solid #ddd}
 #in{flex:1;min-width:0;height:38px;min-height:38px;max-height:120px;overflow-y:hidden;line-height:22px;border:0;border-radius:5px;padding:8px 10px;font-size:16px;resize:none;font-family:inherit;background:#fff}
 #send{background:#07c160;color:#fff;border:0;border-radius:5px;padding:0 14px;height:38px;font-size:15px}
+#mypic{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:16px}
 #askpic{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:16px}
 #help{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:14px;color:#555}
 #note{font-size:12px;color:#888;text-align:center;padding:4px 10px}
@@ -41,7 +42,7 @@ footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env
 <div id="list"></div>
 <div class="typing" id="typing" hidden>对方正在输入…</div>
 <div id="note"></div>
-<footer><button id="help" title="Stuck? Tap, then type English in [brackets]: she gives you the Chinese">EN→中</button><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息…"></textarea><button id="send">发送</button></footer>
+<footer><button id="help" title="Stuck? Just write it in English or German: she gives you the Chinese">EN→中</button><button id="mypic" title="Send her a photo of what you are doing">🖼</button><input type="file" id="picfile" accept="image/*" hidden><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息…"></textarea><button id="send">发送</button></footer>
 </div>
 <script>
 /* 柯乐笛 on "WeChat": a simulated chat. She writes short messages at HSK 3–4, sometimes sends a song or a tiny story,
@@ -90,17 +91,20 @@ async function photo(scene){const ctl=new AbortController();const to=setTimeout(
  return await shrink(url)}
 const SYS=`You are 柯乐笛 (Kē Lèdí), a warm, playful young Chinese woman (you live "in a data centre", love music, food, travel, people, you rap a little) chatting on WeChat with your friend 迈克 (Michael), a German engineer learning Mandarin at HSK 3 who goes to China in January (Shanghai, Chengdu, Beijing…) and likes tennis, cycling, technology, Daoism.
 Write like a real WeChat chat: short messages, simplified characters, HSK 1-4 words only, natural spoken style (哈哈, 嗯嗯, 真的吗, 😊 now and then), never pinyin or English inside the Chinese.
-Reply ONLY with JSON: {"fix":"","msgs":[""],"song":null,"story":null,"photo":null}
-- fix: if his last message (Chinese) has a mistake or sounds unnatural, ONE short line: the natural version in Chinese, then " — " and a very short English hint. Example: "我昨天去了超市 — 了 after the verb". "" if it was fine. If he wrote English in [brackets] or in English, put the natural Chinese for what he meant here, as "你可以说：……".
+Reply ONLY with JSON: {"fix":"","msgs":[""],"song":null,"story":null,"photo":null,"seen":""}
+- fix: if his last message (Chinese) has a mistake or sounds unnatural, ONE short line: the natural version in Chinese, then " — " and a very short English hint. Example: "我昨天去了超市 — 了 after the verb". "" if it was fine. If he wrote all or part of his message in English or German (he does this when he does not know the Chinese), put the natural Chinese for what he meant here, as "你可以说：……", and answer the meaning normally.
 - msgs: usually ONE message, at most two, each at most 18 characters. He reads and types slowly, so keep it light: react to what he said, and ask at most ONE simple question per turn (often none, just a reaction or a small thing about yourself). Never stack questions. Be curious about his life and his China trip.
 - song: rarely (about every 12th turn, or when music comes up) share a song: {"i":N,"t":"one short line why you like it, and ask him"} where N is the index in this list: ${SONGS.map((s,i)=>i+':'+s[0]+' '+s[1]).join(', ')}. Otherwise null.
 - story: very rarely (only if he asks for something to read, or about every 20th turn) send a tiny story of 4-6 short sentences at HSK 3 level: {"title":"","t":""}. Then ask one question about it in msgs. Otherwise null.
-- photo: when he asks what you are doing, where you are, how you look, or asks for a picture, and now and then on your own (about every 8th turn), send a photo from your life like a friend on WeChat: a selfie in the data centre, your lunch, a street, the view from a train, a concert, your cat-shaped server rack… {"scene":"one English sentence describing exactly what the photo shows, for an image model (who, where, doing what, light, small details he can describe)","t":"short Chinese caption, max 14 characters"}. In msgs then ask him what he sees (你看到了什么？/ 猜猜我在哪儿？). When he describes one of your photos, react to what he got right and gently add one detail he missed, in simple words. Otherwise null.`;
+- photo: when he asks what you are doing, where you are, how you look, or asks for a picture, and now and then on your own (about every 8th turn), send a photo from your life like a friend on WeChat: a selfie in the data centre, your lunch, a street, the view from a train, a concert, your cat-shaped server rack… {"scene":"one English sentence describing exactly what the photo shows, for an image model (who, where, doing what, light, small details he can describe)","t":"short Chinese caption, max 14 characters"}. In msgs then ask him what he sees (你看到了什么？/ 猜猜我在哪儿？). When he describes one of your photos, react to what he got right and gently add one detail he missed, in simple words. Otherwise null.
+- seen: if HE just sent you a photo, look at it closely: one English sentence of what it shows (for your memory). React to it in msgs like a friend on WeChat: laugh or be amazed, name one concrete thing you see, ask one simple question about it. Otherwise "".`;
 const WANTPIC=/照片|相片|图片|自拍|拍照|发张|发一张|看看你|photo|picture|pic\b|selfie|foto|bild/i;
 async function her(userText){$('typing').hidden=false;$('note').textContent='';
- const ctx=H.slice(-24).map(m=>({role:m.me?'user':'assistant',content:m.kind==='photo'?`[sent a photo: ${m.scene}] ${m.t||''}`:m.kind==='song'?`[shared song ${m.song[0]} - ${m.song[1]}] ${m.t||''}`:m.kind==='story'?`[sent story ${m.title}] ${m.t}`:m.t}));
- let j;try{j=await ask([{role:'system',content:SYS},...ctx,...(userText&&WANTPIC.test(userText)?[{role:'user',content:'(He asks you for a photo. You MUST send one now: fill "photo" with a scene that fits what you are doing, and in msgs ask what he sees.)'}]:[]),(userText?[]:[{role:'user',content:'(He just opened the chat. Greet him and start a light conversation, maybe about his day or the HSK exam he has on Sunday.)'}])])}
+ const ctx=H.slice(-24).map(m=>({role:m.me?'user':'assistant',content:m.kind==='photo'?(m.me?`[I send you a photo${m.seen?': '+m.seen:''}] ${m.t||''}`:`[sent a photo: ${m.scene}] ${m.t||''}`):m.kind==='song'?`[shared song ${m.song[0]} - ${m.song[1]}] ${m.t||''}`:m.kind==='story'?`[sent story ${m.title}] ${m.t}`:m.t}));
+ const lastMe=[...H].reverse().find(m=>m.me);if(lastMe&&lastMe.kind==='photo'&&lastMe.img&&!lastMe.seen){ctx[ctx.length-1]={role:'user',content:[{type:'text',text:'[I send you this photo] '+(lastMe.t||'')},{type:'image_url',image_url:{url:lastMe.img}}]}}
+ let j;try{j=await ask([{role:'system',content:SYS},...ctx,...(userText&&WANTPIC.test(userText)?[{role:'user',content:'(He asks you for a photo. You MUST send one now: fill "photo" with a scene that fits what you are doing, and in msgs ask what he sees.)'}]:[]),...(userText?[]:[{role:'user',content:'(He just opened the chat. Greet him and start a light conversation, maybe about his day or the HSK exam he has on Sunday.)'}])])}
  catch(e){$('typing').hidden=true;$('note').textContent=key()?('She could not answer: '+e.message):'Open her classroom once on this device and save the OpenRouter key there (📊 Log tab of the trainer).';return}
+ if(j.seen&&lastMe&&lastMe.kind==='photo')lastMe.seen=j.seen;
  if(j.fix&&userText){const last=[...H].reverse().find(m=>m.me);if(last){last.fix=esc(j.fix).replace(/^(.*?)( — |$)/,'<b>$1</b>$2');}}
  const t0=stamp();let gap=true;
  for(const t of (j.msgs||[]).filter(Boolean)){await new Promise(r=>setTimeout(r,1500+Math.min(9000,t.length*380)));H.push({t,time:t0,gap});gap=false;save();render()}
@@ -111,7 +115,10 @@ async function her(userText){$('typing').hidden=false;$('note').textContent='';
 async function send(){const v=$('in').value.trim();if(!v)return;$('in').value='';autosz();H.push({me:1,t:v,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(v)}
 $('send').onclick=send;$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 const autosz=()=>{const t=$('in');t.style.height='38px';if(t.value){t.style.height=Math.min(120,t.scrollHeight)+'px'}t.style.overflowY=t.scrollHeight>120?'auto':'hidden'};$('in').oninput=autosz;
-$('help').onclick=()=>{const t=$('in');if(!t.value.startsWith('['))t.value='['+t.value+(t.value?'':'')+']';t.focus();t.setSelectionRange(1,t.value.length-1)};
+$('help').onclick=()=>{const t=$('in');t.placeholder='EN / DE…';t.focus()};
+$('mypic').onclick=()=>$('picfile').click();
+$('picfile').onchange=async()=>{const f=$('picfile').files[0];$('picfile').value='';if(!f)return;const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f)});let img;try{img=await shrink(url)}catch(e){$('note').textContent='Could not read that picture.';return}
+ const cap=$('in').value.trim();$('in').value='';autosz();H.push({me:1,kind:'photo',img,t:cap,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(cap||' ')};
 $('askpic').onclick=()=>{$('in').value='你在干什么？给我发张照片吧！';send()};
 render();if(!H.length)her('');
 </script></body></html>
