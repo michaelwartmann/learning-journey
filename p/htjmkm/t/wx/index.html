@@ -41,7 +41,7 @@ footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env
 <header><a href="../">‹</a>柯乐笛<small id="cost"></small></header>
 <div id="list"></div>
 <div class="typing" id="typing" hidden>对方正在输入…</div>
-<div id="note"></div>
+<div id="note"></div><div id="cost" style="font-size:11px;color:#999;text-align:center;padding:2px 0"></div>
 <footer><button id="help" title="Stuck? Just write it in English or German: she gives you the Chinese">EN→中</button><button id="mypic" title="Send her a photo of what you are doing">🖼</button><input type="file" id="picfile" accept="image/*" hidden><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息…"></textarea><button id="send">发送</button></footer>
 </div>
 <script>
@@ -54,6 +54,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const key=()=>LS.get('orkey','');
 let H=LS.get('wx',[]);const save=()=>{H=H.slice(-200);let n=0;for(let i=H.length-1;i>=0;i--)if(H[i].kind==='photo'&&H[i].img&&++n>8)delete H[i].img;try{localStorage.setItem('ex1.wx',JSON.stringify(H))}catch(e){H.forEach(m=>{if(m.kind==='photo')delete m.img});LS.set('wx',H)}};
 let spent=LS.get('wxcost',0);
+const showCost=()=>{const e=$('cost');if(!e)return;const k=key();e.textContent=k?`💶 this chat so far: ${(spent*100).toFixed(1)} US-cents · key ${k.slice(0,12)}…${k.slice(-3)}`:''};
 const SONGS=[['月亮代表我的心','邓丽君'],['小幸运','田馥甄'],['后来','刘若英'],['平凡之路','朴树'],['晴天','周杰伦'],['稻香','周杰伦'],['成都','赵雷'],['南山南','马頔'],['夜空中最亮的星','逃跑计划'],['朋友','周华健'],['童话','光良'],['演员','薛之谦']];
 const songCard=(t,a)=>{const q=encodeURIComponent(t+' '+a);return `<div class="card"><div class="t">🎵 ${esc(t)}</div><div>${esc(a)}</div><div class="s"><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a><a href="https://search.bilibili.com/all?keyword=${q}" target="_blank" rel="noopener">Bilibili</a><a href="https://music.163.com/#/search/m/?s=${q}" target="_blank" rel="noopener">网易云</a></div></div>`};
 function stamp(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
@@ -75,7 +76,7 @@ $('list').onclick=async e=>{if(e.target.classList.contains('pic')){e.target.clas
 async function ask(messages){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',messages,response_format:{type:'json_object'},temperature:.8})});
  const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
- if(j.usage){spent+=(+j.usage.cost)||(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7);LS.set('wxcost',spent)}
+ if(j.usage){spent+=(+j.usage.cost)||(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7);LS.set('wxcost',spent);showCost()}
  let t=j.choices[0].message.content;t=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);return JSON.parse(t)}
 /* her photos: the cheapest OpenRouter image model that takes a reference picture, so she keeps her face. About 0.2 cents a picture. */
 const IMGMODEL='google/gemini-3.1-flash-lite-image';
@@ -86,7 +87,7 @@ async function photo(scene){const ctl=new AbortController();const to=setTimeout(
  try{content.push({type:'image_url',image_url:{url:await refImg()}})}catch(e){}
  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key(),'Content-Type':'application/json','X-Title':'Ke Ledi WeChat'},body:JSON.stringify({model:IMGMODEL,modalities:['image','text'],messages:[{role:'user',content}]})});
  const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
- if(j.usage){spent+=(+j.usage.cost)||0;LS.set('wxcost',spent)}
+ if(j.usage){spent+=(+j.usage.cost)||0;LS.set('wxcost',spent);showCost()}
  const im=j.choices&&j.choices[0].message.images;const url=im&&im[0]&&(im[0].image_url&&im[0].image_url.url||im[0].url);if(!url)throw new Error('no picture came back');
  return await shrink(url)}
 const FRIEND=()=>{let o=null,n='';try{o=JSON.parse(localStorage.getItem('ex1.onb')||'null');n=((o&&o.name)||'').trim()||((JSON.parse(localStorage.getItem('nh.p')||'null')||{}).name||'').trim()}catch(e){}
@@ -123,5 +124,5 @@ $('mypic').onclick=()=>$('picfile').click();
 $('picfile').onchange=async()=>{const f=$('picfile').files[0];$('picfile').value='';if(!f)return;const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f)});let img;try{img=await shrink(url)}catch(e){$('note').textContent='Could not read that picture.';return}
  const cap=$('in').value.trim();$('in').value='';autosz();H.push({me:1,kind:'photo',img,t:cap,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(cap||' ')};
 $('askpic').onclick=()=>{$('in').value='你在干什么？给我发张照片吧！';send()};
-render();if(!H.length)her('');
+render();showCost();if(!H.length)her('');
 </script></body></html>

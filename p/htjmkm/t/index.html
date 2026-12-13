@@ -965,7 +965,7 @@ $('copy').onclick=()=>{/* only today, compact, so it fits into one paste */const
  const t=JSON.stringify({day:since.slice(0,10),state:{speed:S.speed,n:S.n,queue:S.queue.length},ladder:lad.map(x=>[x.t.slice(11,16),x.id,x.ring,x.first?1:0,x.ok?1:0]),ladderGreen:Object.values(LS.get('ladder',{})).filter(v=>v===2).length,
   log:other.slice(-80),heard:TC.filter(td).slice(-80).map(x=>[x.t.slice(11,19),x.target,...x.r.map(r=>(r.t||r.err||'').slice(0,24))]),struggles:STRUG.filter(td),reports:REPORTS.filter(td),words:WORDS.filter(x=>x.d>=since.slice(0,10)).map(x=>x.w),h4:H4,cost:{min:Math.round(COST.ms/60000),or:+COST.or.toFixed(4),el:Math.round(COST.el),saved:Math.round(COST.saved||0)}});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
 $('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
-$('asrinfo').textContent=ownOR()?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'Listening with Qwen ('+ASRM.join(', then ')+') through the guest server (no key needed).';
+$('asrinfo').textContent=ownOR()?'Listening with Qwen ('+ASRM.join(', then ')+'), with your own OpenRouter key '+ownOR().slice(0,12)+'…'+ownOR().slice(-3)+' (saved in the trainer). Its spending shows on the OpenRouter account this key belongs to.':'Listening with Qwen ('+ASRM.join(', then ')+') through the guest server (no key needed).';
 meter();st('Ready · headphones on · ▶ Start');$('go').disabled=false;
 })();
 </script></body></html>
