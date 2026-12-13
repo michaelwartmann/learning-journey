@@ -375,7 +375,9 @@ function micTouch(){clearTimeout(micIdle);micIdle=setTimeout(micOff,180000)}
 document.addEventListener('visibilitychange',()=>{clearTimeout(micHide);if(document.hidden)micHide=setTimeout(micOff,20000)});
 window.addEventListener('pagehide',micOff);
 async function mic(){micTouch();if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
- AC=new (window.AudioContext||window.webkitAudioContext)();const s=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=1024;s.connect(an);buf=new Float32Array(an.fftSize)}
+ AC=new (window.AudioContext||window.webkitAudioContext)();const s=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=1024;s.connect(an);buf=new Float32Array(an.fftSize);
+ /* opening the microphone switches the phone (or headset) to call mode for a moment; sound played in that moment is lost while her lips already move. Wait until the switch is done. */
+ await new Promise(r=>setTimeout(r,1000))}
 const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)};
 async function toWav(blob,maxSec){const ab=await blob.arrayBuffer();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(ab);c.close&&c.close();
  const sr=16000,len=Math.ceil(Math.min(b.duration,maxSec||1e9)*sr);const off=new OfflineAudioContext(1,len,sr);const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();const r=await off.startRendering();const d=r.getChannelData(0);
