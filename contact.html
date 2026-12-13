@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Send Michael a message about the learning journey, the tools or 柯乐笛 Kē Lèdí.">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<title>Contact · 一步一步 Step by Step</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:10px 20px 50px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-size:34px;margin:30px 0 6px}
+.sub{color:#444;margin:0 0 22px;font-size:17px;line-height:1.55}
+form{display:flex;flex-direction:column;gap:14px}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:5px}
+label small{font-weight:400;color:#777}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #141414;border-radius:10px;background:#fff;color:#141414}
+textarea{min-height:170px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+button.send{align-self:flex-start;border:0;border-radius:999px;background:#141414;color:#fff;font:inherit;font-size:16px;padding:10px 24px;cursor:pointer}
+button.send[disabled]{opacity:.5;cursor:wait}
+#status{min-height:1.4em;font-size:16px}
+#status.ok{color:#2e6b3c}#status.err{color:#B8322A}
+.note{font-size:14px;color:#777;margin-top:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="zh">一步一步</span> Step by Step</a>
+  <nav>
+    <a href="index.html">The roadmap</a>
+    <a href="journey.html">The journey</a>
+    <a href="resources.html">Resources</a>
+    <a href="song.html">The song</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Contact <span class="zh">联系我</span></h1>
+  <p class="sub">Questions about the tools, the method or 柯乐笛 Kē Lèdí? A teacher who wants to use something in class? Write to me: the message goes straight to my inbox, and I answer in English, German, Dutch or simple Chinese.</p>
+  <form id="f" novalidate>
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Your email <small>so I can answer</small><input name="email" type="email" required autocomplete="email"></label>
+    <label>What is it about?
+      <select name="topic">
+        <option>A question about the tools</option>
+        <option>I teach Chinese</option>
+        <option>I learn Chinese</option>
+        <option>柯乐笛 Kē Lèdí</option>
+        <option>Working together</option>
+        <option>Something else</option>
+      </select>
+    </label>
+    <label>How did you find this site? <small>optional</small><input name="found"></label>
+    <label>Your message<textarea name="message" required></textarea></label>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off">
+    <button class="send" type="submit">Send message</button>
+    <p id="status" role="status"></p>
+  </form>
+  <p class="note">Your name and email are only used to answer you. The message is delivered by the form service Web3Forms; nothing is stored on this site.</p>
+</main>
+<footer style="max-width:980px;margin:30px auto 40px;padding:14px 20px;border-top:1px solid #ddd;font-size:13px;color:#777;line-height:1.5">
+<p>A personal, non-commercial learning journal.</p>
+</footer>
+<script>
+// Web3Forms access key: public by design, it only allows sending mail to Michael's own inbox.
+const ACCESS_KEY = 'WEB3FORMS_ACCESS_KEY';
+const MSG = {
+  en:{sending:'Sending…',ok:'Thank you! Your message is on its way.',err:'Sorry, that did not work. Please try again in a moment.',missing:'Please fill in your name, email and message.'},
+  de:{sending:'Wird gesendet …',ok:'Danke! Deine Nachricht ist unterwegs.',err:'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.',missing:'Bitte Name, E-Mail und Nachricht ausfüllen.'},
+  zh:{sending:'正在发送…',ok:'谢谢！你的消息已经发出去了。',err:'对不起，没有发成功。请等一下再试一次。',missing:'请填写名字、邮箱和消息。'}
+};
+const f=document.getElementById('f'), st=document.getElementById('status');
+const t=k=>(MSG[window.LJ_LANG]||MSG.en)[k];
+f.addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(f.botcheck.checked) return;
+  if(!f.name.value.trim()||!f.email.value.trim()||!f.message.value.trim()){ st.className='err'; st.textContent=t('missing'); return; }
+  const b=f.querySelector('button'); b.disabled=true; st.className=''; st.textContent=t('sending');
+  const data={access_key:ACCESS_KEY, subject:'一步一步 site: '+f.topic.value+' ('+f.name.value.trim()+')', from_name:'一步一步 Step by Step',
+    name:f.name.value.trim(), email:f.email.value.trim(), topic:f.topic.value, found:f.found.value.trim(), message:f.message.value.trim(),
+    language:window.LJ_LANG||'en', page:document.referrer||'', botcheck:false};
+  try{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(j.success){ st.className='ok'; st.textContent=t('ok'); f.reset(); }
+    else throw new Error(j.message);
+  }catch(err){ st.className='err'; st.textContent=t('err'); }
+  b.disabled=false;
+});
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>

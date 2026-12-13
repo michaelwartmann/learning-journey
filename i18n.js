@@ -15,7 +15,8 @@
     'index.html':{de:'Die Roadmap',zh:'路线图'},
     'journey.html':{de:'Der Weg',zh:'学习之路'},
     'resources.html':{de:'Material',zh:'学习资源'},
-    'song.html':{de:'Das Lied',zh:'歌'}
+    'song.html':{de:'Das Lied',zh:'歌'},
+    'contact.html':{de:'Kontakt',zh:'联系我'}
   };
   const SEL='h1,h2,h3,h4,p,li,td,th,figcaption,dt,dd,summary,label,button,blockquote,caption,legend,option';
   const norm=t=>t.replace(/\s+/g,' ').trim();
@@ -54,6 +55,19 @@
     });
     document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   }
+  function addContact(){
+    // a way to write to Michael from every page: in the menu and at the bottom
+    const nav=document.querySelector('header.top nav');
+    if(nav && !nav.querySelector('a[href="contact.html"]')){
+      const a=document.createElement('a'); a.href='contact.html'; a.textContent='Contact';
+      if(page==='contact') a.className='on';
+      nav.appendChild(a);
+    }
+    if(!document.querySelector('footer a[href="contact.html"]')){
+      const f=document.querySelector('footer'); const p=document.createElement('p'); p.innerHTML='<a href="contact.html">✉ Contact</a>';
+      if(f) f.appendChild(p);
+    }
+  }
   function addSwitch(){
     const host=document.querySelector('header.top')||document.querySelector('header');
     const box=document.createElement('div'); box.className='langs'; box.setAttribute('role','group'); box.setAttribute('aria-label','Language');
@@ -81,6 +95,7 @@
   }
   window.LJ_I18N={apply,setLang,get lang(){return lang}};
   async function start(){
+    addContact();
     addSwitch();
     if(lang!=='en') await loadDict();
     apply();

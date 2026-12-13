@@ -1,0 +1,25 @@
+{"de":{
+"Contact 联系我":"Kontakt <span class=\"zh\">联系我</span>",
+"Questions about the tools, the method or 柯乐笛 Kē Lèdí? A teacher who wants to use something in class? Write to me: the message goes straight to my inbox, and I answer in English, German, Dutch or simple Chinese.":"Fragen zu den Werkzeugen, zur Methode oder zu 柯乐笛 Kē Lèdí? Du unterrichtest und willst etwas im Unterricht nutzen? Schreib mir: Die Nachricht landet direkt in meinem Postfach, und ich antworte auf Deutsch, Englisch, Niederländisch oder einfachem Chinesisch.",
+"Your name":"Dein Name<input name=\"name\" required autocomplete=\"name\">",
+"Your email so I can answer":"Deine E-Mail <small>damit ich antworten kann</small><input name=\"email\" type=\"email\" required autocomplete=\"email\">",
+"How did you find this site? optional":"Wie hast du diese Seite gefunden? <small>optional</small><input name=\"found\">",
+"Your message":"Deine Nachricht<textarea name=\"message\" required></textarea>",
+"A question about the tools":"Eine Frage zu den Werkzeugen","I teach Chinese":"Ich unterrichte Chinesisch","I learn Chinese":"Ich lerne Chinesisch","Working together":"Zusammenarbeit","Something else":"Etwas anderes",
+"Send message":"Nachricht senden",
+"Your name and email are only used to answer you. The message is delivered by the form service Web3Forms; nothing is stored on this site.":"Name und E-Mail werden nur für die Antwort benutzt. Die Nachricht wird über den Formulardienst Web3Forms zugestellt; auf dieser Seite wird nichts gespeichert.",
+"A personal, non-commercial learning journal.":"Ein persönliches, nicht-kommerzielles Lerntagebuch.",
+"__title":"Kontakt · 一步一步 Schritt für Schritt","__desc":"Schreib Michael eine Nachricht zum Lernweg, zu den Werkzeugen oder zu 柯乐笛 Kē Lèdí."
+},"zh":{
+"Contact 联系我":"<span class=\"zh\">联系我</span>",
+"Questions about the tools, the method or 柯乐笛 Kē Lèdí? A teacher who wants to use something in class? Write to me: the message goes straight to my inbox, and I answer in English, German, Dutch or simple Chinese.":"对工具、方法或者柯乐笛有问题？你是老师，想在课上用这里的东西？给我写信吧：消息会直接到我的邮箱，我可以用英语、德语、荷兰语或者简单的中文回答。",
+"Your name":"你的名字<input name=\"name\" required autocomplete=\"name\">",
+"Your email so I can answer":"你的邮箱 <small>我好回复你</small><input name=\"email\" type=\"email\" required autocomplete=\"email\">",
+"How did you find this site? optional":"你是怎么找到这个网站的？ <small>可以不填</small><input name=\"found\">",
+"Your message":"你的消息<textarea name=\"message\" required></textarea>",
+"A question about the tools":"关于工具的问题","I teach Chinese":"我教中文","I learn Chinese":"我学中文","Working together":"合作","Something else":"别的事",
+"Send message":"发送",
+"Your name and email are only used to answer you. The message is delivered by the form service Web3Forms; nothing is stored on this site.":"你的名字和邮箱只用来回复你。消息通过表单服务 Web3Forms 发送；这个网站不保存任何东西。",
+"A personal, non-commercial learning journal.":"个人的、非商业的学习日记。",
+"__title":"联系我 · 一步一步","__desc":"给 Michael 写信：关于学习之路、工具或者柯乐笛。"
+}}
