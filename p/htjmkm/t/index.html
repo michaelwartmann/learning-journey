@@ -140,6 +140,19 @@ body.lay2 #lower{display:block}
 header [data-tip]:hover::after{left:auto;right:0}header .modes [data-tip]:hover::after{right:auto;left:0}
 @media (hover:none){[data-tip]:hover::after{display:none}}
 #onb{position:fixed;inset:0;background:#0007;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}#onb .ob{background:#fffdf8;border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 10px 40px #0004}#onb .obq{display:flex;flex-wrap:wrap;gap:8px}#onb .obq button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}#onb .obq button.on{background:#2f5d8a;color:#fff;border-color:#2f5d8a}
+
+.stage>div,.stage .card,#bscroll,#board{min-width:0}
+body.phone .stage,body.lay2 .stage{align-items:stretch!important}body.phone .stage>div,body.lay2 .stage>div{width:100%!important;max-width:100%;box-sizing:border-box;min-width:0}.stage .card{max-width:100%;box-sizing:border-box}
+#foot>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rswipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rswipe::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;line-height:1.45;overflow-wrap:anywhere;max-height:52vh;overflow-y:auto}
+.rcard h4{margin:0 0 6px;font-size:17px}.rcard ul{margin:0;padding-left:20px}.rcard li{margin:3px 0}.rcard p{margin:0}
+.rcard .hint{font-size:12px;color:var(--mut);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:'Noto Serif SC',serif;font-size:20px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fffdf8;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.chip small{font-family:system-ui,sans-serif;font-size:11px;color:var(--acc)}.chip.saved{background:#e8f5e9;border-color:#2e7d32}
+.rdots{display:flex;justify-content:center;gap:7px;margin-top:8px}.rdots i{width:8px;height:8px;border-radius:50%;background:#ddd;cursor:pointer}.rdots i.on{background:var(--acc)}
 </style></head><body><main>
 <header><a class="back" href="../">‹ Trainer</a><h1><b>柯乐笛</b> Kē Lèdí</h1><div class="modes"><button id="m-first">🌱 First</button><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><button id="m-voc">📚 Words</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
 
@@ -179,7 +192,7 @@ header [data-tip]:hover::after{left:auto;right:0}header .modes [data-tip]:hover:
    <label>Sentence length <input type="range" id="len" min="5" max="17" step="1"> <b id="lenv"></b></label></p>
    <p><label>Pattern <select id="frame"><option value="">she chooses</option></select></label>
    <label><input type="checkbox" id="subs"> subtitles for what she says</label> <select id="subl"><option value="zh">中文 + pinyin</option><option value="en">+ English</option><option value="de">+ Deutsch</option></select> <label><input type="checkbox" id="tshort"> short corrections from the start</label> <label><input type="checkbox" id="comicon"> comic 柯乐笛</label></p><p class="sm" id="elbox" style="margin-top:6px"><label><input type="checkbox" id="elon"> live voice: Shan Shan (ElevenLabs, test)</label> <input id="elkey" type="password" placeholder="ElevenLabs API key (stays in this browser)" style="width:15em"> <button id="eltest" type="button">▶ test</button> <span id="elinfo" class="sm"></span> <label><input type="checkbox" id="geston"> gestures</label> <label><input type="checkbox" id="laughon"> she laughs</label> <label><input type="checkbox" id="vidon"> photo: moving head</label> <label><input type="checkbox" id="libon"> photo: filmed mouth</label></p>
-   <p style="font-size:13px">🔊 Her live voice: <input id="livegain" type="range" min="1" max="4" step="0.25" style="vertical-align:middle"> <span id="livegainv"></span> (louder if her new sentences sound soft) · ✋ I end my turn with a tap: <select id="tapend"><option value="long">long sentences + free answers</option><option value="always">always</option><option value="never">never (she decides)</option></select> · <label><input type="checkbox" id="boost"> use the volume boost</label> <span style="color:#6f675b">(switch off in the car / with Bluetooth if she is silent)</span></p>
+   <p style="font-size:13px">🔊 Her live voice: <input id="livegain" type="range" min="1" max="4" step="0.25" style="vertical-align:middle"> <span id="livegainv"></span> (louder if her new sentences sound soft) · ✋ I end my turn with a tap: <select id="tapend"><option value="long">long sentences + free answers</option><option value="always">always</option><option value="never">never (she decides)</option></select> · <label><input type="checkbox" id="boost"> use the volume boost</label> <label><input type="checkbox" id="haptic"> 📳 vibrate (your turn, right, time up)</label> <span style="color:#6f675b">(switch off in the car / with Bluetooth if she is silent)</span></p>
    <p style="font-size:13px">💶 ElevenLabs plan: <input id="elplan" type="number" step="1" style="width:4em"> € per month for <input id="elcred" type="number" step="1000" style="width:6em"> credits (for the running cost)</p>
    <p id="asrinfo"></p>
    <p>More from her: <button id="mvrap">🎬 本命年 rap (with Michael)</button> <a href="../../../song.html">🎤 karaoke</a></p>
@@ -298,7 +311,7 @@ function frame(now){const dt=Math.min(100,now-lastT);lastT=now;
 requestAnimationFrame(frame);
 const mode=m=>{fw.classList.remove('me','she','think');m&&fw.classList.add(m)};
 const nod=()=>{fw.classList.remove('nod');void fw.offsetWidth;fw.classList.add('nod')};
-const smile=ms=>{smileUntil=performance.now()+ms};
+const smile=ms=>{smileUntil=performance.now()+ms;buzz([12,60,12])};
 
 /* ---------- her voice: recorded sentences with a timing track for the mouth ---------- */
 const SRC={};const auP=new Audio(),auB=new Audio();auP.preservesPitch=auB.preservesPitch=true;let au=auP;let speakTok=0,onChar=null;
@@ -391,7 +404,7 @@ async function asr(b64){const t0=performance.now();const tgt=cmpTarget.startsWit
 let asrBad=0,asrSkipUntil=0,asrModel='',ASRALT='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let cmdResolve=null;   // a button or key ends the listening turn
-function listen(maxMs,pauseMs=1100,fullLen=0,manual=false){if(manual)maxMs=Math.max(maxMs,120000);return new Promise(async res=>{
+function listen(maxMs,pauseMs=1100,fullLen=0,manual=false){buzz(15);if(manual)maxMs=Math.max(maxMs,120000);return new Promise(async res=>{
  let chunks=[],mr=null,r=null,srText='',fin='',done=false;const t0=performance.now();let first=0,last=0,floor=0,nF=0;
  try{mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);mr.start()}catch(e){}
  if(SR){try{r=new SR();r.lang='zh-CN';r.continuous=true;r.interimResults=true;r.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;srText=s;$('heard').innerHTML='<small>…</small> '+esc(s)};r.onerror=()=>{};r.start()}catch(e){r=null}}
@@ -481,7 +494,23 @@ async function sessionReport(mode,hist,turnS){if(!hist.length)return null;
  try{const j=await orJSON([{role:'system',content:'You are an experienced Mandarin teacher writing a short private note after a conversation lesson with Michael (HSK 3, going to China). Reply ONLY with JSON {"summary":"","went_well":[""],"struggles":[""],"next":[""],"next_words":[""]}. English, concrete, short. next = 2 or 3 concrete things the next session should practise (a word, a sentence pattern, a type of question), next_words = up to 5 Chinese words or patterns to bring back.'},
   {role:'user',content:`Topic: ${mode}\nConversation:\n${hist.map(h=>(h.who==='me'?'Michael: ':'Kē Lèdí: ')+h.t).join('\n')}\n\nDifficulties noted during the chat:\n${turnS.join('\n')||'(none)'}`}],'qwen/qwen3.8-flash');
   j.d=new Date().toISOString().slice(0,16);j.mode=mode;REPORTS.push(j);LS.set('reports',REPORTS.slice(-60));return j}catch(e){return null}}
-function showReport(j){if(!j)return;$('board').innerHTML=`<div style="font-size:15px;line-height:1.5"><b>📋 What today showed</b><br>${esc(j.summary||'')}<br>${(j.went_well||[]).length?'✅ '+j.went_well.map(esc).join(' · ')+'<br>':''}${(j.struggles||[]).length?'🧗 '+j.struggles.map(esc).join(' · ')+'<br>':''}${(j.next||[]).length?'➡️ <b>Next time:</b> '+j.next.map(esc).join(' · '):''}${(j.next_words||[]).length?'<br>🔁 '+j.next_words.map(esc).join('、'):''}</div>`}
+function showReport(j){if(!j)return;const L=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+ const cards=[[`📋 What today showed`,`<p>${esc(j.summary||'')}</p>`]];
+ if((j.went_well||[]).length)cards.push([`✅ Went well`,`<ul>${L(j.went_well)}</ul>`]);
+ if((j.struggles||[]).length)cards.push([`🧗 Hard today`,`<ul>${L(j.struggles)}</ul>`]);
+ if((j.next||[]).length)cards.push([`➡️ Next time`,`<ul>${L(j.next)}</ul>`]);
+ if((j.next_words||[]).length)cards.push([`🔁 Words`,`<div class="chips">${j.next_words.map(w=>`<button class="chip" data-w="${esc(w)}">${esc(w)}<small>${esc(window.pinyinPro?pinyinPro.pinyin(w):'')}</small></button>`).join('')}</div><p class="hint">tap = hear · hold = save to 📚 Words</p>`]);
+ cards.push([`💶 Cost`,`<div id="rcost" style="font-size:14px"></div>`]);
+ $('board').innerHTML=`<div class="rswipe">${cards.map(c=>`<section class="rcard"><h4>${c[0]}</h4>${c[1]}</section>`).join('')}</div><div class="rdots">${cards.map((c,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+ const sw=$('board').querySelector('.rswipe'),dots=[...$('board').querySelectorAll('.rdots i')];
+ sw.addEventListener('scroll',()=>{const k=Math.round(sw.scrollLeft/sw.clientWidth);dots.forEach((d,i)=>d.classList.toggle('on',i===k))},{passive:true});
+ dots.forEach((d,i)=>d.onclick=()=>sw.scrollTo({left:i*sw.clientWidth,behavior:'smooth'}));
+ sw.querySelectorAll('.chip').forEach(b=>{let t=null,long=false;const w=b.dataset.w;
+  b.addEventListener('pointerdown',()=>{long=false;t=setTimeout(()=>{long=true;saveWord(w,'',(j.summary||''));b.classList.add('saved');buzz(30);st('📚 saved: '+w)},550)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
+  b.addEventListener('click',()=>{if(!long){buzz(10);sayLive(w)}})});
+ buzz([12,60,12]);costShow()}
+function buzz(p){try{if(LS.get('haptic',true)&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 /* ---------- 📥 words that came up in conversation → Anki ----------
    Every word I needed in a chat is kept on this device with the sentence it came in. The button gives a file Anki imports
    (Hanzi, pinyin, English, example; tab-separated). Words already exported are marked, so the next file has only new ones.
@@ -522,7 +551,7 @@ async function examPics(set){const sc=(await loadExam()).pics.filter(x=>x.set===
   for(let k=3;k>0&&!STOP;k--){$('ptxt').textContent='👀 look · '+k;st('👀 look · start in '+k);await new Promise(z=>setTimeout(z,1000))}if(STOP)break;
   beep();const t0=performance.now();st('🎤 15 s · speak · ✔ when done');
   const tick=setInterval(()=>{const e=(performance.now()-t0)/1000;if(!$('pfill')){clearInterval(tick);return}$('pfill').style.width=Math.min(100,e/15*100)+'%';
-   if(e<15){$('ptxt').textContent='🎤 '+Math.ceil(15-e)+' s';$('pfill').style.background=e>11?'#e6a100':'#2e7d32'}else{$('pfill').style.background='#c62828';$('ptxt').style.color='#fff';$('ptxt').textContent='⛔ time · +'+Math.floor(e-15)+' s (not counted)'}},100);
+   if(e<15){$('ptxt').textContent='🎤 '+Math.ceil(15-e)+' s';$('pfill').style.background=e>11?'#e6a100':'#2e7d32'}else{if(!tick.up){tick.up=1;buzz(250)}$('pfill').style.background='#c62828';$('ptxt').style.color='#fff';$('ptxt').textContent='⛔ time · +'+Math.floor(e-15)+' s (not counted)'}},100);
   const r=await hearFree();clearInterval(tick);if(STOP)break;if(r.cmd==='next'){continue}
   let cut=null;if(r.text&&r.blob&&orKey()&&(r.first&&r.speechMs?(r.first+r.speechMs)/1000:99)>15){try{$('heard').innerHTML='<small>✂️ checking what fit into 15 s…</small>';cut=await asr(await toWav(r.blob,15))}catch(e){}}
   const full=r.text;if(cut!==null)r.text=cut;
@@ -577,7 +606,7 @@ function costTick(on){const now=Date.now();if(COST.since){COST.ms+=now-COST.sinc
 setInterval(()=>{if(COST.since)costTick(true)},10000);
 function costShow(){const el=$('costline');if(!el)return;if(RUN||!COST.full){const m0=COST.ms/60000,e0=COST.or*USD2EUR+COST.el*elEur();el.textContent=`💶 ${e0.toFixed(2)} € · ${m0.toFixed(0)} min`;return}const min=COST.ms/60000,eur=COST.or*USD2EUR+COST.el*elEur();const ph=min>2?eur/min*60:null;
  const monEur=CMON.or*USD2EUR+CMON.el*elEur();
- el.innerHTML=`💶 this session ${min.toFixed(0)} min: <b>${eur.toFixed(3)} €</b> (Qwen ${(COST.or*USD2EUR).toFixed(3)} € · ElevenLabs ${Math.round(COST.el)} credits = ${(COST.el*elEur()).toFixed(3)} €${COST.saved?`, ${Math.round(COST.saved)} saved by her memory`:''})${ph!=null?` · pace <b>${ph.toFixed(2)} €/hour</b>, ${Math.round(COST.el/min*60)} credits/hour`:''}<br><small>this month: ${(CMON.ms/3600000).toFixed(1)} h · ${monEur.toFixed(2)} € · ElevenLabs ${Math.round(CMON.el)} of ${LS.get('elcred',40000)} credits</small>`}
+ const H=`💶 this session ${min.toFixed(0)} min: <b>${eur.toFixed(3)} €</b> (Qwen ${(COST.or*USD2EUR).toFixed(3)} € · ElevenLabs ${Math.round(COST.el)} credits = ${(COST.el*elEur()).toFixed(3)} €${COST.saved?`, ${Math.round(COST.saved)} saved by her memory`:''})${ph!=null?` · pace <b>${ph.toFixed(2)} €/hour</b>, ${Math.round(COST.el/min*60)} credits/hour`:''}<br><small>this month: ${(CMON.ms/3600000).toFixed(1)} h · ${monEur.toFixed(2)} € · ElevenLabs ${Math.round(CMON.el)} of ${LS.get('elcred',40000)} credits</small>`;if($('rcost'))$('rcost').innerHTML=H;if(document.body.classList.contains('phone')){el.textContent=`💶 ${eur.toFixed(2)} € · ${min.toFixed(0)} min`}else el.innerHTML=H}
 /* ---------- 💬 Talk: she asks, I answer freely, she reacts ---------- */
 let HSK=null,HSKC=null;
 async function loadHSK(){if(HSK)return;const a=await (await fetch('hsk.json')).json();HSK=new Set(a.concat(['迈克','柯乐笛','德国','中国','北京','上海','成都','汉语','中文','网球','瑜伽','桑拿']));HSKC=new Set(a.join(''));'迈克柯乐笛德瑜伽桑拿'.split('').forEach(c=>HSKC.add(c))}
@@ -910,7 +939,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagNam
 [...new Set(D.p1.map(x=>x.g))].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;$('frame').appendChild(o)});
 $('spd').oninput=()=>{S.speed=+$('spd').value;saveS();meter()};$('len').oninput=()=>{S.len=+$('len').value;saveS();meter()};
 $('help').value=LS.get('thelp','en');$('help').onchange=()=>LS.set('thelp',$('help').value);
-$('tapend').value=TAPEND();$('tapend').onchange=()=>LS.set('tapend',$('tapend').value);$('boost').checked=LS.get('boost',true);$('boost').onchange=()=>LS.set('boost',$('boost').checked);$('livegain').value=liveGain();$('livegainv').textContent=liveGain()+'×';$('livegain').oninput=()=>{LS.set('livegain',+$('livegain').value);$('livegainv').textContent=$('livegain').value+'×'};$('repset').value=LS.get('repset','trainer');$('repset').onchange=()=>LS.set('repset',$('repset').value);$('lsec').value=LS.get('lsec','');$('lsec').onchange=()=>LS.set('lsec',$('lsec').value);$('lshow').checked=LS.get('lshow',false);$('lshow').onchange=()=>LS.set('lshow',$('lshow').checked);$('h4n').value=String(LS.get('h4n',3));$('h4n').onchange=()=>LS.set('h4n',+$('h4n').value);$('taletext').checked=LS.get('taletext',true);$('taletext').onchange=()=>LS.set('taletext',$('taletext').checked);$('reonb').onclick=e=>{e.preventDefault();onboard(true)};let PHOTOF=null;$('chatphoto').onchange=()=>{const f=$('chatphoto').files[0];if(!f)return;PHOTOF=f;const r=new FileReader();r.onload=()=>{$('photothumb').src=r.result;$('photothumb').classList.remove('hide')};r.readAsDataURL(f);st('📷 Photo ready · press ▶')};
+$('tapend').value=TAPEND();$('tapend').onchange=()=>LS.set('tapend',$('tapend').value);$('boost').checked=LS.get('boost',true);$('boost').onchange=()=>LS.set('boost',$('boost').checked);$('haptic').checked=LS.get('haptic',true);$('haptic').onchange=()=>LS.set('haptic',$('haptic').checked);$('livegain').value=liveGain();$('livegainv').textContent=liveGain()+'×';$('livegain').oninput=()=>{LS.set('livegain',+$('livegain').value);$('livegainv').textContent=$('livegain').value+'×'};$('repset').value=LS.get('repset','trainer');$('repset').onchange=()=>LS.set('repset',$('repset').value);$('lsec').value=LS.get('lsec','');$('lsec').onchange=()=>LS.set('lsec',$('lsec').value);$('lshow').checked=LS.get('lshow',false);$('lshow').onchange=()=>LS.set('lshow',$('lshow').checked);$('h4n').value=String(LS.get('h4n',3));$('h4n').onchange=()=>LS.set('h4n',+$('h4n').value);$('taletext').checked=LS.get('taletext',true);$('taletext').onchange=()=>LS.set('taletext',$('taletext').checked);$('reonb').onclick=e=>{e.preventDefault();onboard(true)};let PHOTOF=null;$('chatphoto').onchange=()=>{const f=$('chatphoto').files[0];if(!f)return;PHOTOF=f;const r=new FileReader();r.onload=()=>{$('photothumb').src=r.result;$('photothumb').classList.remove('hide')};r.readAsDataURL(f);st('📷 Photo ready · press ▶')};
 const photoUI=()=>{const v=$('chattopic').value;$('photobox').classList.toggle('hide',v!=='photo');$('talebox').classList.toggle('hide',v!=='tale');$('h4box').classList.toggle('hide',v==='exam')};$('chattopic').addEventListener('change',photoUI);photoUI();
 $('ankibtn').onclick=e=>{e.preventDefault();ankiExport(false)};$('ankiall').onclick=e=>{e.preventDefault();ankiExport(true)};wordsShow();$('elplan').value=LS.get('elplan',6);$('elcred').value=LS.get('elcred',40000);$('elplan').onchange=()=>{LS.set('elplan',+$('elplan').value||6);costShow()};$('elcred').onchange=()=>{LS.set('elcred',+$('elcred').value||40000);costShow()};costShow();$('comicon').checked=LS.get('tface','c')!=='p';$('comicon').onchange=()=>{LS.set('tface',$('comicon').checked?'c':'p');location.reload()};$('elon').checked=LS.get('elon',false);$('elon').onchange=()=>LS.set('elon',$('elon').checked);$('elkey').value=LS.get('elkey','')?'••••••••':'';$('elkey').onchange=()=>{const v=$('elkey').value.trim();if(v&&!/^•+$/.test(v))LS.set('elkey',v);$('elkey').value=LS.get('elkey','')?'••••••••':''};$('eltest').onclick=async()=>{if(!LS.get('elkey','')){$('elinfo').textContent='paste the key first';return}const s=['很好！你说得很清楚。','我们再来一次，好不好？','你今天学得真快，牛！','没关系，慢慢来。','你周末喜欢做什么？'][Math.floor(Math.random()*5)];try{const n=await liveEL(s);await speak(n,1)}catch(e){$('elinfo').textContent=e.message}};$('laughon').checked=LS.get('tlaugh',true);$('laughon').onchange=()=>LS.set('tlaugh',$('laughon').checked);$('geston').checked=LS.get('tgest',true);$('geston').onchange=()=>LS.set('tgest',$('geston').checked);
 $('libon').checked=LS.get('tlib',true);$('libon').onchange=()=>{LS.set('tlib',$('libon').checked);location.reload()};
