@@ -39,7 +39,7 @@ ol{padding-left:22px;line-height:1.6;font-size:17px}
 <main class="wrap">
   <h1>柯乐笛 on your phone</h1>
   <p class="sub">Speak Chinese with 柯乐笛 Kē Lèdí, wherever you are. She is free, needs no account and no app store: you put her on your home screen straight from the browser.</p>
-  <div class="kickbox"><video id="kick" src="media/keledi/kick.mp4" poster="media/keledi/kick-start.jpg" data-end="media/keledi/kick-end.jpg" data-sound="nihao/v/name.mp4" muted playsinline preload="auto" aria-label="柯乐笛 kicks her name 柯 乐 笛 into place"></video><button id="kickagain" class="hide">▶ again, with sound</button></div>
+  <div class="kickbox"><video id="kick" src="media/keledi/kick.mp4" poster="media/keledi/kick-start.jpg" data-end="media/keledi/kick-end.jpg" data-sound="nihao/v/name.mp4" muted playsinline preload="auto" aria-label="柯乐笛 kicks her name 柯 乐 笛 into place"></video><button id="kickagain" class="hide">▶ again, softly with sound</button></div>
   <div class="hero">
     <img class="qr" src="img/keledi-app-qr.svg" alt="QR code that opens 柯乐笛's classroom">
     <div>
@@ -77,7 +77,7 @@ ol{padding-left:22px;line-height:1.6;font-size:17px}
 (function(){const v=document.getElementById('kick'),b=document.getElementById('kickagain');if(!v)return;
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(still){v.poster=v.dataset.end}else{v.muted=true;v.play().catch(()=>{v.poster=v.dataset.end})}
- const again=()=>{v.src=v.dataset.sound;v.muted=false;v.currentTime=0;v.play().catch(()=>{});b.classList.add('hide')};
+ const again=()=>{v.src=v.dataset.sound;v.muted=false;v.volume=.25;v.currentTime=0;v.play().catch(()=>{});b.classList.add('hide')};
  v.addEventListener('click',again);b.addEventListener('click',again);v.addEventListener('ended',()=>b.classList.remove('hide'));
  if(still)b.classList.remove('hide')})();
 </script>

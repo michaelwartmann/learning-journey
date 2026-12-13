@@ -863,7 +863,7 @@ document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closes
 
 /* 柯乐笛's signature: the name kick. First visit: plays once in her face box (muted). Tap her name = again with sound. Rewards: the 笛 kick. */
 const KM='../../../media/keledi/';
-function kickIn(src,sound,dur){const fw=$('board').closest('.card');if(!fw||fw.querySelector('video.kick'))return;if(getComputedStyle(fw).position==='static')fw.style.position='relative';const v=document.createElement('video');v.className='kick';v.src=src;v.playsInline=true;v.muted=!sound;v.setAttribute('playsinline','');
+function kickIn(src,sound,dur){const fw=$('board').closest('.card');if(!fw||fw.querySelector('video.kick'))return;if(getComputedStyle(fw).position==='static')fw.style.position='relative';const v=document.createElement('video');v.className='kick';v.src=src;v.playsInline=true;v.muted=!sound;v.volume=.25;v.setAttribute('playsinline','');
  v.style.cssText='position:absolute;left:0;right:0;top:0;width:100%;max-height:100%;aspect-ratio:16/9;object-fit:cover;z-index:6;background:#111;border-radius:12px;transition:opacity .5s;cursor:pointer';
  const end=()=>{v.style.opacity=0;setTimeout(()=>v.remove(),500)};v.onended=()=>setTimeout(end,sound?900:1400);v.onclick=end;fw.appendChild(v);v.play().catch(end);if(dur)setTimeout(end,dur)}
 function kickReward(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;kickIn(KM+'kick-di.mp4',false);buzz([20,40,20,40,60])}
