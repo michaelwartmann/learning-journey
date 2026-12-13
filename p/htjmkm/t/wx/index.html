@@ -30,7 +30,7 @@ header small{position:absolute;right:12px;font-weight:400;font-size:12px;color:#
 .pic{max-width:220px;border-radius:6px;display:block;cursor:zoom-in;background:#ddd}.pic.big{max-width:100%;cursor:zoom-out}
 .typing{color:#999;font-size:13px;padding:2px 52px}
 footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f7f7f7;border-top:1px solid #ddd}
-#in{flex:1;min-height:38px;max-height:120px;border:0;border-radius:5px;padding:8px 10px;font-size:16px;resize:none;font-family:inherit;background:#fff}
+#in{flex:1;min-width:0;height:38px;min-height:38px;max-height:120px;overflow-y:hidden;line-height:22px;border:0;border-radius:5px;padding:8px 10px;font-size:16px;resize:none;font-family:inherit;background:#fff}
 #send{background:#07c160;color:#fff;border:0;border-radius:5px;padding:0 14px;height:38px;font-size:15px}
 #askpic{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:16px}
 #help{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:14px;color:#555}
@@ -41,7 +41,7 @@ footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env
 <div id="list"></div>
 <div class="typing" id="typing" hidden>对方正在输入…</div>
 <div id="note"></div>
-<footer><button id="help" title="Say it in English: she gives you the Chinese">EN→中</button><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息… (Chinese, or English in [brackets])"></textarea><button id="send">发送</button></footer>
+<footer><button id="help" title="Stuck? Tap, then type English in [brackets]: she gives you the Chinese">EN→中</button><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息…"></textarea><button id="send">发送</button></footer>
 </div>
 <script>
 /* 柯乐笛 on "WeChat": a simulated chat. She writes short messages at HSK 3–4, sometimes sends a song or a tiny story,
@@ -110,7 +110,7 @@ async function her(userText){$('typing').hidden=false;$('note').textContent='';
  $('typing').hidden=true;render()}
 async function send(){const v=$('in').value.trim();if(!v)return;$('in').value='';autosz();H.push({me:1,t:v,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(v)}
 $('send').onclick=send;$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-const autosz=()=>{const t=$('in');t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'};$('in').oninput=autosz;
+const autosz=()=>{const t=$('in');t.style.height='38px';if(t.value){t.style.height=Math.min(120,t.scrollHeight)+'px'}t.style.overflowY=t.scrollHeight>120?'auto':'hidden'};$('in').oninput=autosz;
 $('help').onclick=()=>{const t=$('in');if(!t.value.startsWith('['))t.value='['+t.value+(t.value?'':'')+']';t.focus();t.setSelectionRange(1,t.value.length-1)};
 $('askpic').onclick=()=>{$('in').value='你在干什么？给我发张照片吧！';send()};
 render();if(!H.length)her('');
