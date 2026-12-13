@@ -104,7 +104,7 @@ const PYX={ma1:'mā',ma2:'má',ma3:'mǎ',ma4:'mà',twister:'sì shì sì, shí s
 const TRX={ma1:['Mama','mum'],ma2:['Hanf','hemp'],ma3:['Pferd','horse'],ma4:['schimpfen','to scold'],twister:['Vier ist vier, zehn ist zehn','Four is four, ten is ten'],wo:['ich','I'],jiao:['heißen','to be called'],wojiao:['Ich heiße …','My name is …'],ni:['du','you'],sui:['Jahre alt','years old'],shi:['bin · ist','am · is'],ren:['Mensch','person'],nihao:['Hallo','hello'],kld:['Ich heiße Kē Lèdí','My name is Kē Lèdí'],nijiao:['Wie heißt du?','What’s your name?'],jisui:['Wie alt bist du?','How old are you?'],duoda:['Wie alt bist du?','How old are you?'],naguo:['Aus welchem Land kommst du?','Which country are you from?'],liu:['Super gemacht!','Well done!'],xiexie:['Danke','Thank you'],bukeqi:['Gern geschehen','You’re welcome'],zaijian:['Auf Wiedersehen','Goodbye']};
 
 /* ---------- gate: password word, language, returning student ---------- */
-let unlocked=LS.get('ok',false);try{const q=new URLSearchParams(location.search);if(q.get('from')==='keledi'){LS.set('done1',false)}}catch(e){}
+let unlocked=true;/* open for everyone since 13 Dec 2026; old #666 links still work */try{const q=new URLSearchParams(location.search);if(q.get('from')==='keledi'){LS.set('done1',false)}}catch(e){}
 if(!unlocked&&await sha(decodeURIComponent(location.hash.slice(1)))===PWH){unlocked=true;LS.set('ok',true)}
 if(location.hash){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const backURL=LS.get('back','');
