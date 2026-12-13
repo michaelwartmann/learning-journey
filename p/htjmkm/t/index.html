@@ -898,7 +898,7 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  return change}
 async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
- AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}await new Promise(r=>setTimeout(r,700))}await say('hello');await gPlay('hello');
+ AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}/* while the sound output wakes up she greets without words: a wave or the fist-and-palm salute, then speaks */if(gesture('hello'))await gDone();else await new Promise(r=>setTimeout(r,700))}await say('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  if(MODE==='voc'){await vocLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='exam'){const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]});STOP=true}
