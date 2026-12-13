@@ -322,8 +322,8 @@ async function say(k,rate){$('say').innerHTML=subline(k);await speak('ph_'+k,rat
 const pickOf=a=>a[Math.floor(Math.random()*a.length)];
 const HELP=()=>$('help').value;
 let CUR=null;const SHOW=LS.get('tshow',{hz:false,py:false,en:false,de:false});const TRC=LS.get('ttr',{});
-async function translate(h){if(TRC[h])return TRC[h];if(!LS.get('orkey',''))return {en:'',de:'(needs the OpenRouter key)'};
- const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+LS.get('orkey',''),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
+async function translate(h){if(TRC[h])return TRC[h];
+ const r=await fetch(ORU('chat/completions'),{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',reasoning:{enabled:false},temperature:.2,max_tokens:200,response_format:{type:'json_object'},messages:[{role:'user',content:'Translate this Chinese sentence naturally. Reply only with JSON {"en":"...","de":"..."}.\n'+h}]})});
  const j=await r.json();addOR(j,j.usage?(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7):0);const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
 async function peek(){document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));const el=$('peek');
  /* if the board already shows this sentence (e.g. her "better" version with pinyin), don't repeat characters and pinyin; only add the translation */
@@ -365,9 +365,9 @@ async function toWav(blob,maxSec){const ab=await blob.arrayBuffer();const c=new 
  for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
  const u8=new Uint8Array(out.buffer);let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 const ASRM=['qwen/qwen-audio-3.1-asr-flash','qwen/qwen3-asr-0.6b'];
-async function asr1(b64,model){const key=LS.get('orkey','');
+async function asr1(b64,model){const key=orKey();
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
- const res=await fetch('https://openrouter.ai/api/v1/audio/transcriptions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'HSK3 speaking trainer'},
+ const res=await fetch(ORU('audio/transcriptions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'HSK3 speaking trainer'},
   body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);const sec=b64.length*.75/32000;addOR(j,sec*(model.includes('0.6b')?3.33e-6:25*1.5e-7));return (j.text||'').trim()}
 /* both recognisers hear every answer at once: the first in the list decides, the other is the backup, and both results are kept so they can be compared on MY voice */
 let TC=LS.get('tcmp',[]),cmpTarget='';
@@ -415,7 +415,7 @@ async function hear(words,durMs){
  const r=await listen(Math.max(6000,durMs*2.2+4000),nSyl>=12?1800:nSyl>=9?1400:1100,nSyl,man);tapHint(false);mode('think');
  if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};
  let text=r.srText,src='browser';const target=words.map(w=>w[0]).join('');cmpTarget=target;
- if(LS.get('orkey','')&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
+ if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
   $('asrinfo').textContent='Qwen did not answer ('+(slow?'no reply within 7 s':e.message)+'); using the browser\'s recognition'+(asrBad>=2?' for the next 3 minutes.':'.');$('heard').innerHTML='<small>Qwen is slow right now, using the browser…</small>'}}
  
  const said=norm(text).join('');
@@ -584,9 +584,12 @@ async function loadHSK(){if(HSK)return;const a=await (await fetch('hsk.json')).j
 /* words in her reply that are outside the HSK 1–3 list: longest match first; a single character passes if it occurs in any listed word */
 function outside(text){const bad=[];for(const run of String(text).match(/[\u4e00-\u9fff]+/g)||[]){let i=0;while(i<run.length){let L=Math.min(4,run.length-i),hit=0;for(;L>1;L--)if(HSK.has(run.slice(i,i+L))){hit=L;break}
   if(hit){i+=hit;continue}if(!HSK.has(run[i])&&!HSKC.has(run[i]))bad.push(run[i]);i++}}return [...new Set(bad)]}
-const orKey=()=>LS.get('orkey','');
+/* guest mode: without an own key, her OpenRouter and ElevenLabs calls go through Michael's small key server (keys never reach the browser) */
+const ownOR=()=>LS.get('orkey',''),orKey=()=>ownOR()||'guest';
+const GUESTAPI='https://keledi-proxy.vercel.app/api/';
+const ORU=p=>ownOR()?'https://openrouter.ai/api/v1/'+p:GUESTAPI+'or?p='+encodeURIComponent(p);
 async function orJSON(messages,model){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),14000);
- const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Ke Ledi teacher'},
+ const r=await fetch(ORU('chat/completions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Ke Ledi teacher'},
   body:JSON.stringify({model,messages,temperature:.6,max_tokens:500,reasoning:{enabled:false},response_format:{type:'json_object'}})});const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);addOR(j,j.usage?(j.usage.prompt_tokens*2.2e-7+j.usage.completion_tokens*8.8e-7):0);
  const t=j.choices[0].message.content;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
 const TEACHER=()=>`You are 柯乐笛 (Kē Lèdí), a warm, playful Mandarin teacher on a video call with Michael (迈克), a German learner at HSK 3. You asked him a question and he answered by voice. You get the speech-recognition text of his answer; it has no reliable punctuation and may contain recognition errors.
@@ -604,8 +607,8 @@ async function think(question,answer,ref){const msgs=[{role:'system',content:TEA
 /* her live voice (Qwen TTS through OpenRouter); the mouth is timed from the loudness of the audio and the pinyin of each character */
 const VIS=py=>{const o=[];if(/^[bpm]/.test(py))o.push('M');else if(/^f/.test(py))o.push('F');else if(/^([zcs]h|r)/.test(py))o.push('SH');else if(/^[dtnl]/.test(py))o.push('L');else if(/^[zcsjqx]/.test(py))o.push('C');const m={a:'A',o:'O',e:'E',i:'I',u:'U',v:'U',ü:'U'};for(const c of py){if(m[c]&&o[o.length-1]!==m[c])o.push(m[c])}return o.length?o:['E']};
 let liveN=0;const liveCache={};
-async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];if(LS.get('elon',false)&&LS.get('elkey',''))return liveCache[key]=await liveEL(text);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
- const r=await fetch('https://openrouter.ai/api/v1/audio/speech',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen-audio-3.1-tts-flash',input:text,voice:LS.get('tvoice','longanhuan_v3.1'),response_format:'mp3',speed})});
+async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])return liveCache[key];if(LS.get('elon',false))return liveCache[key]=await liveEL(text);const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+ const r=await fetch(ORU('audio/speech'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen-audio-3.1-tts-flash',input:text,voice:LS.get('tvoice','longanhuan_v3.1'),response_format:'mp3',speed})});
  clearTimeout(to);if(!r.ok)throw new Error('voice: '+r.status);addOR(null,text.length*2*2.3e-7+text.length/4*25*1.87e-6);const blob=await r.blob();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(await blob.arrayBuffer());c.close&&c.close();
  const d=b.getChannelData(0),hop=Math.round(b.sampleRate*.02),env=[];for(let i=0;i+hop<=d.length;i+=hop){let q=0;for(let k=i;k<i+hop;k++)q+=d[k]*d[k];env.push(Math.sqrt(q/hop))}
  const th=Math.max(...env)*.08,voiced=env.map(v=>v>th);const chars=norm(text),n=chars.length,tot=voiced.filter(Boolean).length||1,per=tot/Math.max(1,n);
@@ -620,7 +623,7 @@ async function idbGet(k){const db=await IDB;if(!db)return null;return new Promis
 async function idbPut(k,v){const db=await IDB;if(!db)return;try{db.transaction('el','readwrite').objectStore('el').put(v,k)}catch(e){}}
 async function liveEL(text){const t0=performance.now();const ck=LS.get('elmodel','eleven_flash_v2_5')+'|'+text;let j=await idbGet(ck);const cached=!!j;
  if(!j){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
- const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE+'/with-timestamps?output_format=mp3_44100_128',{method:'POST',signal:ctl.signal,headers:{'xi-api-key':LS.get('elkey',''),'Content-Type':'application/json'},body:JSON.stringify({text,model_id:LS.get('elmodel','eleven_flash_v2_5')})});
+ const r=await fetch((LS.get('elkey','')?'https://api.elevenlabs.io/v1/text-to-speech/'+EL_VOICE+'/with-timestamps?output_format=mp3_44100_128':GUESTAPI+'el?v='+EL_VOICE),{method:'POST',signal:ctl.signal,headers:{'xi-api-key':LS.get('elkey',''),'Content-Type':'application/json'},body:JSON.stringify({text,model_id:LS.get('elmodel','eleven_flash_v2_5')})});
  clearTimeout(to);if(!r.ok)throw new Error('ElevenLabs '+r.status+' '+(await r.text()).slice(0,120));j=await r.json();addEL(text.length);idbPut(ck,{audio_base64:j.audio_base64,alignment:j.alignment,normalized_alignment:j.normalized_alignment})}
  const ms=Math.round(performance.now()-t0);if(cached)COST.saved=(COST.saved||0)+text.length*.5;
  const bin=Uint8Array.from(atob(j.audio_base64),c=>c.charCodeAt(0));const blob=new Blob([bin],{type:'audio/mpeg'});
@@ -713,7 +716,7 @@ async function drill(text,label){const words=norm(text).map(c=>[c,'']);let rep=n
 /* a photo of my own: a vision model describes it once, in plain words, so she can talk about it. The photo goes only to that model. */
 async function describePhoto(file){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
  for(const model of ['qwen/qwen3-vl-235b-a22b-instruct','qwen/qwen2.5-vl-72b-instruct','google/gemini-2.5-flash']){try{
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model,max_tokens:300,messages:[{role:'user',content:[{type:'text',text:'Describe this photo factually in 3-5 English sentences: place, people, what they do, objects, mood. No guesses about identities.'},{type:'image_url',image_url:{url:b64}}]}]})});
+  const r=await fetch(ORU('chat/completions'),{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model,max_tokens:300,messages:[{role:'user',content:[{type:'text',text:'Describe this photo factually in 3-5 English sentences: place, people, what they do, objects, mood. No guesses about identities.'},{type:'image_url',image_url:{url:b64}}]}]})});
   const j=await r.json();if(r.ok&&j.choices){addOR(j,j.usage?(j.usage.prompt_tokens*8e-7+j.usage.completion_tokens*2e-6):.002);}if(r.ok&&j.choices)return {desc:j.choices[0].message.content,url:b64}}catch(e){}}
  throw new Error('no vision model answered')}
 async function chatLoop(mode){await loadHSK();if(mode==='exam'||mode==='exam2')return examPics(mode==='exam2'?2:1);const t0=Date.now();let ctx='',pic='',scene=null;
@@ -918,7 +921,7 @@ $('copy').onclick=()=>{/* only today, compact, so it fits into one paste */const
  const t=JSON.stringify({day:since.slice(0,10),state:{speed:S.speed,n:S.n,queue:S.queue.length},ladder:lad.map(x=>[x.t.slice(11,16),x.id,x.ring,x.first?1:0,x.ok?1:0]),ladderGreen:Object.values(LS.get('ladder',{})).filter(v=>v===2).length,
   log:other.slice(-80),heard:TC.filter(td).slice(-80).map(x=>[x.t.slice(11,19),x.target,...x.r.map(r=>(r.t||r.err||'').slice(0,24))]),struggles:STRUG.filter(td),reports:REPORTS.filter(td),words:WORDS.filter(x=>x.d>=since.slice(0,10)).map(x=>x.w),h4:H4,cost:{min:Math.round(COST.ms/60000),or:+COST.or.toFixed(4),el:Math.round(COST.el),saved:Math.round(COST.saved||0)}});$('logbox').value=t;$('logbox').classList.remove('hide');$('logbox').select();navigator.clipboard&&navigator.clipboard.writeText(t)};
 $('reset').onclick=()=>{if($('reset').dataset.sure){localStorage.removeItem('ex1.teach');location.reload()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to really reset'}};
-$('asrinfo').textContent=LS.get('orkey','')?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'No OpenRouter key saved in the trainer (📊 Log tab): using the browser\'s own recognition.';
+$('asrinfo').textContent=ownOR()?'Listening with Qwen ('+ASRM.join(', then ')+'), key from the trainer.':'Listening with Qwen ('+ASRM.join(', then ')+') through the guest server (no key needed).';
 meter();st('Ready · headphones on · ▶ Start');$('go').disabled=false;
 })();
 </script></body></html>
