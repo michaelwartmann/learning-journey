@@ -316,7 +316,7 @@ const smile=ms=>{smileUntil=performance.now()+ms;buzz([12,60,12])};
 /* ---------- her voice: recorded sentences with a timing track for the mouth ---------- */
 const SRC={};const auP=new Audio(),auB=new Audio();auP.preservesPitch=auB.preservesPitch=true;let au=auP;let speakTok=0,onChar=null;
 /* her voice goes through a gain + limiter, so the live (ElevenLabs) sentences can be lifted to the loudness of her recorded clips without clipping */
-let OUT=null;function outInit(){if(OUT)return OUT;try{const c=new (window.AudioContext||window.webkitAudioContext)();const src=c.createMediaElementSource(auB);const g=c.createGain();const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;src.connect(g);g.connect(lim);lim.connect(c.destination);OUT={c,g}}catch(e){OUT={c:null,g:null}}return OUT}
+let OUT=null;function outInit(){if(OUT)return OUT;try{const c=new (window.AudioContext||window.webkitAudioContext)();const src=c.createMediaElementSource(auB);const g=c.createGain();const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;src.connect(g);g.connect(lim);lim.connect(c.destination);/* keep the sound output awake: Bluetooth headsets and some phones switch the speaker off in silence and cut the first second of her next sentence. A 25 Hz tone at -66 dB is inaudible but keeps it on. */try{const ka=c.createOscillator(),kg=c.createGain();ka.frequency.value=25;kg.gain.value=.0005;ka.connect(kg);kg.connect(c.destination);ka.start()}catch(e){}OUT={c,g}}catch(e){OUT={c:null,g:null}}return OUT}
 const liveGain=()=>+LS.get('livegain',2);
 let speakRes=null;
 function speak(name,rate){return new Promise(res=>{const tr=T.tr[name];const tok=++speakTok;if(speakRes){const r0=speakRes;speakRes=null;r0()}if(!tr){res();return}speakRes=res;
@@ -898,7 +898,7 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
  return change}
 async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
- AC.resume();await say('hello');await gPlay('hello');
+ AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}await new Promise(r=>setTimeout(r,700))}await say('hello');await gPlay('hello');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  if(MODE==='voc'){await vocLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='exam'){const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]});STOP=true}
