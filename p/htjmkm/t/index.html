@@ -368,7 +368,13 @@ async function coach(words,ok){const miss=[...new Set(words.filter((w,i)=>!ok[i]
 
 /* ---------- my voice: record, find where I stop, recognise ---------- */
 let stream=null,AC=null,an=null,buf=null;
-async function mic(){if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+/* give the microphone back to the phone/computer when she is not listening: 3 minutes after the last use, or 20 s after the page goes to the background */
+let micIdle=null,micHide=null;
+function micOff(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{AC&&AC.close()}catch(e){}stream=null;AC=null;an=null}
+function micTouch(){clearTimeout(micIdle);micIdle=setTimeout(micOff,180000)}
+document.addEventListener('visibilitychange',()=>{clearTimeout(micHide);if(document.hidden)micHide=setTimeout(micOff,20000)});
+window.addEventListener('pagehide',micOff);
+async function mic(){micTouch();if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
  AC=new (window.AudioContext||window.webkitAudioContext)();const s=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=1024;s.connect(an);buf=new Float32Array(an.fftSize)}
 const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)};
 async function toWav(blob,maxSec){const ab=await blob.arrayBuffer();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(ab);c.close&&c.close();
