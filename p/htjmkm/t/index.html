@@ -219,7 +219,8 @@ const SB='https://tsftpaktnqgrowzwptqg.supabase.co/rest/v1/rpc/',SBK='sb_publish
 try{const u=new URL(location.href);const c=u.searchParams.get('sync');if(c&&c.length>=24){LS.set('sync',c);u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names'];
 async function sbRpc(fn,body,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||5000);try{const r=await fetch(SB+fn,{method:'POST',signal:ctl.signal,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return await r.json()}finally{clearTimeout(to)}}
-function syncMerge(k,a,b){if(b==null)return a;if(a==null)return b;
+const BADNOTE=x=>!!(x&&typeof x.d==='string'&&x.d.startsWith('2026-12-14T18:')&&x.mode==='hobby');
+function syncMerge(k,a,b){if((k==='struggles'||k==='reports')){if(Array.isArray(a))a=a.filter(x=>!BADNOTE(x));if(Array.isArray(b))b=b.filter(x=>!BADNOTE(x))}if(b==null)return a;if(a==null)return b;
  if(k==='words'){const m=new Map();for(const x of [...a,...b]){if(!x||!x.w)continue;const o=m.get(x.w);if(!o){m.set(x.w,x);continue}const sx=(x.seen||0),so=(o.seen||0);if(sx>so||(sx===so&&String(x.due||'')>String(o.due||'')))m.set(x.w,x)}return [...m.values()]}
  if(k==='struggles'||k==='reports'){const m=new Map();for(const x of [...a,...b]){if(x)m.set((x.d||'')+'|'+(x.q||x.summary||''),x)}return [...m.values()].sort((x,y)=>String(x.d||'')<String(y.d||'')?-1:1).slice(-300)}
  if(Array.isArray(a)&&Array.isArray(b))return [...new Set([...a,...b])];
@@ -228,6 +229,7 @@ function syncMerge(k,a,b){if(b==null)return a;if(a==null)return b;
 function syncLocal(){const d={};for(const k of SYNCK){const v=LS.get(k,null);if(v!=null)d[k]=v}return d}
 async function syncPull(ms){const c=LS.get('sync','');if(!c)return false;const r=await sbRpc('keledi_pull',{p_code:c},ms);if(r&&r.data){for(const k of SYNCK){const m=syncMerge(k,LS.get(k,null),r.data[k]);if(m!=null)LS.set(k,m)}}return r}
 let syncBusy=false;async function syncPush(){const c=LS.get('sync','');if(!c||syncBusy)return;syncBusy=true;try{await syncPull(6000);await sbRpc('keledi_push',{p_code:c,p_data:syncLocal()},8000);LS.set('synct',Date.now());if(typeof syncShow==='function')syncShow()}catch(e){if(typeof syncShow==='function')syncShow(e.message)}finally{syncBusy=false}}
+for(const k of ['struggles','reports']){const v=LS.get(k,null);if(Array.isArray(v)&&v.some(BADNOTE))LS.set(k,v.filter(x=>!BADNOTE(x)))}
 if(LS.get('sync','')){try{await syncPull(2500);LS.set('synct',Date.now())}catch(e){}}
 /* ---------- unlock the trainer's sentence data with the key saved by the trainer ---------- */
 let D,T,F,FD;
