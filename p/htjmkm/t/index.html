@@ -217,11 +217,12 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
    every list is a union and every progress value takes the higher one, so two devices can never overwrite each other. ---------- */
 const SB='https://tsftpaktnqgrowzwptqg.supabase.co/rest/v1/rpc/',SBK='sb_publishable_mGFc8KNU23-m4AGxsTuIkQ_sH2ZqdIU';
 try{const u=new URL(location.href);const c=u.searchParams.get('sync');if(c&&c.length>=24){LS.set('sync',c);u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
-const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4'];
+const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names'];
 async function sbRpc(fn,body,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||5000);try{const r=await fetch(SB+fn,{method:'POST',signal:ctl.signal,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return await r.json()}finally{clearTimeout(to)}}
 function syncMerge(k,a,b){if(b==null)return a;if(a==null)return b;
  if(k==='words'){const m=new Map();for(const x of [...a,...b]){if(!x||!x.w)continue;const o=m.get(x.w);if(!o){m.set(x.w,x);continue}const sx=(x.seen||0),so=(o.seen||0);if(sx>so||(sx===so&&String(x.due||'')>String(o.due||'')))m.set(x.w,x)}return [...m.values()]}
  if(k==='struggles'||k==='reports'){const m=new Map();for(const x of [...a,...b]){if(x)m.set((x.d||'')+'|'+(x.q||x.summary||''),x)}return [...m.values()].sort((x,y)=>String(x.d||'')<String(y.d||'')?-1:1).slice(-300)}
+ if(Array.isArray(a)&&Array.isArray(b))return [...new Set([...a,...b])];
  if(k==='h4'){const o={...b,...a};for(const w in o){const x=a[w]||{},y=b[w]||{};o[w]={...y,...x,seen:Math.max(x.seen||0,y.seen||0),used:Math.max(x.used||0,y.used||0)}}return o}
  const o={...b,...a};for(const i in o){const x=a[i],y=b[i];o[i]=(typeof x==='number'||typeof y==='number')?Math.max(+x||0,+y||0):(x||y)}return o}
 function syncLocal(){const d={};for(const k of SYNCK){const v=LS.get(k,null);if(v!=null)d[k]=v}return d}
@@ -397,7 +398,7 @@ let stream=null,AC=null,an=null,buf=null;
 let micIdle=null,micHide=null;
 function micOff(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{AC&&AC.close()}catch(e){}stream=null;AC=null;an=null}
 function micTouch(){clearTimeout(micIdle);micIdle=setTimeout(micOff,180000)}
-document.addEventListener('visibilitychange',()=>{clearTimeout(micHide);if(document.hidden)micHide=setTimeout(micOff,20000)});
+let PICKING=0;document.addEventListener('visibilitychange',()=>{clearTimeout(micHide);if(document.hidden&&Date.now()-PICKING>180000)micHide=setTimeout(micOff,20000)});
 window.addEventListener('pagehide',micOff);
 async function mic(){micTouch();if(stream)return;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
  AC=new (window.AudioContext||window.webkitAudioContext)();const s=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=1024;s.connect(an);buf=new Float32Array(an.fftSize);
@@ -702,8 +703,12 @@ async function liveEL(text){const t0=performance.now();const ck=LS.get('elmodel'
 async function sayLive(text,speed){try{const name=await live(text,speed||S.speed);await speak(name,1)}catch(e){$('asrinfo').textContent='Her live voice failed: '+e.message;$('say').innerHTML='<b>'+esc(text)+'</b>';await wait(1800)}}
 function boardFree(text,o={}){const py=window.pinyinPro?pinyinPro.pinyin(text,{type:'array',nonZh:'removed'}):[];let k=0;
  return `<div class="sent">`+[...text].map(c=>/[\u4e00-\u9fff]/.test(c)?`<span class="w ${o.cls||''}"><span class="py">${esc(py[k++]||'')}</span><span class="hz"><span>${esc(c)}</span></span></span>`:'').join('')+'</div>'}
+let LASTQ='';
+async function asrCtx(b64){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);try{const names=LS.get('names',[]);
+ const r=await fetch(ORU('chat/completions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'google/gemini-2.5-flash',max_tokens:200,temperature:0,messages:[{role:'user',content:[{type:'text',text:`Transcribe this recording exactly. The speaker is a learner of Mandarin (about HSK 3) answering his teacher's question: "${LASTQ}". He speaks slowly, with pauses and a foreign accent, and may mix in German or English words and names of people and places${names.length?' (names he has used before: '+names.join(', ')+')':''}. Write the Chinese in simplified characters. Write foreign names and foreign words in Latin letters as they sound. Do not correct his grammar, do not add anything, leave out thinking sounds like 呃 or um. Output only the transcript.`},{type:'input_audio',input_audio:{data:b64,format:'wav'}}]}]})});
+ const j=await r.json();if(!r.ok||!j.choices)return '';addOR(j,.0005);return String(j.choices[0].message.content||'').trim()}catch(e){return ''}finally{clearTimeout(to)}}
 async function hearFree(){const man=TAPEND()!=='never';tapHint(man);const r=await listen(45000,1900,0,man);tapHint(false);mode('think');gWant='think';if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};let text=r.srText,src='browser';cmpTarget='(free answer)';
- if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;if(asrBad>=2)asrSkipUntil=Date.now()+180000}}
+ if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';const wav=await toWav(r.blob);const cp=(LASTQ&&LS.get('labfree',false))?asrCtx(wav):null;text=await asr(wav);src='qwen';asrBad=0;if(cp){const c=await Promise.race([cp,new Promise(z=>setTimeout(()=>z(''),2500))]);if(c&&/[\u4e00-\u9fff]/.test(c)&&c!==text){ASRALT=[text,ASRALT].filter(Boolean).join(' / ');text=c;asrModel='ctx:gemini-2.5-flash'}}}catch(e){asrBad++;if(asrBad>=2)asrSkipUntil=Date.now()+180000}}
  const said=norm(text).join('');if(said.length<=7)for(const [c,re] of CMD)if(re.test(text))return {cmd:c,text};if(!said.length)return {cmd:'none'};return {text,src,speechMs:r.speechMs,syl:said.length,first:r.first,blob:r.blob}}
 /* one exchange: she asks → I answer → she reacts → (better version, I repeat it once) */
 async function exchange(question,ref,showQ){let wrote=showQ,nones=0,rate=S.speed;
@@ -757,7 +762,12 @@ async function makeTale(targets){const tw=targets.map(t=>t.w).join('、');
 async function loadScenes(){if(!SCENES)SCENES=await (await fetch('../../../scripts/speaking-scenes.json')).json();return SCENES}
 const CHATSYS=(ctx,mode,tg)=>`You are 柯乐笛 (Kē Lèdí), a warm, curious, playful young Chinese woman and Mandarin teacher, having a real, slow conversation by voice with ${WHO()}${ISME()?' who is going to travel in China':''}. ${ctx}${FOCUS()}${tg&&tg.length?`\nTODAY'S NEW WORDS (HSK 4): ${tg.map(t=>t.w+' ('+t.e+')').join(', ')}. Use each of them in your own lines early in the chat, naturally and more than once, and gently invite him to use them. When he uses one, react happily. These words are allowed although they are above HSK 3.`:''}
 You get the speech-recognition text of his last turn (no reliable punctuation, may contain recognition errors) and the conversation so far.
-Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[],"struggle":""}
+Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"","done":false,"new":[],"struggle":"","names":[]}
+- FIRST work out what he most plausibly MEANT. Speech recognition often garbles his words, above all names of people and places (he uses German and other foreign names) and words around his pauses. Use the sounds and the context: for example 游戏猴 is 有时候, and odd syllables after 跟 / 和 / 在 are usually a name. Words that make no sense are recognition errors or names, NOT his mistakes: never "correct" them, and never write a pronunciation note or a pronunciation struggle about them.${LS.get('names',[]).length?' Names he has used before: '+LS.get('names',[]).join(', ')+'.':''}
+- HIS content is kept. "better" must say what HE meant, never the answer you expected to your question. If he answers something other than what you asked, that is fine: go with it.
+- If you really cannot tell what he meant: react = a short check with your best guess ("你是说……吗？", max 12 characters), better = "", note = "", and say = ask him to say it once more in other words, or ask about the part you did understand. Do not invent an answer for him.
+- HE LEADS the conversation. When he brings up anything new (a person, his work, a place, another topic), your next question follows THAT. Never ask something he has already answered, and do not steer back to your earlier question.
+- names = proper names he used in this turn, in Latin letters with your best spelling ([] if none). In "better" a name stays in Latin letters.
 - If his last turn says (in any language) that he did NOT UNDERSTAND your question ("I don't understand", "what does X mean", "听不懂", "什么意思"): react = "没关系", say = your question again in simpler words (you may explain one word in a very short Chinese way), leave better, note and translate empty.
 - If his last turn is mainly English or German (he does not know how to say it in Chinese): put into "translate" the natural, simple Chinese for what HE wanted to say (first person, max 22 characters); leave better and note empty; react = "你可以这样说" .
 - Otherwise: react = one very short natural reaction to WHAT he said (2-8 characters). better = his sentence as a native speaker would say it, keeping his content and roughly his length (max 22 characters); copy it unchanged if it was already fine. note = ONE short tip in ${HELP()==='de'?'German':HELP()==='en'?'English':'very simple Chinese'} (max 14 words) on the single most useful fix, or "" if it was fine. Never comment on punctuation or pauses.
@@ -766,7 +776,7 @@ Reply ONLY with JSON: {"react":"","better":"","note":"","translate":"","say":"",
 - struggle = if this turn shows a real difficulty, ONE short English line naming it concretely, starting with a type: "understand: did not understand 'X' in the question", "word: did not know how to say 'Y'", "grammar: could not build a sentence with 把 / 了 / comparison …", "pronunciation: …" (only if the recognition text clearly shows it), "content: did not know what to say about the topic". Also record what he SAYS his problem is, in his words. "" if the turn went fine.
 - done = true when the topic is exhausted (usually after 6 to 8 of his answers, or when he says he is finished); then say = a warm short closing line.
 Rules: simplified characters only; react, better and say use ONLY words from HSK levels 1-3; translate may use one or two harder words if he needs them; no pinyin, no English, no emoji in the Chinese fields.`;
-async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?CALL()+': ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')+(ASRALT&&ASRALT!==last?'\nA second, weaker recogniser heard: '+ASRALT+'\n(If the two differ, assume he said the more sensible version. Only treat something as his pronunciation mistake if BOTH recognisers got it wrong in the same way. Text in another European language at the start is usually the recogniser mishearing his thinking sounds, not him switching language: ignore it.)':'')}];
+async function chatThink(ctx,mode,hist,last,tg){const msgs=[{role:'system',content:CHATSYS(ctx,mode,tg)},{role:'user',content:'Conversation so far:\n'+hist.map(h=>(h.who==='me'?CALL()+': ':'柯乐笛: ')+h.t).join('\n')+'\n\nHis last turn (speech recognition): '+(last||'(nothing understandable)')+(ASRALT&&ASRALT!==last?'\nOther recognisers heard: '+ASRALT+'\n(If the two differ, assume he said the more sensible version. Only treat something as his pronunciation mistake if BOTH recognisers got it wrong in the same way. Text in another European language at the start is usually the recogniser mishearing his thinking sounds, not him switching language: ignore it.)':'')}];
  let lastj=null,why='';for(let k=0;k<3;k++){let j;try{j=await orJSON(msgs,k<2?'qwen/qwen3.8-flash':'qwen/qwen3.7-plus')}catch(e){why=String(e.message||e);continue}
   const bad=outside([j.react,j.better,j.say].join('，'));lastj={...j,bad};if(!bad.length)return lastj;
   msgs.push({role:'assistant',content:JSON.stringify(j)},{role:'user',content:'These characters are not in HSK 1-3: '+bad.join(' ')+'. Rewrite the same JSON without them, using simpler words.'})}
@@ -777,7 +787,8 @@ async function drill(text,label){const words=norm(text).map(c=>[c,'']);let rep=n
   if(rep&&rep.cmd==='next')break;if(rep&&rep.ratio>=PASS){smile(1500);await praiseG(rep.ok.every(Boolean));return rep}}
  return rep}
 /* a photo of my own: a vision model describes it once, in plain words, so she can talk about it. The photo goes only to that model. */
-async function describePhoto(file){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+async function shrinkPhoto(file){try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,1280/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)})}}
+async function describePhoto(file){const b64=await shrinkPhoto(file);
  for(const model of ['qwen/qwen3-vl-235b-a22b-instruct','qwen/qwen2.5-vl-72b-instruct','google/gemini-2.5-flash']){try{
   const r=await fetch(ORU('chat/completions'),{method:'POST',headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model,max_tokens:300,messages:[{role:'user',content:[{type:'text',text:'Describe this photo factually in 3-5 English sentences: place, people, what they do, objects, mood. No guesses about identities.'},{type:'image_url',image_url:{url:b64}}]}]})});
   const j=await r.json();if(r.ok&&j.choices){addOR(j,j.usage?(j.usage.prompt_tokens*8e-7+j.usage.completion_tokens*2e-6):.002);}if(r.ok&&j.choices)return {desc:j.choices[0].message.content,url:b64}}catch(e){}}
@@ -797,17 +808,17 @@ async function chatLoop(mode){await loadHSK();if(mode==='exam'||mode==='exam2')r
   logT({mode:'tale',title:tl.title,lines:tl.lines,targets:targets.map(t=>t.w)})}
  const hist=[],needed=[],turnS=[];let q=OPEN[mode]||OPEN.hobby,turns=0,nones=0;
  const show=extra=>{$('board').innerHTML=(typeof newBox==='function'?newBox():'')+(pic?`<img class="fitpic" src="${pic}" style="max-width:100%;max-height:30vh;border-radius:12px;display:block;margin:0 auto 6px;cursor:zoom-in">`:'')+(extra||'')+(LS.get('labfree',false)?'<div style="text-align:right"><label for="midphoto" class="pb" style="cursor:pointer;display:inline-block;padding:3px 10px" title="show her a photo">📷 show her</label></div>':'')};
- const midPhoto=async()=>{const f=MIDF;MIDF=null;if(!f)return false;st('👀 She looks at your photo…');try{const d=await describePhoto(f);pic=d.url;ctx+='\nNow he shows you a NEW photo he just took. It shows: '+d.desc+' Talk about this photo now, like a curious friend.';q=OPEN.photo;return true}catch(e){st('She could not look at the photo: '+e.message);await wait(1500);return false}};
+ const midPhoto=async()=>{const f=MIDF;MIDF=null;if(!f)return false;st('👀 She looks at your photo…');try{if(!stream||stream.getTracks().some(t=>t.readyState==='ended')){micOff();await mic()}}catch(e){}try{const d=await describePhoto(f);logT({mode:'photo',ok:true,kb:Math.round(d.url.length/1366)});pic=d.url;ctx+='\nNow he shows you a NEW photo he just took. It shows: '+d.desc+' Talk about this photo now, like a curious friend.';q=OPEN.photo;return true}catch(e){logT({mode:'photo',ok:false,err:String(e.message||e)});st('⚠️ She could not look at the photo: '+e.message);await wait(3000);return false}};
  show();await wait(400);
  for(;;){if(STOP)break;if(MIDF)await midPhoto();hist.push({who:'her',t:q});show(`<div class="en" style="text-align:center">${esc(q)}</div>`);setCur(q);st('👂 听 · listen');await sayLive(q);if(STOP)break;
-  st('🎤 你说 · your turn (take your time · English/German is fine if you are stuck)');const r=await hearFree();if(STOP)break;
+  st('🎤 你说 · your turn (take your time · English/German is fine if you are stuck)');LASTQ=q;const r=await hearFree();LASTQ='';if(STOP)break;
   if(r.cmd==='photo'){hist.pop();await midPhoto();continue}
   if(r.cmd==='again'||r.cmd==='slow'){hist.pop();if(r.cmd==='slow')S.speed=Math.max(.6,+(S.speed-.05).toFixed(2));continue}
   if(r.cmd==='next'){q=OPEN[mode];hist.pop();continue}
   if(r.cmd==='none'){hist.pop();nones++;if(nones>=2){STOP=true;paused=true;break}await say('nohear');continue}nones=0;
   $('heard').innerHTML=`<small>She heard:</small> ${esc(r.text)}`;st('💭 …');let j;
   try{j=await chatThink(ctx,mode,hist,r.text,targets)}catch(e){$('asrinfo').textContent='She could not think of a reply: '+e.message;break}
-  turns++;
+  turns++;if(Array.isArray(j.names)&&j.names.length){const N=LS.get('names',[]);for(const n of j.names){const v=String(n).trim();if(v&&v.length<30&&!N.includes(v))N.push(v)}LS.set('names',N.slice(-60))}
   if(j.translate){hist.push({who:'me',t:'('+r.text+') → '+j.translate});show(`<div class="fix"><small>中文 · in Chinese</small>${boardFree(j.translate)}</div>`);await sayLive(j.react||'你可以这样说');setCur(j.translate);await drill(j.translate);needed.push(j.translate)}
   else{hist.push({who:'me',t:r.text});nod();if(j.react)await sayLive(j.react);
    const same=!j.better||norm(j.better).join('')===norm(r.text).join('');
@@ -816,7 +827,7 @@ async function chatLoop(mode){await loadHSK();if(mode==='exam'||mode==='exam2')r
   if(j.struggle){turnS.push(j.struggle);addStruggle({mode,q,me:r.text,what:j.struggle})}
   for(const t of targets){const h=H4[t.w]=H4[t.w]||{seen:0,used:0,e:t.e};if(norm(r.text).join('').includes(t.w)){h.used++;smile(900)}if((j.say||'').includes(t.w)||(j.react||'').includes(t.w))h.seen++}saveH4();
   for(const n of (j.new||[]))if(n&&n.w&&/[\u4e00-\u9fff]/.test(n.w))saveWord(n.w,n.e,j.translate||j.better);
-  if(STOP)break;logT({mode:'chat',topic:mode,scene:scene&&scene.id,me:r.text,better:j.better,translate:j.translate,note:j.note,she:j.say,asrModel});
+  if(STOP)break;logT({mode:'chat',topic:mode,scene:scene&&scene.id,me:r.text,alt:ASRALT,better:j.better,translate:j.translate,note:j.note,she:j.say,asrModel});
   if(j.done||turns>=10){if(j.say){hist.push({who:'her',t:j.say});show(`<div class="en" style="text-align:center">${esc(j.say)}</div>`);await sayLive(j.say)}break}
   q=j.say||'还有呢？'}
  /* the sentences I needed, once more each */
@@ -948,7 +959,8 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
 /* ---------- ✨ Free mode (test, off unless switched on in Settings): she asks what I want, I say it (Chinese, English or German) or tap a chip,
    she confirms what she understood (one tap undoes it) and starts the matching mode. Every mode itself is unchanged. ---------- */
 let FREEMAX=0,FREEBACK=false,MIDF=null,PHOTOWAIT=null;
-$('midphoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(PHOTOWAIT){const w=PHOTOWAIT;PHOTOWAIT=null;w(f);return}MIDF=f;if(RUN&&cmdResolve)cmdResolve('photo')};
+$('midphoto').addEventListener('click',()=>{PICKING=Date.now()});
+$('midphoto').onchange=e=>{const f=e.target.files[0];e.target.value='';PICKING=0;if(!f)return;if(PHOTOWAIT){const w=PHOTOWAIT;PHOTOWAIT=null;w(f);return}MIDF=f;if(RUN&&cmdResolve)cmdResolve('photo')};
 const FREEDO={chat:'🗨️ Chat',rep:'🔁 Repeat',ladder:'🌳 Ladder',words:'📚 Words',pic:'🖼️ A picture',photo:'📷 My photo',exam:'⏱️ Exam pictures',examrep:'📝 Exam sentences',tale:'📖 A story',stop:'👋 Enough for now'};
 async function freeRoute(text){const topics=Object.keys(TOPICS).filter(k=>k!=='custom');
  return orJSON([{role:'system',content:`You are the dispatcher inside 柯乐笛, a Mandarin teacher app. The learner (about HSK 3) just said what he wants to practise. It comes from speech recognition: it may be Chinese, English or German and may be garbled. Choose exactly ONE action and reply ONLY with JSON {"do":"…","topic":"…","custom":"…","opening":"…","say":"…"}.
