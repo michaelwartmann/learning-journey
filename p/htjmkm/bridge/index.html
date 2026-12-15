@@ -95,8 +95,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const LS={get(k,d){try{const v=localStorage.getItem('bridge.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bridge.'+k,JSON.stringify(v))}catch(e){}}};
 /* same key handling as 柯乐笛: own OpenRouter key if saved on this site, otherwise Michael's key server */
 const ownOR=()=>{try{const v=localStorage.getItem('ex1.orkey');return v?JSON.parse(v):''}catch(e){return ''}};
-const orKey=()=>ownOR()||'guest';
-const ORU=p=>ownOR()?'https://openrouter.ai/api/v1/'+p:'https://keledi-proxy.vercel.app/api/or?p='+encodeURIComponent(p);
+/* if the own key is empty or out of credit, switch to the key server for the rest of the session */
+let GUEST=false;const useOwn=()=>!GUEST&&!!ownOR();
+const orKey=()=>useOwn()?ownOR():'guest';
+const ORU=p=>useOwn()?'https://openrouter.ai/api/v1/'+p:'https://keledi-proxy.vercel.app/api/or?p='+encodeURIComponent(p);
+async function orFetch(p,body,ms){for(let k=0;k<2;k++){const own=useOwn();const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(ORU(p),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Bridge'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(own&&[401,402,403].includes(r.status)){GUEST=true;continue}
+  if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}finally{clearTimeout(to)}}throw new Error('no key worked')}
 const ASRM=['qwen/qwen-audio-3.1-asr-flash','qwen/qwen3-asr-0.6b'];
 const LLM=['qwen/qwen3.8-flash','google/gemini-2.5-flash'];
 const hasZh=s=>/[一-鿿]/.test(s);
@@ -126,19 +132,15 @@ let COST=0;function addCost(j,est){COST+=(j&&j.usage&&+j.usage.cost)||est||0;$('
 const st=t=>$('st').textContent=t;
 
 /* ---------- model calls ---------- */
-async function asr1(b64,model,lang){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
- try{const body={model,input_audio:{data:b64,format:'wav'}};if(lang)body.language=lang;
-  const r=await fetch(ORU('audio/transcriptions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Bridge'},body:JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);addCost(j,b64.length*.75/32000*3.75e-6);return (j.text||'').trim()}
- finally{clearTimeout(to)}}
+async function asr1(b64,model,lang){const body={model,input_audio:{data:b64,format:'wav'}};if(lang)body.language=lang;
+ const j=await orFetch('audio/transcriptions',body,10000);addCost(j,b64.length*.75/32000*3.75e-6);return (j.text||'').trim()}
 let asrFails=0;
 async function asr(b64){for(const m of ASRM){try{const t=await asr1(b64,m,LS.get('asrlang','zh'));asrFails=0;return t}catch(e){asrFails++;st('Recognition hiccup ('+(e.name==='AbortError'?'timeout':e.message)+'), trying backup…')}}throw new Error('recognition failed')}
-async function llm(messages,maxTok){let last;for(const model of LLM){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
- try{const r=await fetch(ORU('chat/completions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json','X-Title':'Bridge'},
-   body:JSON.stringify({model,messages,temperature:.2,max_tokens:maxTok||600,reasoning:{enabled:false},response_format:{type:'json_object'}})});
-  const j=await r.json();if(!r.ok||!j.choices)throw new Error((j.error&&j.error.message)||r.status);addCost(j,.0003);
+async function llm(messages,maxTok){let last;for(const model of LLM){
+ try{const j=await orFetch('chat/completions',{model,messages,temperature:.2,max_tokens:maxTok||600,reasoning:{enabled:false},response_format:{type:'json_object'}},12000);
+  if(!j.choices)throw new Error('no answer');addCost(j,.0003);
   const t=String(j.choices[0].message.content||'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
- catch(e){last=e}finally{clearTimeout(to)}}throw last}
+ catch(e){last=e}}throw last}
 
 /* ---------- captions ---------- */
 let LOG=LS.get('log',[]);let lineNo=0;
