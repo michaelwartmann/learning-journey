@@ -107,6 +107,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
  <button id="tpy" title="Pinyin over every word in the stream">拼</button>
  <button id="ttr" title="Translation under every line">EN</button>
  <button id="tme" title="Hide my own lines">me</button>
+ <button id="bnew" title="Start fresh: empty window, cards and transcript put away (still in Review → older lessons are kept in this browser)">New</button>
  <button id="brev" title="Lesson review and export">Review</button>
  <span class="small" id="cost"></span>
  <div id="st">Press Start. Paste the teacher's chat text anywhere (Ctrl+V) to get it as a card with pinyin.</div>
@@ -128,7 +129,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
   <button id="cpl">Copy performance log</button>
  </div>
  <div class="btns">
-  <button id="clrl">New lesson (clear cards + transcript)</button>
+  <button id="clrl">New lesson (empty the window)</button>
   <button id="clrw">Clear tapped words</button>
  </div>
  <h3>How to use</h3>
@@ -358,7 +359,11 @@ function save(zh,m,ctx){if(!hasZh(zh))return;const i=SAVED.findIndex(x=>x.zh===z
  if(i>=0){SAVED[i]={...SAVED[i],...Object.fromEntries(Object.entries(rec).filter(([k,v])=>v))}}else SAVED.unshift(rec);LS.set('saved',SAVED)}
 
 /* ---------- review + exports ---------- */
-function lessonLog(){let i=LOG.length-1;while(i>0&&Date.parse(LOG[i].t+'Z')-Date.parse(LOG[i-1].t+'Z')<3600000)i--;return LOG.slice(Math.max(0,i))}
+function lessonLog(){const t0=LS.get('lessonStart','');let i=LOG.length-1;while(i>0&&Date.parse(LOG[i].t+'Z')-Date.parse(LOG[i-1].t+'Z')<3600000)i--;return LOG.slice(Math.max(0,i)).filter(r=>!t0||r.t>=t0)}
+function newLesson(){if((CARDS.length||L.children.length)&&!confirm('Start fresh? The window empties. Old cards and transcript are put away (older lessons stay stored in this browser).'))return;
+ const old=LS.get('cardsOld',[]);LS.set('cardsOld',CARDS.concat(old).slice(0,800));CARDS=[];CUR=null;saveCards();
+ LS.set('lessonStart',new Date().toISOString().slice(0,19));L.innerHTML='';for(const k in lastBy)delete lastBy[k];$('q').value='';pending=0;$('newbtn').style.display='none';renderCur();renderList();st('Fresh window. Old cards and transcript are put away.')}
+$('bnew').onclick=newLesson;
 function lessonCards(){return CARDS.filter(c=>!c.wait&&c.zh)}
 function allPieces(kind){const seen=new Set(),out=[];lessonCards().forEach(c=>c.pieces.filter(p=>p.kind===kind).forEach(p=>{if(!seen.has(p.zh)){seen.add(p.zh);out.push({...p,ctx:c.zh})}}));return out}
 function renderReview(){const cs=lessonCards();const nw=allPieces('new'),sl=allPieces('slipped');const pq=cs.flatMap(c=>c.parked.map(q=>({q,zh:c.zh})));
@@ -378,7 +383,7 @@ $('cpw').onclick=()=>{const seen=new Set();const rows=[];
  lessonCards().forEach(c=>rows.push([c.zh,c.py,c.en,'sentence','']));copy(rows.map(r=>r.join('\t')).join('\n'))};
 $('cpt').onclick=()=>copy(lessonLog().map(r=>r.t.replace('T',' ')+'  '+(r.spk==='M'?'[me] ':r.spk==='T'?'[T] ':'')+r.text+(r.tr?'\n      '+r.tr:'')).join('\n'));
 $('cpl').onclick=()=>copy(['time\tspeaker\tsec\tasr_ms\tasr_model\tgloss_ms\tcost_usd\ttext'].concat(lessonLog().map(r=>[r.t,r.spk||'',r.dur||'',r.asrMs||'',r.asrModel||'',r.glossMs||'',(r.cost||0).toFixed(6),r.text].join('\t'))).join('\n'));
-$('clrl').onclick=()=>{if(confirm('Start a new lesson? This clears the cards and the transcript (tapped words stay).')){CARDS=[];CUR=null;LOG=[];saveCards();LS.set('log',LOG);L.innerHTML='';renderCur();renderList();renderReview()}};
+$('clrl').onclick=()=>{newLesson();renderReview()};
 $('clrw').onclick=()=>{if(confirm('Clear all tapped words?')){SAVED=[];LS.set('saved',SAVED);renderReview()}};
 
 /* =====================================================================
