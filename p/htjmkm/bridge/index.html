@@ -166,7 +166,7 @@ const PYs=w=>{try{return pinyinPro.pinyin(w,{nonZh:'consecutive'})}catch(e){retu
 const now=()=>performance.now();
 
 /* ---------- settings ---------- */
-const WHO=[['Cecilia','en'],['Junyu','de'],['Vera','en'],['Maomika','en'],['Jessica','en'],['Sanmere','en'],['Huiyan','en'],['Jenny','en'],['Lillian','en'],['Jie','en'],['Other · English','en'],['Other · Deutsch','de']];
+const WHO=[['Cecilia','en'],['Junyu','de'],['Vera','en'],['Maomika','en'],['Jessica','en'],['Sanmere','en'],['Huiyan','en'],['Jenny','en'],['Lillian','en'],['Jie','en'],['Claude','en'],['Kē Lèdí','en'],['Other · English','en'],['Other · Deutsch','de']];
 $('who').innerHTML=WHO.map(([n,l],i)=>`<option value="${i}">${esc(n)} → ${l==='de'?'Deutsch':'English'}</option>`).join('');
 $('who').value=LS.get('who',0);
 const help=()=>WHO[+$('who').value][1];
