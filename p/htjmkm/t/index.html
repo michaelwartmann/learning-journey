@@ -408,7 +408,7 @@ async function mic(){micTouch();if(stream)return;stream=await navigator.mediaDev
  await new Promise(r=>setTimeout(r,1000))}
 const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)};
 async function toWav(blob,maxSec){const ab=await blob.arrayBuffer();const c=new (window.AudioContext||window.webkitAudioContext)();const b=await c.decodeAudioData(ab);c.close&&c.close();
- const sr=16000,len=Math.ceil(Math.min(b.duration,maxSec||1e9)*sr);const off=new OfflineAudioContext(1,len,sr);const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();const r=await off.startRendering();const d=r.getChannelData(0);
+ const sr=16000,len=Math.ceil(Math.min(b.duration,maxSec||1e9)*sr);const off=new OfflineAudioContext(1,len,sr);const src=off.createBufferSource();src.buffer=b;src.connect(off.destination);src.start();const r=await off.startRendering();const d=r.getChannelData(0);{let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}if(pk>.004&&pk<.5){const g=Math.min(12,.8/pk);for(let i=0;i<d.length;i++)d[i]*=g}}
  const out=new DataView(new ArrayBuffer(44+d.length*2));const Wr=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
  Wr(0,'RIFF');out.setUint32(4,36+d.length*2,true);Wr(8,'WAVE');Wr(12,'fmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);Wr(36,'data');out.setUint32(40,d.length*2,true);
  for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
@@ -417,7 +417,7 @@ const ASRM=['qwen/qwen-audio-3.1-asr-flash','qwen/qwen3-asr-0.6b'];
 async function asr1(b64,model){const key=orKey();
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
  const res=await fetch(ORU('audio/transcriptions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','X-Title':'HSK3 speaking trainer'},
-  body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok)throw new Error((j.error&&j.error.message)||res.status);const sec=b64.length*.75/32000;addOR(j,sec*(model.includes('0.6b')?3.33e-6:25*1.5e-7));return (j.text||'').trim()}
+  body:JSON.stringify({model,input_audio:{data:b64,format:'wav'},language:'zh'})});const j=await res.json();clearTimeout(to);if(!res.ok){const m=String((j.error&&j.error.message)||res.status);if(/NO_WORDS/.test(m))return '';throw new Error(m)}const sec=b64.length*.75/32000;addOR(j,sec*(model.includes('0.6b')?3.33e-6:25*1.5e-7));return (j.text||'').trim()}
 /* both recognisers hear every answer at once: the first in the list decides, the other is the backup, and both results are kept so they can be compared on MY voice */
 let TC=LS.get('tcmp',[]),cmpTarget='';
 /* toneless closeness of what a recogniser heard to the sentence she asked for (0..1) */
@@ -464,7 +464,7 @@ async function hear(words,durMs){
  const r=await listen(Math.max(6000,durMs*2.2+4000),nSyl>=12?1800:nSyl>=9?1400:1100,nSyl,man);tapHint(false);mode('think');
  if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};
  let text=r.srText,src='browser';const target=words.map(w=>w[0]).join('');cmpTarget=target;
- if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';text=await asr(await toWav(r.blob));src='qwen';asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
+ if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';{const q=await asr(await toWav(r.blob));if(q||!text){text=q;src='qwen'}}asrBad=0}catch(e){asrBad++;const slow=/no recogniser/.test(e.message);if(asrBad>=2)asrSkipUntil=Date.now()+180000;
   $('asrinfo').textContent='Qwen did not answer ('+(slow?'no reply within 7 s':e.message)+'); using the browser\'s recognition'+(asrBad>=2?' for the next 3 minutes.':'.');$('heard').innerHTML='<small>Qwen is slow right now, using the browser…</small>'}}
  
  const said=norm(text).join('');
@@ -710,7 +710,7 @@ async function asrCtx(b64){const ctl=new AbortController();const to=setTimeout((
  const r=await fetch(ORU('chat/completions'),{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+orKey(),'Content-Type':'application/json'},body:JSON.stringify({model:'google/gemini-2.5-flash',max_tokens:200,temperature:0,messages:[{role:'user',content:[{type:'text',text:`Transcribe this recording exactly. The speaker is a learner of Mandarin (about HSK 3) answering his teacher's question: "${LASTQ}". He speaks slowly, with pauses and a foreign accent, and may mix in German or English words and names of people and places${names.length?' (names he has used before: '+names.join(', ')+')':''}. Write the Chinese in simplified characters. Write foreign names and foreign words in Latin letters as they sound. Do not correct his grammar, do not add anything, leave out thinking sounds like 呃 or um. Output only the transcript.`},{type:'input_audio',input_audio:{data:b64,format:'wav'}}]}]})});
  const j=await r.json();if(!r.ok||!j.choices)return '';addOR(j,.0005);return String(j.choices[0].message.content||'').trim()}catch(e){return ''}finally{clearTimeout(to)}}
 async function hearFree(){const man=TAPEND()!=='never';tapHint(man);const r=await listen(45000,1900,0,man);tapHint(false);mode('think');gWant='think';if(r.cmd&&r.cmd!=='done')return {cmd:r.cmd};let text=r.srText,src='browser';cmpTarget='(free answer)';
- if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';const wav=await toWav(r.blob);const cp=(LASTQ&&LS.get('labfree',false))?asrCtx(wav):null;text=await asr(wav);src='qwen';asrBad=0;if(cp){const c=await Promise.race([cp,new Promise(z=>setTimeout(()=>z(''),2500))]);if(c&&/[\u4e00-\u9fff]/.test(c)&&c!==text){ASRALT=[text,ASRALT].filter(Boolean).join(' / ');text=c;asrModel='ctx:gemini-2.5-flash'}}}catch(e){asrBad++;if(asrBad>=2)asrSkipUntil=Date.now()+180000}}
+ if(orKey()&&r.blob&&Date.now()>asrSkipUntil){try{$('heard').innerHTML='<small>👂 Qwen is listening…</small>';const wav=await toWav(r.blob);const cp=(LASTQ&&LS.get('labfree',false))?asrCtx(wav):null;{const q=await asr(wav);if(q||!text){text=q;src='qwen'}}asrBad=0;if(cp){const c=await Promise.race([cp,new Promise(z=>setTimeout(()=>z(''),2500))]);if(c&&/[\u4e00-\u9fff]/.test(c)&&c!==text){ASRALT=[text,ASRALT].filter(Boolean).join(' / ');text=c;asrModel='ctx:gemini-2.5-flash'}}}catch(e){asrBad++;if(asrBad>=2)asrSkipUntil=Date.now()+180000}}
  const said=norm(text).join('');if(said.length<=7)for(const [c,re] of CMD)if(re.test(text))return {cmd:c,text};if(!said.length)return {cmd:'none'};return {text,src,speechMs:r.speechMs,syl:said.length,first:r.first,blob:r.blob}}
 /* one exchange: she asks → I answer → she reacts → (better version, I repeat it once) */
 async function exchange(question,ref,showQ){let wrote=showQ,nones=0,rate=S.speed;
