@@ -322,19 +322,21 @@ function teachCard(zh,en,el){el.classList.add('teach');
  const c=newCard({source:'teach',zh,intent:en?('“'+en+'”'):'',en});c.pieces=[piece(zh,en,true)];save(zh,en,el.querySelector('.hzrow').textContent);
  if(recent){saveCards();renderList();st('Word caught: '+zh+' = '+en+' (in the card list)')}else setCur(c.id)}
 let inflight=0;
-async function handleSegment(b64,dur,spk,tEnd){spk=spk||'?';tEnd=tEnd||now();const tStart=tEnd-dur*1000;
+async function handleSegment(b64,dur,spk,tEnd){spk=spk||'?';tEnd=tEnd||now();
  const el=newLine(spk);inflight++;const t0=now();
- try{const a=await asr(b64);const text=a.text;const asrMs=Math.round(now()-t0);
+ try{const a=await asr(b64);addLine(el,spk,a.text,{dur,tEnd,asrMs:Math.round(now()-t0),model:a.model,cost:a.cost})
+ }catch(e){el.querySelector('.hzrow').innerHTML='<span class="lat">(not understood)</span>';el.classList.remove('wait');setTimeout(()=>el.remove(),4000)}
+ finally{inflight--;if(live)st(statusLive())}}
+function addLine(el,spk,text,a){const dur=a.dur||0,tEnd=a.tEnd||now(),tStart=tEnd-dur*1000;const k=+el.id.slice(2);
   if(!text||!/[\p{L}\p{N}]/u.test(text)||isNoise(text)){el.remove();return}
   /* merge short fragments into the previous line of the same speaker */
   const prev=lastBy[spk];const short=zhOnly(text).length>0&&zhOnly(text).length<3&&!/[a-z]/i.test(text);
-  if(prev&&short&&prev.el.isConnected&&tStart-prev.tEnd<2000){el.remove();prev.rec.text+=text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+a.cost;renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
+  if(prev&&short&&prev.el.isConnected&&tStart-prev.tEnd<2000){el.remove();prev.rec.text+=text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
   el.classList.remove('wait');
-  const rec={id:Date.now()+':'+lineNo,t:new Date().toISOString().slice(0,19),spk,text,dur:+dur.toFixed(1),asrMs,asrModel:a.model,cost:a.cost};
-  LOG.push(rec);el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
-  if(hasZh(text))gloss(el,rec);else{el.classList.add('enl');el.querySelector('.b-tr').remove();el.querySelector('.b-card').remove();LS.set('log',LOG.slice(-800))}
- }catch(e){el.querySelector('.hzrow').innerHTML='<span class="lat">(not understood)</span>';el.classList.remove('wait');setTimeout(()=>el.remove(),4000)}
- finally{inflight--;if(live)st(statusLive())}}
+  const rec={id:Date.now()+':'+k,k,t:new Date().toISOString().slice(0,19),spk,text,dur:+dur.toFixed(1),asrMs:a.asrMs,asrModel:a.model,cost:a.cost||0};
+  let i=LOG.length;while(i>0&&(LOG[i-1].k||0)>k&&LOG[i-1].sess===SESS)i--;rec.sess=SESS;LOG.splice(i,0,rec);el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
+  if(hasZh(text))gloss(el,rec);else{el.classList.add('enl');el.querySelector('.b-tr').remove();el.querySelector('.b-card').remove();LS.set('log',LOG.slice(-800))}}
+const SESS=Date.now().toString(36);
 
 /* stream clicks: translation, ＋card, word taps (1 pinyin, 2 meaning + saved, 3 off) */
 L.addEventListener('click',e=>{const ln=e.target.closest('.ln');if(!ln)return;
@@ -430,7 +432,7 @@ function stop(){procs.forEach(x=>x.v.end());cleanup();st('Stopped. Cards and tra
 function toggle(){live?stop():start()}
 $('go').onclick=toggle;
 renderCur();renderList();
-window.BRIDGE={handleSegment,ask,cardFromZh,LOG:()=>LOG,CARDS:()=>CARDS};
+window.BRIDGE={handleSegment,line:(spk,text)=>addLine(newLine(spk),spk,text,{}),ask,cardFromZh,LOG:()=>LOG,CARDS:()=>CARDS};
 </script>
 </body>
 </html>
