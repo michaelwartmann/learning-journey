@@ -331,7 +331,7 @@ function addLine(el,spk,text,a){const dur=a.dur||0,tEnd=a.tEnd||now(),tStart=tEn
   if(!text||!/[\p{L}\p{N}]/u.test(text)||isNoise(text)){el.remove();return}
   /* merge short fragments into the previous line of the same speaker */
   const prev=lastBy[spk];const short=zhOnly(text).length>0&&zhOnly(text).length<3&&!/[a-z]/i.test(text);
-  if(prev&&short&&prev.el.isConnected&&tStart-prev.tEnd<2000){el.remove();prev.rec.text+=text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
+  if(prev&&short&&prev.el.isConnected&&tStart-prev.tEnd<2000){el.remove();prev.rec.text=prev.rec.text.replace(/[。.！!？?，,\s]+$/,'')+text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
   el.classList.remove('wait');
   const rec={id:Date.now()+':'+k,k,t:new Date().toISOString().slice(0,19),spk,text,dur:+dur.toFixed(1),asrMs:a.asrMs,asrModel:a.model,cost:a.cost||0};
   let i=LOG.length;while(i>0&&(LOG[i-1].k||0)>k&&LOG[i-1].sess===SESS)i--;rec.sess=SESS;LOG.splice(i,0,rec);el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
