@@ -154,8 +154,11 @@ body.phone .stage,body.lay2 .stage{align-items:stretch!important}body.phone .sta
 .chip small{font-family:system-ui,sans-serif;font-size:11px;color:var(--acc)}.chip.saved{background:#e8f5e9;border-color:#2e7d32}
 .rdots{display:flex;justify-content:center;gap:7px;margin-top:8px}.rdots i{width:8px;height:8px;border-radius:50%;background:#ddd;cursor:pointer}.rdots i.on{background:var(--acc)}
 body.phone.m7 .modes{gap:3px}body.phone.m7 .modes button{padding-left:5px;padding-right:5px;font-size:12px}body.phone.m7 .modes a{padding:5px 7px!important;margin-left:2px!important}
+.lcard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;margin:4px 0}
+body.phone .modes{gap:2px!important;width:100%}body.phone .modes button{padding:4px 1px!important;font-size:11px!important;flex:1 1 0;min-width:0}body.phone .modes a{padding:4px 5px!important;margin-left:1px!important;font-size:11px!important;flex:0 0 auto}
+@media (max-width:380px){body.phone .modes button{font-size:10px!important;letter-spacing:-.2px}body.phone .modes a{font-size:10px!important;padding:4px 3px!important}}
 </style></head><body><main>
-<header><h1><b>柯乐笛</b> Kē Lèdí</h1><div class="modes"><button id="m-first">🌱 First</button><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><button id="m-voc">📚 Words</button><button id="m-free" class="hide">✨ Free</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
+<header><h1><b>柯乐笛</b> Kē Lèdí</h1><div class="modes"><button id="m-first">🌱 First</button><button id="m-rep" class="on">🔁 Repeat</button><button id="m-talk">💬 Talk</button><button id="m-ladder">🌳 Ladder</button><button id="m-chat">🗨️ Chat</button><button id="m-loop">🔄 Loop</button><button id="m-voc">📚 Words</button><button id="m-free" class="hide">✨ Free</button><a href="wx/" style="margin-left:6px;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:16px;background:#07c160;color:#fff">💬 微信</a></div><label style="margin-left:auto;font-size:14px"><span>Help </span><select id="help"><option value="en">English</option><option value="">中文 only</option><option value="de">Deutsch</option></select></label></header>
 
 <div id="mv"><div id="mvw"><video id="mvv" controls playsinline preload="metadata" poster="../../../media/keledi/poster.jpg" src="../../../media/keledi/sing-along.mp4"></video><button id="mvgo">▶ 你好！ Tap and sing with me</button></div><div class="row"><button id="mvx">✕ Skip</button></div><label id="mvl"><input type="checkbox" id="mvauto"> play her song when I open this page</label></div>
 <div class="stage">
@@ -167,6 +170,7 @@ body.phone.m7 .modes{gap:3px}body.phone.m7 .modes button{padding-left:5px;paddin
   <div class="card" id="ctlcard">
    <div id="status">Loading…</div><div id="costline" style="font-size:13px;color:#6f675b;margin-top:4px"></div>
    <div class="say" id="say"></div>
+   <div id="looppick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🔄 <select id="loopsrc"></select> <span id="loopinfo" class="sm"></span><div id="looppaste" class="hide" style="margin-top:4px"><textarea id="looptext" rows="3" style="width:100%;font-size:12px" placeholder="Paste the cards from Bridge (Copy for Kē Lèdí), optionally followed by the teacher's questions, one per line."></textarea><button type="button" class="pb" id="loopload">load</button> <span id="loopmsg" class="sm"></span></div></div>
    <div id="reppick" style="margin-top:8px;font-size:14px">🔁 <select id="repset"><option value="trainer">trainer sentences (256, she adapts)</option><option value="exam">📝 exam Part 1 sentences (38: mock + variants)</option></select></div>
    <div id="ladpick" class="hide" style="margin-top:8px;font-size:14px">🌳 <select id="lsec"><option value="">all slices</option><option value="travel">旅行 Travel</option><option value="food">吃喝 Food</option><option value="home">家 Home & family</option><option value="work">工作学习 Work & study</option><option value="body">身体心情 Health & feelings</option><option value="china">中国·科技·道 China, tech & Dao</option></select> <label><input type="checkbox" id="lshow"> show the sentence at once</label> <span style="color:#6f675b">Starts at 我是 and climbs ring by ring.</span></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="exam">⏱️ Exam pictures · core 31 (one shot, timed)</option><option value="exam2">⏱️ Exam pictures · extra 18</option><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="work">💼 My work</option><option value="food">🍜 Food</option><option value="city">🏙️ Life in a Chinese city</option><option value="health">💪 Health, sport, feelings</option><option value="nature">🌿 Nature, seasons, cycling</option><option value="tale">📖 She tells a story, then we talk</option><option value="ask">❓ I ask her questions</option><optgroup label="Add-ons"><option value="dao">☯️ 道 Daoism</option><option value="tech">🤖 Technology & AI</option><option value="tennis">🎾 Tennis</option></optgroup></select> <span id="h4box" data-tip="New HSK 4 words: she picks a few that fit the topic, uses them and asks you to use them; they go into 📚 Words.">🆕 <select id="h4n"><option value="0">no new words</option><option value="2">2 new HSK 4 words</option><option value="3">3 new HSK 4 words</option><option value="5">5 new HSK 4 words</option></select></span> <label id="talebox" data-tip="For the story: show the sentences while she tells it. Untick for pure listening."><input type="checkbox" id="taletext"> show story text</label> <input type="file" id="midphoto" accept="image/*" style="display:none"><span id="photobox" class="hide"><label class="pm" style="padding:4px 10px;cursor:pointer;display:inline-block">📷 choose / take a photo<input type="file" id="chatphoto" accept="image/*" style="display:none"></label> <img id="photothumb" class="hide" style="height:40px;border-radius:6px;vertical-align:middle"></span> <div style="color:#6f675b;font-size:12px">Stuck? Just say it in English or German: she gives you the Chinese.</div></div>
@@ -217,12 +221,13 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
    every list is a union and every progress value takes the higher one, so two devices can never overwrite each other. ---------- */
 const SB='https://tsftpaktnqgrowzwptqg.supabase.co/rest/v1/rpc/',SBK='sb_publishable_mGFc8KNU23-m4AGxsTuIkQ_sH2ZqdIU';
 try{const u=new URL(location.href);const c=u.searchParams.get('sync');if(c&&c.length>=24){LS.set('sync',c);u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
-const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names'];
+const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names','cards'];
 async function sbRpc(fn,body,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||5000);try{const r=await fetch(SB+fn,{method:'POST',signal:ctl.signal,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return await r.json()}finally{clearTimeout(to)}}
 const BADNOTE=x=>!!(x&&typeof x.d==='string'&&x.d.startsWith('2026-12-14T18:')&&x.mode==='hobby');
 function syncMerge(k,a,b){if((k==='struggles'||k==='reports')){if(Array.isArray(a))a=a.filter(x=>!BADNOTE(x));if(Array.isArray(b))b=b.filter(x=>!BADNOTE(x))}if(b==null)return a;if(a==null)return b;
  if(k==='words'){const m=new Map();for(const x of [...a,...b]){if(!x||!x.w)continue;const o=m.get(x.w);if(!o){m.set(x.w,x);continue}const sx=(x.seen||0),so=(o.seen||0);if(sx>so||(sx===so&&String(x.due||'')>String(o.due||'')))m.set(x.w,x)}return [...m.values()]}
  if(k==='struggles'||k==='reports'){const m=new Map();for(const x of [...a,...b]){if(x)m.set((x.d||'')+'|'+(x.q||x.summary||''),x)}return [...m.values()].sort((x,y)=>String(x.d||'')<String(y.d||'')?-1:1).slice(-300)}
+ if(k==='cards'){const m=new Map();for(const x of [...b,...a]){if(!x||!x.id)continue;const o=m.get(x.id);if(!o||(x.said||0)>(o.said||0)||String(x.seen||'')>String(o.seen||''))m.set(x.id,{...o,...x,said:Math.max(x.said||0,(o&&o.said)||0)})}return [...m.values()].slice(-400)}
  if(Array.isArray(a)&&Array.isArray(b))return [...new Set([...a,...b])];
  if(k==='h4'){const o={...b,...a};for(const w in o){const x=a[w]||{},y=b[w]||{};o[w]={...y,...x,seen:Math.max(x.seen||0,y.seen||0),used:Math.max(x.used||0,y.used||0)}}return o}
  const o={...b,...a};for(const i in o){const x=a[i],y=b[i];o[i]=(typeof x==='number'||typeof y==='number')?Math.max(+x||0,+y||0):(x||y)}return o}
@@ -552,7 +557,7 @@ function buzz(p){try{if(LS.get('haptic',true)&&navigator.vibrate)navigator.vibra
    (Hanzi, pinyin, English, example; tab-separated). Words already exported are marked, so the next file has only new ones.
    The conversations themselves are also kept here (last 60), as the start of her knowing me. Nothing leaves the device. */
 let WORDS=LS.get('words',[]);
-function saveWord(w,e,sent){if(WORDS.some(x=>x.w===w))return;const py=window.pinyinPro?pinyinPro.pinyin(w):'';WORDS.push({w,py,e:e||'',s:sent||'',sp:sent&&window.pinyinPro?pinyinPro.pinyin(sent):'',d:new Date().toISOString().slice(0,10),x:0});LS.set('words',WORDS);wordsShow()}
+function saveWord(w,e,sent,kind){const old=WORDS.find(x=>x.w===w);if(old){if(kind==='slipped'&&old.kind!=='slipped'){old.kind='slipped';LS.set('words',WORDS)}return}const py=window.pinyinPro?pinyinPro.pinyin(w):'';WORDS.push({w,py,e:e||'',s:sent||'',sp:sent&&window.pinyinPro?pinyinPro.pinyin(sent):'',d:new Date().toISOString().slice(0,10),x:0,...(kind?{kind}:{})});LS.set('words',WORDS);wordsShow()}
 function saveChat(mode,hist){const C=LS.get('chats',[]);C.push({d:new Date().toISOString(),mode,h:hist});LS.set('chats',C.slice(-60))}
 function wordsShow(){const b=$('vocline');if(!b)return;const due=WORDS.filter(vDue).length;b.textContent=`📚 ${WORDS.length} words · ${due} due today`}
 function ankiExport(all){const L=WORDS.filter(x=>all||!x.x);if(!L.length){st('No new words yet. They appear when you need a word in 🗨️ Chat.');return}
@@ -622,7 +627,8 @@ async function vocLoop(){if(!WORDS.length){st('No words yet — they come from �
  const due=WORDS.filter(vDue).sort((a,b)=>(a.box||0)-(b.box||0)).slice(0,20);if(!due.length){st('All words done for today 🎉 Next ones are due tomorrow.');return}
  const missed={};let n=0,okN=0;
  for(let i=0;i<due.length&&!STOP;i++){const w=due[i];n++;
-  $('board').innerHTML=`<div style="text-align:center;font-size:54px;margin:8px 0">${esc(w.w)}</div><div class="en" style="text-align:center">🎤 say it · ${n}/${due.length}</div>`;setCur(w.w);
+  if(w.kind==='slipped'&&w.e){$('board').innerHTML=`<div class="en" style="text-align:center;font-size:30px;margin:12px 0">${esc(w.e)}</div><div class="en" style="text-align:center">🎤 say it in Chinese · ${n}/${due.length} <small>(a word you know but had to ask for)</small></div>`;setCur('',null,w.e)}
+  else{$('board').innerHTML=`<div style="text-align:center;font-size:54px;margin:8px 0">${esc(w.w)}</div><div class="en" style="text-align:center">🎤 say it · ${n}/${due.length}</div>`;setCur(w.w)}
   const r=await hear(norm(w.w).map(c=>[c,'']),norm(w.w).length*500);if(STOP)break;
   const said=r&&r.ratio>=PASS;
   $('board').innerHTML=`<div style="text-align:center;font-size:44px">${esc(w.w)}</div><div style="text-align:center;color:var(--acc);font-size:20px">${esc(w.py||(window.pinyinPro?pinyinPro.pinyin(w.w):''))} ${said?'✓':'<small>(she heard: '+esc((r&&r.text)||'…')+')</small>'}</div><div class="en" style="text-align:center">${esc(w.e)}</div>${w.s?`<div style="text-align:center;margin-top:6px">${esc(w.s)}</div>`:''}`;
@@ -868,7 +874,7 @@ async function street(){const seen=S.stSeen=S.stSeen||{};const x=T.st.slice().so
 
 /* ---------- the lesson ---------- */
 let RUN=false,STOP=false,paused=false,MODE=LS.get('tmode','rep');
-const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk');$('m-chat').classList.toggle('on',m==='chat');$('m-voc').classList.toggle('on',m==='voc');$('m-ladder').classList.toggle('on',m==='ladder');$('m-free').classList.toggle('on',m==='free');$('chatpick').classList.toggle('hide',m!=='chat');$('reppick').classList.toggle('hide',m!=='rep');if($('pickbtn'))$('pickbtn').classList.toggle('hide',!(m==='chat'||m==='ladder'||m==='rep'));$('ladpick').classList.toggle('hide',m!=='ladder')};const st=s=>$('status').textContent=s;
+const setMode=m=>{if(RUN)return;MODE=m;LS.set('tmode',m);$('m-rep').classList.toggle('on',m==='rep');$('m-talk').classList.toggle('on',m==='talk');$('m-chat').classList.toggle('on',m==='chat');$('m-voc').classList.toggle('on',m==='voc');$('m-ladder').classList.toggle('on',m==='ladder');$('m-free').classList.toggle('on',m==='free');$('m-loop').classList.toggle('on',m==='loop');$('looppick').classList.toggle('hide',m!=='loop');$('chatpick').classList.toggle('hide',m!=='chat');$('reppick').classList.toggle('hide',m!=='rep');if($('pickbtn'))$('pickbtn').classList.toggle('hide',!(m==='chat'||m==='ladder'||m==='rep'||m==='loop'));$('ladpick').classList.toggle('hide',m!=='ladder')};const st=s=>$('status').textContent=s;
 const PASS=.86;
 async function turn(words,dur,label){st(label||'🎤 你说 · your turn');const r=await hear(words,dur);if(STOP)return {cmd:'stop'};return r}
 function showHeard(r,words){if(!r||!r.text){$('heard').innerHTML='';return}$('heard').innerHTML=`<small>She heard${r.src==='qwen'?'':' (browser)'}:</small> ${esc(r.text)}`}
@@ -963,11 +969,12 @@ async function teach(x,review){curX=x;const it=IT[x.id],name='f'+String(x.id).pa
 let FREEMAX=0,FREEBACK=false,MIDF=null,PHOTOWAIT=null;
 $('midphoto').addEventListener('click',()=>{PICKING=Date.now()});
 $('midphoto').onchange=e=>{const f=e.target.files[0];e.target.value='';PICKING=0;if(!f)return;if(PHOTOWAIT){const w=PHOTOWAIT;PHOTOWAIT=null;w(f);return}MIDF=f;if(RUN&&cmdResolve)cmdResolve('photo')};
-const FREEDO={chat:'🗨️ Chat',rep:'🔁 Repeat',ladder:'🌳 Ladder',words:'📚 Words',pic:'🖼️ A picture',photo:'📷 My photo',exam:'⏱️ Exam pictures',examrep:'📝 Exam sentences',tale:'📖 A story',stop:'👋 Enough for now'};
+const FREEDO={loop:'🔄 Sentence loop',chat:'🗨️ Chat',rep:'🔁 Repeat',ladder:'🌳 Ladder',words:'📚 Words',pic:'🖼️ A picture',photo:'📷 My photo',exam:'⏱️ Exam pictures',examrep:'📝 Exam sentences',tale:'📖 A story',stop:'👋 Enough for now'};
 async function freeRoute(text){const topics=Object.keys(TOPICS).filter(k=>k!=='custom');
  return orJSON([{role:'system',content:`You are the dispatcher inside 柯乐笛, a Mandarin teacher app. The learner (about HSK 3) just said what he wants to practise. It comes from speech recognition: it may be Chinese, English or German and may be garbled. Choose exactly ONE action and reply ONLY with JSON {"do":"…","topic":"…","custom":"…","opening":"…","say":"…"}.
 do = one of:
 - "chat": a free conversation with her. topic = one of ${topics.join(', ')} or "custom". For "custom": custom = one English sentence saying what he wants to talk about, opening = her first question about it in simple Chinese (HSK 3, max 18 characters).
+- "loop": practise sentences the way a teacher does (she asks, gives hints, he repeats and remembers them); also "let's practise the lesson / what Cecilia taught".
 - "rep": listen to a sentence and repeat it.
 - "examrep": the HSK exam listen-and-repeat sentences.
 - "ladder": the ladder of everyday sentences (household, daily life), step by step.
@@ -1004,17 +1011,120 @@ async function freeLoop(){const card=$('board').closest('.card');if(getComputedS
    const f=await new Promise(res=>{const iv=setInterval(()=>{if(STOP){clearInterval(iv);PHOTOWAIT=null;res(null)}},300);PHOTOWAIT=x=>{clearInterval(iv);res(x)}});
    if(f){PHOTOF=f;await chatLoop('photo')}}
   else if(route.do==='words')await vocLoop();
+  else if(route.do==='loop'){FREEMAX=6;try{await loopLoop()}finally{FREEMAX=0}}
   else if(route.do==='ladder'){FREEMAX=10;try{await ladderLoop()}finally{FREEMAX=0}}
   else if(route.do==='examrep'){FREEMAX=8;try{const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]})}finally{FREEMAX=0}}
   else if(route.do==='rep')await repRound(8);
   if(STOP&&!FREEBACK)break;if(FREEBACK){STOP=false;FREEBACK=false;paused=false}
   await wait(600);q='接下来你想做什么？'}}finally{fb.classList.add('hide');FREEMAX=0;PHOTOWAIT=null}}
+
+/* ---------- 🔄 Sentence loop (shared design with Bridge, see "Sentence loop" doc):
+   1 try → 2 hint (a piece or a nudge, not the full sentence) → 3 model sentence only if needed → 4 name the pieces (new / slipped)
+   → 5 say it twice (reading, then from memory) → 6 park at most two questions → 7 the sentence returns a few turns later with one piece swapped, and the next day.
+   Cards use the shared card format: {id,t,source,teacher,intent,zh,py,en,de?,pieces:[{zh,py,en,level,kind}],said,parked}. ---------- */
+const LESSONS=[{id:'cecilia-2026-12-16',title:'16 Dec · Cecilia · food (你最喜欢吃什么东西？)',teacher:'Cecilia',items:[
+ {q:'你最喜欢吃什么东西？',zh:'我一般不吃肉，我最喜欢吃火锅。',en:"I usually don't eat meat; my favourite is hotpot."},
+ {q:'所以你的孩子们是素食主义者吗？',zh:'在家里我们一般不吃肉，但是如果去别人家做客，我们也可以吃肉。',en:"At home we usually don't eat meat, but if we're guests at someone's home, we can eat meat."},
+ {q:'如果有客人来你家，他们没吃完的肉呢？',zh:'如果有客人来我家做客，他们没吃完的肉我也会吃。',en:"If guests come to my home, I'll also eat the meat they don't finish."},
+ {q:'为什么？',zh:'因为我不想浪费食物。',en:"Because I don't want to waste food."},
+ {q:'你到中国来旅游的时候，你吃肉吗？',zh:'我想我会在中国吃肉。我不是去中国吃肉的，我只是想尝试中餐。',en:"I think I'll eat meat in China. I'm not going to China to eat meat; I just want to try Chinese food."},
+ {q:'你们吃的火锅是中国的火锅吗？',zh:'是的，我们只吃中国火锅。整个下午我和孩子们一起切蔬菜。',en:'Yes, we only eat Chinese hotpot. The kids and I cut vegetables the whole afternoon.'},
+ {q:'你们吃的火锅辣吗？',zh:'有一次我们吃过很辣的四川火锅，只有我能吃，但是太辣了，我不想再吃了。',en:"Once we had very spicy Sichuan hotpot. Only I could eat it, but it was too spicy and I don't want to eat it again."}]}];
+let CARDS=LS.get('cards',[]);const saveCards=()=>{CARDS=CARDS.slice(-400);LS.set('cards',CARDS)};
+const LOOPPARK={n:0};
+function lpPieces(list,zh){const out=[];for(const p of list||[]){const w=String(p.zh||p.w||'').trim();if(!w||!/[一-鿿]/.test(w)||(zh&&!zh.includes(w))||out.some(o=>o.zh===w))continue;
+ const known=!outside(w).length;out.push({zh:w,py:window.pinyinPro?pinyinPro.pinyin(w):'',en:p.en||'',level:known?'HSK1-3':'beyond HSK3',kind:known?'slipped':'new'})}return out.slice(0,5)}
+function lpCardHTML(c,hide){return `<div class="lcard"><div class="sm" style="color:#8a8170">${c.intent?'💭 '+esc(c.intent):''}</div>
+ ${hide?`<div class="en" style="font-size:22px;margin:10px 0">${esc(c.en)}</div><div class="sm">🙈 from memory · <button type="button" class="pb" id="lpreveal">show</button></div><div id="lphid" class="hide">${boardFree(c.zh)}</div>`:boardFree(c.zh)+`<div class="en">${esc(c.en)}</div>`}
+ ${(c.pieces||[]).length?`<div class="chips" style="margin-top:6px">${c.pieces.map(p=>`<span class="chip" title="${esc(p.level)}" style="flex-direction:row;gap:6px;font-size:16px">${esc(p.zh)} <small>${esc(p.py)} · ${esc(p.en)}</small> <b style="font-size:10px;padding:1px 5px;border-radius:8px;background:${p.kind==='new'?'#e3f2fd':'#fff3e0'}">${p.kind}</b></span>`).join('')}</div>`:''}
+ <div style="text-align:right;margin-top:6px"><button type="button" class="pb" id="lpask">❓ question</button></div><div id="lpaskbox" class="hide"><input id="lpq" style="width:70%" placeholder="your question (any language)"> <button type="button" class="pb" id="lpqok">park it</button></div><div id="lpans" class="en sm"></div></div>`}
+function lpWire(c){const b=$('lpreveal');if(b)b.onclick=()=>{$('lphid').classList.remove('hide');b.remove()};
+ $('lpask').onclick=()=>{$('lpaskbox').classList.toggle('hide');$('lpq').focus()};
+ $('lpqok').onclick=async()=>{const q=$('lpq').value.trim();if(!q)return;c.parked=c.parked||[];c.parked.push(q);saveCards();$('lpaskbox').classList.add('hide');$('lpq').value='';
+  if(LOOPPARK.n>=2){$('lpans').textContent='🅿️ parked for after the session';return}LOOPPARK.n++;$('lpans').textContent='…';
+  try{const j=await orJSON([{role:'system',content:'You are a Mandarin teacher. The learner (HSK 3, German, speaks English) asks a short question about a Chinese sentence. Answer in at most 2 short English sentences, concrete. Reply ONLY with JSON {"a":""}.'},{role:'user',content:`Sentence: ${c.zh} (${c.en})\nQuestion: ${q}`}],'qwen/qwen3.8-flash');$('lpans').textContent='💡 '+(j.a||'')}catch(e){$('lpans').textContent='🅿️ parked (no answer now)'}}}
+async function lpSayTwice(c){c.said=c.said||0;
+ for(let pass=1;pass<=2&&!STOP;pass++){const hide=pass===2;let ok=false;
+  for(let k=0;k<2&&!STOP;k++){$('board').innerHTML=lpCardHTML(c,hide);lpWire(c);setCur(hide?'':c.zh,null,c.en);
+   if(!hide||k>0)await sayLive(c.zh,Math.max(.6,S.speed-.1));if(STOP)return;st(hide?'🙈 now from memory':'📖 read it aloud');
+   const r=await hear(norm(c.zh).map(x=>[x,'']),norm(c.zh).length*450);if(STOP)return;
+   if(r&&r.cmd==='selfok'){ok=true;break}if(r&&r.cmd==='next')return;
+   if(r&&r.ratio>=PASS){ok=true;smile(1200);await praiseG(r.ok.every(Boolean));break}
+   $('heard').innerHTML=`<small>She heard:</small> ${esc((r&&r.text)||'…')}`}
+  if(ok){c.said=Math.max(c.said,pass)}else break}
+ saveCards();logT({mode:'loop-card',zh:c.zh,said:c.said})}
+async function lpJudge(item,ans,stage,hist){const tgt=item.zh?`\nThe sentence his teacher hopes for (one good answer; any correct, natural sentence with the same message is fine, it need not match word for word): ${item.zh} (${item.en||''})`:'';
+ return orJSON([{role:'system',content:`You are 柯乐笛, a warm, patient Mandarin teacher in a 1:1 lesson with ${WHO()}. You work like a good human teacher: you let him try, catch what he MEANS, and help with as little as possible.
+Speech recognition text may be garbled (names, words around pauses): never treat nonsense syllables as his mistake. If he speaks English or German, that is his intent.
+Reply ONLY with JSON {"verdict":"ok|hint|model","intent":"","react":"","hint_zh":"","hint_en":"","zh":"","en":"","pieces":[{"zh":"","en":""}],"next_q":""}
+- intent = what he wanted to say, in short English.
+- verdict "ok" if his answer is understandable and basically correct (small slips are fine). react = short warm reaction in Chinese (2-8 characters). zh = his sentence lightly corrected (or unchanged), en = its English.
+- ${stage===1?'Otherwise verdict "hint": hint_zh = ONE piece or a short nudge in Chinese that helps him build the sentence himself (a key word, a pattern like "有一次…过" or the start of the sentence), NOT the full sentence; hint_en = a very short English explanation of the hint (max 10 words). react = "差不多！" or similar.':'Otherwise verdict "model": zh = the full natural sentence that says what HE meant (HSK 1-3 words where possible, max 30 characters), en = its English. react = "我们这样说：" or similar.'}
+- pieces = for "model" (and for "ok" if you corrected something): the words in zh he did not produce or got wrong (max 4), each {"zh","en"}.
+- next_q = one natural follow-up question in simple Chinese (max 18 characters) that continues HIS content, like a curious teacher.`},
+ {role:'user',content:`Conversation so far:\n${hist.slice(-8).join('\n')}\nHer question: ${item.q}${tgt}\nHis answer (attempt ${stage}): ${ans}`}],'qwen/qwen3.8-flash')}
+async function lpSwap(c){return orJSON([{role:'system',content:'You help a Mandarin teacher bring back a sentence the learner (HSK 3) just learned, with ONE piece changed (a different food, person, place, time or number), so he has to rebuild it. Reply ONLY with JSON {"q":"","zh":"","en":""}: q = a natural question in simple Chinese (max 18 characters) whose natural answer is the changed sentence; zh = the changed sentence; en = its English.'},{role:'user',content:`Learned sentence: ${c.zh} (${c.en})`}],'qwen/qwen3.8-flash')}
+function lpSource(){const v=LS.get('loopsrc','cecilia-2026-12-16');if(v==='open')return null;if(v==='pasted')return LS.get('looppasted',null);return LESSONS.find(l=>l.id===v)||null}
+async function loopLoop(){await loadHSK();if(!orKey()){st('The sentence loop needs her thinking (OpenRouter).');return}
+ const L=lpSource();const queue=[];const hist=[];let turn=0,nones=0,done=0;LOOPPARK.n=0;const back=[];
+ // yesterday's (and older) cards come first: up to 3 that are due
+ const due=CARDS.filter(c=>c.next&&c.next<=today()&&c.q).slice(-3);for(const c of due)queue.push({q:c.q,zh:c.zh,en:c.en,card:c,ret:'day'});
+ if(L)for(const it of L.items)queue.push({...it,lesson:L.id});
+ let q0=null;
+ while(!STOP&&!(FREEMAX&&done>=FREEMAX)){turn++;
+  let item=null;const bi=back.findIndex(b=>b.at<=turn);if(bi>=0){item=back.splice(bi,1)[0]}else if(queue.length)item=queue.shift();else item={q:q0||(turn===1?'今天你想聊什么？':'还有呢？')};
+  hist.push('柯乐笛: '+item.q);$('board').innerHTML=`<div class="en" style="text-align:center;font-size:20px">${esc(item.q)}</div>${item.ret?`<div class="sm" style="text-align:center">🔄 ${item.ret==='day'?'from an earlier day':'again, with one piece changed'}</div>`:''}`;setCur(item.q);
+  st('👂 听 · listen');await sayLive(item.q);if(STOP)break;
+  let j=null,ans='',stage=1;
+  for(;stage<=2&&!STOP;stage++){st(stage===1?'🎤 你说 · try it (English or German if you are stuck)':'🎤 try again with the hint');LASTQ=item.q;const r=await hearFree();LASTQ='';if(STOP)break;
+   if(r.cmd==='none'){nones++;if(nones>=2){STOP=true;paused=true;break}stage--;await say('nohear');continue}nones=0;
+   if(r.cmd==='next'){j=null;break}if(r.cmd){stage--;continue}
+   ans=r.text;hist.push('他: '+ans);$('heard').innerHTML=`<small>She heard:</small> ${esc(ans)}`;st('💭 …');
+   try{j=await lpJudge(item,ans,stage,hist)}catch(e){$('asrinfo').textContent='She could not think: '+e.message;j=null;break}
+   if(j.verdict==='ok')break;
+   if(stage===1&&j.verdict==='hint'&&j.hint_zh){$('board').innerHTML=`<div class="en" style="text-align:center">${esc(item.q)}</div><div class="fix"><small>💡 hint</small>${boardFree(j.hint_zh)}<div class="en">${esc(j.hint_en||'')}</div></div>`;setCur(j.hint_zh,null,j.hint_en);
+    if(j.react)await sayLive(j.react);await sayLive(j.hint_zh);continue}
+   if(j.verdict!=='model'&&stage===1)continue;break}
+  if(STOP)break;if(!j){if(item.card){item.card.next=today()}continue}
+  q0=j.next_q||null;
+  const firstOk=j.verdict==='ok'&&stage===1;
+  if(item.card){const c=item.card;c.seen=today();const d=new Date();d.setDate(d.getDate()+(firstOk?3:1));c.next=d.toISOString().slice(0,10);saveCards()}
+  if(j.verdict==='ok'){smile(1200);if(j.react)await sayLive(j.react);
+   const fixed=j.zh&&norm(j.zh).join('')!==norm(ans).join('');
+   if(fixed||(!firstOk&&item.zh)){const c=item.card||{id:'c'+Date.now().toString(36),t:new Date().toISOString(),source:'teach',teacher:L?L.teacher+' (via 柯乐笛)':'柯乐笛',intent:j.intent||ans,zh:j.zh||item.zh,py:window.pinyinPro?pinyinPro.pinyin(j.zh||item.zh):'',en:j.en||item.en||'',pieces:lpPieces(j.pieces,j.zh),said:0,parked:[],q:item.q,lesson:item.lesson||''};
+    if(!item.card)CARDS.push(c);c.next=c.next||(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)})();await lpSayTwice(c);for(const p of c.pieces)saveWord(p.zh,p.en,c.zh,p.kind)}
+   logT({mode:'loop',q:item.q,me:ans,v:'ok',stage});done++;continue}
+  // model sentence → card
+  const zh=j.zh||item.zh;if(!zh){continue}
+  const c=item.card||{id:'c'+Date.now().toString(36),t:new Date().toISOString(),source:'teach',teacher:L?L.teacher+' (via 柯乐笛)':'柯乐笛',intent:j.intent||ans,zh,py:window.pinyinPro?pinyinPro.pinyin(zh):'',en:j.en||item.en||'',pieces:lpPieces(j.pieces,zh),said:0,parked:[],q:item.q,lesson:item.lesson||''};
+  if(!item.card){CARDS.push(c);const d=new Date();d.setDate(d.getDate()+1);c.next=d.toISOString().slice(0,10)}
+  if(j.react)await sayLive(j.react);await lpSayTwice(c);if(STOP)break;
+  for(const p of c.pieces)saveWord(p.zh,p.en,c.zh,p.kind);
+  for(const p of c.pieces)if(p.kind==='slipped')addStruggle({mode:'loop',q:item.q,me:ans,what:'word: had to be given the known word '+p.zh+' ('+p.en+')'});
+  logT({mode:'loop',q:item.q,me:ans,v:j.verdict,zh:c.zh,said:c.said});done++;
+  // 7. return a few turns later with one piece swapped
+  if(!item.ret){try{const w=await lpSwap(c);if(w&&w.q&&w.zh)back.push({q:w.q,zh:w.zh,en:w.en,at:turn+3+Math.floor(Math.random()*3),ret:'swap'})}catch(e){}}
+  await wait(400)}
+ const parked=CARDS.filter(c=>(c.parked||[]).length&&c.seen!=='x').slice(-10);
+ $('board').innerHTML=`<div class="lcard"><b>🔄 Loop · ${done} sentences</b><div class="sm">${CARDS.filter(c=>c.t&&c.t.slice(0,10)===today()).length} cards today · ${back.length} returns still waiting</div>${parked.some(c=>c.parked.length)?'<div style="margin-top:6px"><b>🅿️ parked questions</b>'+parked.filter(c=>c.parked.length).map(c=>`<div class="sm">${esc(c.zh)}: ${c.parked.map(esc).join(' · ')}</div>`).join('')+'</div>':''}<div style="margin-top:6px"><button type="button" class="pb" id="lpcopy">📋 copy today's cards (JSON)</button></div></div>`;
+ $('lpcopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(CARDS.filter(c=>c.t&&c.t.slice(0,10)===today()).map(({q,next,seen,lesson,...c})=>c),null,1))}catch(e){}$('lpcopy').textContent='✓ copied'}}
+/* lesson picker: built-in lessons, open topic, or cards pasted from Bridge */
+{const sel=$('loopsrc');sel.innerHTML=LESSONS.map(l=>`<option value="${l.id}">📚 ${esc(l.title)}</option>`).join('')+'<option value="open">💬 open: she picks up what you say</option><option value="pasted">📋 pasted lesson (from Bridge)</option>';
+ sel.value=LS.get('loopsrc','cecilia-2026-12-16');const sh=()=>$('looppaste').classList.toggle('hide',sel.value!=='pasted');sh();sel.onchange=()=>{LS.set('loopsrc',sel.value);sh()};
+ $('loopload').onclick=async()=>{const raw=$('looptext').value.trim();let cards=[],qs=[];const m=raw.match(/\[[\s\S]*\]/);
+  try{if(m)cards=JSON.parse(m[0]);qs=raw.slice(m?raw.indexOf(m[0])+m[0].length:0).split('\n').map(x=>x.trim()).filter(x=>/[一-鿿]/.test(x))}catch(e){$('loopmsg').textContent='⚠️ could not read the cards: '+e.message;return}
+  cards=cards.filter(c=>c&&c.zh);if(!cards.length&&!qs.length){$('loopmsg').textContent='⚠️ no cards or questions found';return}
+  $('loopmsg').textContent='…';let items=cards.map(c=>({zh:c.zh,en:c.en||'',q:''}));
+  try{const j=await orJSON([{role:'system',content:'A Mandarin teacher wants to replay a lesson. For each target sentence write one natural question in simple Chinese (max 18 characters) whose natural answer is that sentence. If the teacher\'s own questions fit, use them. Reply ONLY with JSON {"q":["",...]} in the same order as the sentences.'},{role:'user',content:'Sentences:\n'+items.map((x,i)=>(i+1)+'. '+x.zh).join('\n')+(qs.length?'\nTeacher questions:\n'+qs.join('\n'):'')}],'qwen/qwen3.8-flash');(j.q||[]).forEach((q,i)=>{if(items[i])items[i].q=q})}catch(e){}
+  items=items.filter(x=>x.q);for(const q of qs)if(!items.some(x=>x.q===q))items.push({q});
+  const t=(cards[0]&&cards[0].teacher)||'teacher';LS.set('looppasted',{id:'pasted-'+today(),title:today()+' · '+t+' · '+items.length+' items',teacher:t,items});$('loopmsg').textContent='✓ '+items.length+' items loaded'}}
 async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}RUN=true;STOP=false;SESS={corr:0,garb:0};costTick(true);$('go').classList.add('hide');$('stop').classList.remove('hide');
  try{await mic()}catch(e){st('Microphone not allowed.');RUN=false;$('go').classList.remove('hide');return}
  AC.resume();{const o=outInit();if(o.c){try{await o.c.resume()}catch(e){}}/* while the sound output wakes up she greets without words: a wave or the fist-and-palm salute, then speaks */if(gesture('hello'))await gDone();else await new Promise(r=>setTimeout(r,700))}if(ISME())await say('hello');else await sayLive(MEN()?'你好，'+MEN()+'！我们开始吧。':'你好！我们开始吧。');
  if(MODE==='talk'){if(!orKey()){st('Talk needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else await talkLoop()}
  if(MODE==='voc'){await vocLoop();STOP=true}
  if(MODE==='free'){await freeLoop();STOP=true}
+ if(MODE==='loop'){await loopLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='exam'){const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]});STOP=true}
  let KEEPm='';if(MODE==='ladder'){KEEP='';await ladderLoop();KEEPm=KEEP;STOP=true}
  if(MODE==='chat'){if(!orKey()){st('Chat needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else{await chatLoop($('chattopic').value);STOP=true}}
@@ -1034,11 +1144,11 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
   const sb=document.createElement('div');sb.id='sidefold';sb.appendChild($('statbox'));if(set)sb.appendChild(set);ms.appendChild(sb);low.appendChild(la)
   board.after(low);if(!wide.matches){
    board.style.position='relative';const bs=document.createElement('div');bs.id='bscroll';[...board.childNodes].forEach(n=>bs.appendChild(n));board.appendChild(bs);board.querySelector('.shows').firstChild.textContent='';const foot=document.createElement('div');foot.id='foot';foot.appendChild($('costline'));foot.appendChild($('vocline').parentNode);board.appendChild(foot);
-   ['chatpick','ladpick','reppick'].forEach(id=>{const el=$(id);el.classList.add('sheet');board.appendChild(el);el.insertAdjacentHTML('beforeend','<div style="text-align:right;margin-top:6px"><button class="main pickok" style="padding:4px 14px">✓ OK</button></div>')});
+   ['chatpick','ladpick','reppick','looppick'].forEach(id=>{const el=$(id);el.classList.add('sheet');board.appendChild(el);el.insertAdjacentHTML('beforeend','<div style="text-align:right;margin-top:6px"><button class="main pickok" style="padding:4px 14px">✓ OK</button></div>')});
    document.querySelectorAll('.pickok').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.add('hide'));
    const shut=()=>document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hide'));setTimeout(shut,0);$('go').addEventListener('click',shut);
    board.querySelector('.shows').insertAdjacentHTML('beforeend',' <button id="pickbtn" class="hide" style="margin-left:auto">⚙️ topic</button>');
-   $('pickbtn').onclick=()=>{const id=MODE==='chat'?'chatpick':MODE==='rep'?'reppick':'ladpick';$(id).classList.toggle('hide')};
+   $('pickbtn').onclick=()=>{const id=MODE==='chat'?'chatpick':MODE==='rep'?'reppick':MODE==='loop'?'looppick':'ladpick';$(id).classList.toggle('hide')};
    document.querySelectorAll('#sidefold details').forEach(d=>{const w=document.createElement('div');w.className='sheetbody';[...d.childNodes].filter(n=>n.nodeName!=='SUMMARY').forEach(n=>w.appendChild(n));w.insertAdjacentHTML('afterbegin','<div style="position:sticky;top:0;text-align:right;margin:-4px -4px 0 0"><button class="sheetx" style="border:0;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px">✕</button></div>');w.querySelector('.sheetx').onclick=e=>{e.preventDefault();d.open=false};d.appendChild(w);d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#sidefold details').forEach(o=>{if(o!==d)o.open=false})})});
    low.classList.add('hide');const h=document.querySelector('label:has(#help)');const h1=document.querySelector('header h1');if(h&&h1){h1.after(h);h.classList.add('helpnear')}}}
  wide.addEventListener('change',()=>location.reload())})();
@@ -1046,11 +1156,11 @@ document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>{const el=$(b.dataset.
 function pmShow(){$('spdq').textContent=(+$('spd').value).toFixed(2)+'×';$('lenq').textContent=$('len').value}
 ['spd','len'].forEach(k=>$(k).addEventListener('input',pmShow));setTimeout(pmShow,300);
 /* built-in manual: hover any main control (computer) to see what it does */
-const TIPS={"#m-rep": "🔁 Repeat — she says a sentence from the HSK 3 trainer, you say it back. She checks every syllable, helps with the words you missed, brings back the ones you struggled with, and adjusts speed and sentence length to you.", "#m-talk": "💬 Talk — she asks short everyday questions, you answer freely. She reacts, gives you a better version and lets you repeat it.", "#m-ladder": "🌳 Ladder — 252 sentences in rings, from 我是迈克 in the middle to longer sentences outside. Say each one after her; right the first time = green. A ring opens when 80% of the one before is green.", "#m-first":"🌱 First lesson — the guided beginner lesson: hello, your name, numbers with your hand, where you are from. For people who start from zero. Afterwards the 🌳 Ladder continues from 我是… .","#m-voc":"📚 Words — your own flashcards from the chats: say the word, see pinyin and meaning, mark knew it / not yet. Spaced repetition like Anki; words you miss twice get a short vocabulary training with sentences.","#m-chat": "🗨️ Chat — a real slow conversation: describe a picture (she keeps asking until it is used up), talk about your family, hobby, work…, hear a story, or ask her. Say English if stuck; tap 说完了 when done. Ends with a short note on what to practise next.", "a[href='wx/']": "💬 微信 — text chat with her like on WeChat. She corrects your message in one line and answers; tap 拼 for pinyin or EN for English under her messages.", "label:has(#help)": "Help language: which language she uses for help — the meaning shown with a sentence, her spoken explanations when you miss words, and the short tips in Chat. 中文 only = no translations, short corrections in Chinese.", "#go": "Start (or Space). Headphones on — she listens through the microphone.", "#ankibtn": "Downloads the words you needed in chats as a file for Anki (only new ones; 'all again' for everything).", "#pmrow": "Her speaking speed and the sentence length (number of syllables) for Repeat. She also adjusts both herself as you go.", ".shows": "Show now: reveal the characters, pinyin or translation of what she just said, only when you need it.", "#mvbtn": "Her music video — sing along with her."};for(const [q,t] of Object.entries(TIPS))document.querySelectorAll(q).forEach(e=>e.setAttribute('data-tip',t));
+const TIPS={"#m-rep": "🔁 Repeat — she says a sentence from the HSK 3 trainer, you say it back. She checks every syllable, helps with the words you missed, brings back the ones you struggled with, and adjusts speed and sentence length to you.", "#m-talk": "💬 Talk — she asks short everyday questions, you answer freely. She reacts, gives you a better version and lets you repeat it.", "#m-ladder": "🌳 Ladder — 252 sentences in rings, from 我是迈克 in the middle to longer sentences outside. Say each one after her; right the first time = green. A ring opens when 80% of the one before is green.", "#m-first":"🌱 First lesson — the guided beginner lesson: hello, your name, numbers with your hand, where you are from. For people who start from zero. Afterwards the 🌳 Ladder continues from 我是… .","#m-loop":"🔄 Loop — the sentence loop, like a lesson with a real teacher: she asks, you try; if it does not come out right she gives a hint first, the full sentence only if needed. Then you say it twice (reading, then from memory), and it comes back a few turns later with one piece changed, and again the next day. Start from a lesson (16 Dec Cecilia · food) or let her pick a topic.","#m-voc":"📚 Words — your own flashcards from the chats: say the word, see pinyin and meaning, mark knew it / not yet. Spaced repetition like Anki; words you miss twice get a short vocabulary training with sentences.","#m-chat": "🗨️ Chat — a real slow conversation: describe a picture (she keeps asking until it is used up), talk about your family, hobby, work…, hear a story, or ask her. Say English if stuck; tap 说完了 when done. Ends with a short note on what to practise next.", "a[href='wx/']": "💬 微信 — text chat with her like on WeChat. She corrects your message in one line and answers; tap 拼 for pinyin or EN for English under her messages.", "label:has(#help)": "Help language: which language she uses for help — the meaning shown with a sentence, her spoken explanations when you miss words, and the short tips in Chat. 中文 only = no translations, short corrections in Chinese.", "#go": "Start (or Space). Headphones on — she listens through the microphone.", "#ankibtn": "Downloads the words you needed in chats as a file for Anki (only new ones; 'all again' for everything).", "#pmrow": "Her speaking speed and the sentence length (number of syllables) for Repeat. She also adjusts both herself as you go.", ".shows": "Show now: reveal the characters, pinyin or translation of what she just said, only when you need it.", "#mvbtn": "Her music video — sing along with her."};for(const [q,t] of Object.entries(TIPS))document.querySelectorAll(q).forEach(e=>e.setAttribute('data-tip',t));
 try{const q=new URLSearchParams(location.search);if(q.get('mode')){setMode(q.get('mode'));history.replaceState(null,'',location.pathname);st('🌳 Well done with the first lesson! Now the Ladder: say each sentence after me. Press ▶.')}else setTimeout(()=>onboard(false),600)}catch(e){}
 $('go').addEventListener('click',()=>{document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hide'));document.querySelectorAll('#sidefold details').forEach(d=>d.open=false)});
 $('go').onclick=()=>{if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resume()}if(!RUN)lesson()};
-try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{OUT&&OUT.c&&OUT.c.resume()})}catch(e){}$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-first').onclick=()=>firstLesson();$('m-voc').onclick=()=>setMode('voc');$('m-ladder').onclick=()=>setMode('ladder');$('m-free').onclick=()=>setMode('free');if(MODE==='free'&&!LS.get('labfree',false))MODE='rep';setMode(MODE);
+try{navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>{OUT&&OUT.c&&OUT.c.resume()})}catch(e){}$('m-rep').onclick=()=>setMode('rep');$('m-talk').onclick=()=>setMode('talk');$('m-chat').onclick=()=>setMode('chat');$('m-first').onclick=()=>firstLesson();$('m-voc').onclick=()=>setMode('voc');$('m-ladder').onclick=()=>setMode('ladder');$('m-free').onclick=()=>setMode('free');$('m-loop').onclick=()=>setMode('loop');if(MODE==='free'&&!LS.get('labfree',false))MODE='rep';setMode(MODE);
 $('stop').onclick=async()=>{STOP=true;hush();cmdResolve&&cmdResolve('stop')};
 const cmd=c=>{if(!RUN)return;if(cmdResolve)cmdResolve(c);};
 document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
