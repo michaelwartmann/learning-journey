@@ -331,7 +331,9 @@ function addLine(el,spk,text,a){const dur=a.dur||0,tEnd=a.tEnd||now(),tStart=tEn
   if(!text||!/[\p{L}\p{N}]/u.test(text)||isNoise(text)){el.remove();return}
   /* merge short fragments into the previous line of the same speaker */
   const prev=lastBy[spk];const short=zhOnly(text).length>0&&zhOnly(text).length<3&&!/[a-z]/i.test(text);
-  if(prev&&short&&prev.el.isConnected&&tStart-prev.tEnd<2000){el.remove();prev.rec.text=prev.rec.text.replace(/[。.！!？?，,\s]+$/,'')+text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
+  const lastEl=[...L.querySelectorAll('.ln:not(.wait)')].pop();
+  const sameTurn=prev&&spk!=='?'&&prev.el===lastEl&&tStart-prev.tEnd<4000&&zhOnly(prev.rec.text+text).length<60&&hasZh(prev.rec.text)===hasZh(text);
+  if(prev&&prev.el.isConnected&&((short&&tStart-prev.tEnd<2000)||sameTurn)){el.remove();prev.rec.text=short?prev.rec.text.replace(/[。.！!？?，,\s]+$/,'')+text:prev.rec.text+(/[。.！!？?，,]$/.test(prev.rec.text)?'':'，')+text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
   el.classList.remove('wait');
   const rec={id:Date.now()+':'+k,k,t:new Date().toISOString().slice(0,19),spk,text,dur:+dur.toFixed(1),asrMs:a.asrMs,asrModel:a.model,cost:a.cost||0};
   let i=LOG.length;while(i>0&&(LOG[i-1].k||0)>k&&LOG[i-1].sess===SESS)i--;rec.sess=SESS;LOG.splice(i,0,rec);el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
@@ -356,11 +358,12 @@ function save(zh,m,ctx){if(!hasZh(zh))return;const i=SAVED.findIndex(x=>x.zh===z
  if(i>=0){SAVED[i]={...SAVED[i],...Object.fromEntries(Object.entries(rec).filter(([k,v])=>v))}}else SAVED.unshift(rec);LS.set('saved',SAVED)}
 
 /* ---------- review + exports ---------- */
+function lessonLog(){let i=LOG.length-1;while(i>0&&Date.parse(LOG[i].t+'Z')-Date.parse(LOG[i-1].t+'Z')<3600000)i--;return LOG.slice(Math.max(0,i))}
 function lessonCards(){return CARDS.filter(c=>!c.wait&&c.zh)}
 function allPieces(kind){const seen=new Set(),out=[];lessonCards().forEach(c=>c.pieces.filter(p=>p.kind===kind).forEach(p=>{if(!seen.has(p.zh)){seen.add(p.zh);out.push({...p,ctx:c.zh})}}));return out}
 function renderReview(){const cs=lessonCards();const nw=allPieces('new'),sl=allPieces('slipped');const pq=cs.flatMap(c=>c.parked.map(q=>({q,zh:c.zh})));
  const row=p=>`<div class="row"><span class="h">${esc(p.zh)}</span> ${esc(p.py)} · ${esc(p.en)}${p.level?` <span class="tag known">HSK ${p.level}</span>`:''}</div>`;
- $('rbody').innerHTML=`<div class="small">${cs.length} cards · ${nw.length} new words · ${sl.length} slipped · ${pq.length} questions · ${LOG.length} stream lines · ≈ $${COST.toFixed(3)} this session</div>
+ $('rbody').innerHTML=`<div class="small">${cs.length} cards · ${nw.length} new words · ${sl.length} slipped · ${pq.length} questions · ${lessonLog().length} stream lines · ≈ $${COST.toFixed(3)} this session</div>
   <h3>Cards</h3>${cs.map(c=>`<div class="row"><span class="h">${esc(c.zh)}</span> ${c.said>=2?'✓✓':c.said?'✓':''}<br>${esc(c.py)}<br><span class="small">${esc(c.en)}</span></div>`).join('')||'<div class="small">None yet.</div>'}
   <h3><span class="tag new">new</span> words</h3>${nw.map(row).join('')||'<div class="small">None.</div>'}
   <h3><span class="tag slipped">slipped</span> words (you know them, but they didn't come)</h3>${sl.map(row).join('')||'<div class="small">None.</div>'}
@@ -373,8 +376,8 @@ $('cpw').onclick=()=>{const seen=new Set();const rows=[];
  [...allPieces('new'),...allPieces('slipped')].forEach(p=>{seen.add(p.zh);rows.push([p.zh,p.py,p.en,p.kind,p.ctx])});
  SAVED.forEach(x=>{if(!seen.has(x.zh)&&!known(x.zh)){seen.add(x.zh);rows.push([x.zh,x.py,x.m,'tapped',x.ctx])}});
  lessonCards().forEach(c=>rows.push([c.zh,c.py,c.en,'sentence','']));copy(rows.map(r=>r.join('\t')).join('\n'))};
-$('cpt').onclick=()=>copy(LOG.map(r=>r.t.replace('T',' ')+'  '+(r.spk==='M'?'[me] ':r.spk==='T'?'[T] ':'')+r.text+(r.tr?'\n      '+r.tr:'')).join('\n'));
-$('cpl').onclick=()=>copy(['time\tspeaker\tsec\tasr_ms\tasr_model\tgloss_ms\tcost_usd\ttext'].concat(LOG.map(r=>[r.t,r.spk||'',r.dur||'',r.asrMs||'',r.asrModel||'',r.glossMs||'',(r.cost||0).toFixed(6),r.text].join('\t'))).join('\n'));
+$('cpt').onclick=()=>copy(lessonLog().map(r=>r.t.replace('T',' ')+'  '+(r.spk==='M'?'[me] ':r.spk==='T'?'[T] ':'')+r.text+(r.tr?'\n      '+r.tr:'')).join('\n'));
+$('cpl').onclick=()=>copy(['time\tspeaker\tsec\tasr_ms\tasr_model\tgloss_ms\tcost_usd\ttext'].concat(lessonLog().map(r=>[r.t,r.spk||'',r.dur||'',r.asrMs||'',r.asrModel||'',r.glossMs||'',(r.cost||0).toFixed(6),r.text].join('\t'))).join('\n'));
 $('clrl').onclick=()=>{if(confirm('Start a new lesson? This clears the cards and the transcript (tapped words stay).')){CARDS=[];CUR=null;LOG=[];saveCards();LS.set('log',LOG);L.innerHTML='';renderCur();renderList();renderReview()}};
 $('clrw').onclick=()=>{if(confirm('Clear all tapped words?')){SAVED=[];LS.set('saved',SAVED);renderReview()}};
 
