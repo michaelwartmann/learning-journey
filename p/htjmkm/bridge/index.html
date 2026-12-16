@@ -137,7 +137,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
   <p><b>The card on top</b> is the sentence you are working on. It comes from: Ctrl+V of the teacher's chat text (anywhere on the page), the input box, ＋card on a line in the stream, or automatically when you ask "what is X?" and the teacher answers in Chinese.</p>
   <p>On the card: 🔊 hear it · <b>read ✓</b> after saying it once · <b>from memory</b> hides the Chinese, say it, tap to check · type a question for later in the small box.</p>
   <p><b>Words:</b> <span class="tag new">new</span> = not in HSK 1–3 · <span class="tag slipped">slipped</span> = HSK 1–3, but you had to ask for it.</p>
-  <p><b>Stream:</b> newest at the bottom. It holds still while the mouse is over it. Tap a word once for pinyin, twice for meaning.</p>
+  <p><b>Stream:</b> newest at the bottom. It follows the newest line; scroll up to hold it still, scroll back down to follow again. Tap a word once for pinyin, twice for meaning.</p>
   <p><b>Sources:</b> "Call tab + my mic": pick the lesson tab and switch on "Share tab audio"; the teacher and you are then separate. If that fails, "Room mic".</p>
   <p>Keys: Ctrl+Space start/stop · / jumps to the input box.</p>
  </div>
@@ -291,7 +291,7 @@ function renderRaw(el,text){el.querySelector('.hzrow').innerHTML=hasZh(text)?[..
 /* calm scrolling: newest at the bottom; holds still while the mouse is over the stream or it is scrolled up */
 let hover=false,pending=0;const L=$('lines');
 const atBottom=()=>L.scrollHeight-L.scrollTop-L.clientHeight<40;
-const frozen=()=>hover||!atBottom();
+const frozen=()=>!atBottom();
 function follow(){if(!frozen()){L.scrollTop=L.scrollHeight;pending=0;while(L.children.length>400)L.firstChild.remove()}else{pending++}$('newbtn').style.display=pending?'block':'none';$('newbtn').textContent=pending+' new ↓'}
 L.addEventListener('mouseenter',()=>hover=true);
 L.addEventListener('mouseleave',()=>{hover=false;if(atBottom()){L.scrollTop=L.scrollHeight;pending=0;$('newbtn').style.display='none'}});
