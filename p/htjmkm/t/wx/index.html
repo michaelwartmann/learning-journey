@@ -66,7 +66,7 @@ function render(){const L=$('list');L.innerHTML='';let lastT='';
   else if(m.kind==='story')body=`<div class="card"><div class="t">📖 ${esc(m.title||'小故事')}</div><div class="b" style="padding:0;background:none">${esc(m.t)}</div></div>`;
   else body=`<div class="b">${esc(m.t)}${m.showPy?`<span class="py">${esc(pinyinPro.pinyin(m.t))}</span>`:''}${m.showEn&&m.en?`<span class="en">${esc(m.en)}</span>`:''}</div>`;
   if(m.kind==='story'&&(m.showPy||m.showEn))body+=`<div class="fix">${m.showPy?esc(pinyinPro.pinyin(m.t)):''}${m.showEn&&m.en?'<br>'+esc(m.en):''}</div>`;
-  if(m.fix)body+=`<div class="fix">✏️ ${m.fix}</div>`;
+  if(m.fix){const fp=m.fixpy!==undefined?m.fixpy:(()=>{const d=document.createElement('div');d.innerHTML=m.fix;const b=d.querySelector('b');const z=b?b.textContent:'';return /[\u4e00-\u9fff]/.test(z)?pinyinPro.pinyin(z,{nonZh:'consecutive'}):''})();const pl=fp?`<div style="color:#2e7d32;font-size:12px;margin:1px 0 2px">${esc(fp)}</div>`:'';body+=`<div class="fix">✏️ ${m.fix.includes('</b>')?m.fix.replace('</b>','</b>'+pl).replace(/<\/div> — /,'</div>'):m.fix+pl}</div>`}
   const tools=!m.me?`<div class="tools"><button data-a="py" data-i="${i}" class="${m.showPy?'on':''}">拼</button><button data-a="en" data-i="${i}" class="${m.showEn?'on':''}">EN</button></div>`:'';
   row.innerHTML=`<div class="av ${m.me?'me':'her'}">${m.me?'迈':''}</div><div class="col">${body}${tools}</div>`;L.appendChild(row)});
  L.scrollTop=L.scrollHeight;$('cost').textContent=spent?('≈'+(spent*.86).toFixed(3)+' €'):''}
@@ -109,7 +109,7 @@ async function her(userText){$('typing').hidden=false;$('note').textContent='';
  let j;try{j=await ask([{role:'system',content:SYS},...ctx,...(userText&&WANTPIC.test(userText)?[{role:'user',content:'(He asks you for a photo. You MUST send one now: fill "photo" with a scene that fits what you are doing, and in msgs ask what he sees.)'}]:[]),...(userText?[]:[{role:'user',content:'(He just opened the chat. Greet him and start a light conversation, maybe about his day or the HSK exam he has on Sunday.)'}])])}
  catch(e){$('typing').hidden=true;$('note').textContent=key()?('She could not answer: '+e.message):'Open her classroom once on this device and save the OpenRouter key there (📊 Log tab of the trainer).';return}
  if(j.seen&&lastMe&&lastMe.kind==='photo')lastMe.seen=j.seen;
- if(j.fix&&userText){const last=[...H].reverse().find(m=>m.me);if(last){last.fix=esc(j.fix).replace(/^(.*?)( — |$)/,'<b>$1</b>$2');}}
+ if(j.fix&&userText){const last=[...H].reverse().find(m=>m.me);if(last){last.fix=esc(j.fix).replace(/^(.*?)( — |$)/,'<b>$1</b>$2');const zh=String(j.fix).split(' — ')[0];last.fixpy=/[\u4e00-\u9fff]/.test(zh)?pinyinPro.pinyin(zh,{nonZh:'consecutive'}):'';}}
  const t0=stamp();let gap=true;
  for(const t of (j.msgs||[]).filter(Boolean)){await new Promise(r=>setTimeout(r,1500+Math.min(9000,t.length*380)));H.push({t,time:t0,gap});gap=false;save();render()}
  if(j.song&&SONGS[j.song.i]){await new Promise(r=>setTimeout(r,2500));H.push({kind:'song',song:SONGS[j.song.i],t:j.song.t||'',time:t0});save();render()}
