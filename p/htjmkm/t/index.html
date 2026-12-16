@@ -373,15 +373,18 @@ async function translate(h){if(TRC[h])return TRC[h];
  const j=await r.json();addOR(j,j.usage?(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7):0);const t=j.choices[0].message.content;const o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));TRC[h]=o;const ks=Object.keys(TRC);if(ks.length>400)delete TRC[ks[0]];LS.set('ttr',TRC);return o}
 async function peek(){document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));const el=$('peek');
  /* if the board already shows this sentence (e.g. her "better" version with pinyin), don't repeat characters and pinyin; only add the translation */
- const zh=t=>String(t||'').replace(/[^\u4e00-\u9fff]/g,'');const onBoard=CUR&&zh(CUR.h).length>1&&zh($('board').textContent).includes(zh(CUR.h));
- const want=onBoard?(SHOW.en||SHOW.de):(SHOW.hz||SHOW.py||SHOW.en||SHOW.de);
- if(!CUR||!want){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';const V=onBoard?{...SHOW,hz:false,py:false}:SHOW;
+ const zh=t=>String(t||'').replace(/[^\u4e00-\u9fff]/g,'');const z=CUR?zh(CUR.h):'';
+ /* on the board already: as plain text (her question) → hide only the Hanzi; with pinyin above each character (.sent) → hide Hanzi and pinyin */
+ const onBoard=z.length>1&&zh($('board').textContent).includes(z);const onBoardPy=onBoard&&[...$('board').querySelectorAll('.sent')].some(e=>zh(e.textContent).includes(z));
+ const V=onBoardPy?{...SHOW,hz:false,py:false}:onBoard?{...SHOW,hz:false}:SHOW;const want=V.hz||V.py||V.en||V.de;
+ if(!CUR||!want){el.classList.add('hide');return}el.classList.remove('hide');const h=CUR.h;let o='';
  if(V.hz)o+=`<div class="hz">${esc(h)}</div>`;
  if(V.py)o+=`<div class="py">${esc(CUR.py||(window.pinyinPro?pinyinPro.pinyin(h,{nonZh:'removed'}):''))}</div>`;
  if(V.en)o+=`<div class="tr" id="pk-en">${esc(CUR.en||'…')}</div>`;if(V.de)o+=`<div class="tr" id="pk-de">${esc(CUR.de||'…')}</div>`;el.innerHTML=o;
  if((V.en&&!CUR.en)||(V.de&&!CUR.de)){const c=CUR;try{const t=await translate(h);c.en=c.en||t.en||'—';c.de=c.de||t.de||'—'}catch(e){c.en=c.en||'(no translation)';c.de=c.de||'(keine Übersetzung)'}if(c===CUR)peek()}}
 const setCur=(h,py,en)=>{CUR={h,py,en,de:(TRC[h]||{}).de};peek()};
 document.querySelectorAll('.shows button').forEach(b=>b.onclick=()=>{SHOW[b.dataset.s]=!SHOW[b.dataset.s];LS.set('tshow',SHOW);peek()});
+document.querySelectorAll('.shows button').forEach(b=>b.classList.toggle('on',!!SHOW[b.dataset.s]));
 /* praise: plain words at first, then street Chinese as the streak grows; every slang word comes with a small card so it is taught, not just said */
 let lastSl='';
 async function praiseG(c,wow){if(wow){await gPlay('wow',1);await praise(c);return}if(!c&&Math.random()<.6){await gPlay('yes',1);return}await praise(c);await gPlay(/[牛六]/.test($('say').textContent)?'six':'praise',.45)}
