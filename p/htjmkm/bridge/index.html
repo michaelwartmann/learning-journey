@@ -109,6 +109,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
  <button id="tme" title="Hide my own lines">me</button>
  <button id="bnew" title="Start fresh: empty window, cards and transcript put away (still in Review → older lessons are kept in this browser)">New</button>
  <button id="brev" title="Lesson review and export">Review</button>
+ <span id="zhm" title="How much of YOUR speech in the last 10 minutes was Chinese" style="display:none;font-size:13px;font-weight:600"></span>
  <span class="small" id="cost"></span>
  <div id="st">Press Start. Paste the teacher's chat text anywhere (Ctrl+V) to get it as a card with pinyin.</div>
 </div>
@@ -139,6 +140,7 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
   <p><b>Words:</b> <span class="tag new">new</span> = not in HSK 1–3 · <span class="tag slipped">slipped</span> = HSK 1–3, but you had to ask for it.</p>
   <p><b>Stream:</b> newest at the bottom. It follows the newest line; scroll up to hold it still, scroll back down to follow again. Tap a word once for pinyin, twice for meaning.</p>
   <p><b>Sources:</b> "Call tab + my mic": pick the lesson tab and switch on "Share tab audio"; the teacher and you are then separate. If that fails, "Room mic".</p>
+  <p><b>中 %</b> (top bar, with "Call tab + my mic"): how much of your own speech in the last 10 minutes was Chinese. Green 50 %+, orange 25–50 %, red below.</p>
   <p>Keys: Ctrl+Space start/stop · / jumps to the input box.</p>
  </div>
 </div>
@@ -338,9 +340,15 @@ function addLine(el,spk,text,a){const dur=a.dur||0,tEnd=a.tEnd||now(),tStart=tEn
   if(prev&&prev.el.isConnected&&((short&&tStart-prev.tEnd<2000)||sameTurn)){el.remove();prev.rec.text=short?prev.rec.text.replace(/[。.！!？?，,\s]+$/,'')+text:prev.rec.text+(/[。.！!？?，,]$/.test(prev.rec.text)?'':'，')+text;prev.tEnd=tEnd;prev.rec.cost=(prev.rec.cost||0)+(a.cost||0);renderRaw(prev.el,prev.rec.text);gloss(prev.el,prev.rec);return}
   el.classList.remove('wait');
   const rec={id:Date.now()+':'+k,k,t:new Date().toISOString().slice(0,19),spk,text,dur:+dur.toFixed(1),asrMs:a.asrMs,asrModel:a.model,cost:a.cost||0};
-  let i=LOG.length;while(i>0&&(LOG[i-1].k||0)>k&&LOG[i-1].sess===SESS)i--;rec.sess=SESS;LOG.splice(i,0,rec);el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
+  let i=LOG.length;while(i>0&&(LOG[i-1].k||0)>k&&LOG[i-1].sess===SESS)i--;rec.sess=SESS;LOG.splice(i,0,rec);zhMeter();el.dataset.rid=rec.id;lastBy[spk]={el,rec,tEnd};renderRaw(el,text);follow();
   if(hasZh(text))gloss(el,rec);else{el.classList.add('enl');el.querySelector('.b-tr').remove();el.querySelector('.b-card').remove();LS.set('log',LOG.slice(-800))}}
 const SESS=Date.now().toString(36);
+/* Chinese-share meter: own lines ("me") in the last 10 minutes; Chinese characters vs Latin words (one word counts 1.5) */
+function zhMeter(){const el=$('zhm');const since=new Date(Date.now()-600000).toISOString().slice(0,19);
+ const mine=LOG.filter(r=>r.spk==='M'&&r.t>=since);if(mine.length<3){el.style.display='none';return}
+ let z=0,l=0;mine.forEach(r=>{z+=(r.text.match(/[一-鿿]/g)||[]).length;l+=(r.text.match(/[A-Za-zÄÖÜäöüß]+/g)||[]).length});
+ const pc=Math.round(100*z/(z+1.5*l||1));el.textContent='中 '+pc+' %';el.style.color=pc>=50?'var(--ok)':pc>=25?'#b7791f':'#d92d20';el.style.display=''}
+setInterval(zhMeter,30000);
 
 /* stream clicks: translation, ＋card, word taps (1 pinyin, 2 meaning + saved, 3 off) */
 L.addEventListener('click',e=>{const ln=e.target.closest('.ln');if(!ln)return;
