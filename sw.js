@@ -10,7 +10,7 @@ const CORE = [
   "fonts/source-serif-4-normal-400-700.woff2", "fonts/noto-sans-normal-400-700.woff2",
   "vendor/hanzi-writer.min.js", "vendor/hanzi-writer-data/%E5%AD%A6.json",
   "slides/zh.json", ...SLIDES.flatMap((s) => [`slides/zh/${s}.html`, `slides/en/${s}.html`, `slides/de/${s}.html`]),
-  ...["a1-cover", "a2-map", "a3-dates", "a4-chengdu", "a5-east-west", "a6-south", "a7-north"].map((s) => `slides/en/${s}.html`),
+  ...["a1-cover", "a2-map", "a3-dates", "a4-fujian", "a5-coast", "a6-south", "a7-west", "a8-north"].map((s) => `slides/en/${s}.html`),
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))));
