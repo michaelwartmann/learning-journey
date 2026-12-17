@@ -55,6 +55,7 @@
       a.textContent=(lang!=='en'&&NAV[k]&&NAV[k][lang])||a.dataset.en;
     });
     document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+    const on=document.querySelector('header.top nav a.on'); if(on&&on.parentNode.scrollWidth>on.parentNode.clientWidth) on.parentNode.scrollLeft=on.offsetLeft-16;
   }
   function addContact(){
     // a way to write to Michael from every page: in the menu and at the bottom

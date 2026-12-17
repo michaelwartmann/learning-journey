@@ -1,12 +1,12 @@
 // 一步一步 offline: the talk, fonts and slides are saved on first visit; every other page,
 // picture and tool is saved the first time it is opened. Pages show the saved copy at once
 // and refresh it in the background, so updates arrive on the next visit.
-const CACHE = "step-by-step-v3";
+const CACHE = "step-by-step-v4";
 const SLIDES = ["01-cover", "02-ladder", "03-anki", "04-problem", "05-speed", "06-people", "07-trip", "08-thanks"];
 const CORE = [
-  "./", "index.html", "resources.html", "practice.html", "practice.js", "toolkit.html", "deck.css", "deck.js", "style.css", "i18n.js", "i18n/index.json",
+  "./", "index.html", "resources.html", "practice.html", "practice.js", "toolkit.html", "deck.css", "deck.js", "style.css", "sunflower.css", "i18n.js", "i18n/index.json",
   "manifest.webmanifest", "icons/icon-192.png", "icons/favicon-64.png",
-  "fonts/fonts.css", "fonts/noto-serif-sc-normal-400-900.woff2", "fonts/noto-sans-sc-normal-400-700.woff2",
+  "fonts/fonts.css", "fonts/dm-sans-regular.woff2", "fonts/dm-sans-bold.woff2", "fonts/fraunces-regular.woff2", "fonts/noto-serif-sc-normal-400-900.woff2", "fonts/noto-sans-sc-normal-400-700.woff2",
   "fonts/source-serif-4-normal-400-700.woff2", "fonts/noto-sans-normal-400-700.woff2",
   "vendor/hanzi-writer.min.js", "vendor/hanzi-writer-data/%E5%AD%A6.json",
   "slides/zh.json", ...SLIDES.flatMap((s) => [`slides/zh/${s}.html`, `slides/en/${s}.html`, `slides/de/${s}.html`]),
