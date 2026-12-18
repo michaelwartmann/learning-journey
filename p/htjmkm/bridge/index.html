@@ -6,7 +6,7 @@
 <title>Bridge · 桥</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bridge 桥">
-<meta name="theme-color" content="#2f7f9a">
+<meta name="theme-color" content="#141619">
 <style>
 :root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d1b;--mute:#76736c;--line:#e7e3da;--acc:#1f6feb;--accbg:#e8f0fd;--ok:#1a7f4b;--okbg:#e7f5ee;--new:#c2410c;--newbg:#fdeee4;--slip:#7c3aed;--slipbg:#f1eafd}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--ink:#ecebe7;--mute:#a19e97;--line:#34332f;--acc:#7aa7ff;--accbg:#1d2a44;--ok:#5fd49a;--okbg:#17332a;--new:#fb923c;--newbg:#3a2516;--slip:#b79cff;--slipbg:#2a2140}}
@@ -121,6 +121,23 @@ body.prac #prq{display:block}
 #keys{display:flex;gap:8px;margin-top:8px}
 #keys button{flex:1;padding:9px 8px;font-size:14px;touch-action:none;user-select:none}
 #kme.down{background:#d92d20;border-color:#d92d20;color:#fff}
+/* PHONE FOCUS MODE (v2, after design review): dark, no toolbar, one-tap start, Understand (tap) / Speak (hold) */
+body.phone{--bg:#141619;--card:#1e2126;--ink:#f3f4f6;--mute:#9aa0a6;--line:#2c3036;--acc:#8ab4ff;--accbg:#1b2a42;--ok:#f3f4f6;--okbg:#18201b;--new:#ffb38a;--newbg:#3a2516}
+body.phone #bar{display:none!important}
+#start,#strip{display:none}
+body.phone:not(.running) #start{display:flex}
+body.phone.running #strip{display:flex}
+#start{position:fixed;inset:0;z-index:15;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#start .big{width:min(70vw,520px);height:38vh;min-height:120px;font-size:30px;font-weight:700;border-radius:22px;background:#1f8a5a;border-color:#1f8a5a;color:#fff}
+#start .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#start .row button,#start .row select{font-size:17px;padding:10px 14px;border-radius:12px}
+#start .msg{color:var(--mute);font-size:14px;min-height:18px;text-align:center}
+#strip{flex:none;align-items:center;gap:10px;padding:4px 10px;height:30px;font-size:14px;color:var(--mute)}
+#dot{width:12px;height:12px;border-radius:50%;background:#3ddc84;flex:none}
+#dot.busy{background:#f5b041}#dot.rec{background:#ff4d4f}#dot.off{background:#ff4d4f}
+#stt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strip button{padding:2px 10px;font-size:13px}
+#keys small{display:block;font-size:12px;font-weight:500;letter-spacing:.12em;opacity:.65;margin-top:4px}
 /* PHONE: one source, two big buttons at the bottom, big text */
 body.phone #tpy,body.phone #ttr,body.phone #tme,body.phone #tall,body.phone #zhm,body.phone #q,body.phone #cards,body.phone #wrap{display:none}
 body.phone #bar{padding:8px}
@@ -135,6 +152,9 @@ body.phone #keys button{min-height:96px;font-size:19px;font-weight:600;border-ra
 body.phone #keys kbd{display:none}
 body.phone #keys button{-webkit-touch-callout:none;-webkit-user-select:none}
 body.phone #kher{background:var(--accbg);border-color:var(--acc)}
+body.phone #kme{background:#2a1f1f;border-color:#6b3a3a}
+body.phone #kme.down{background:#d92d20;border-color:#d92d20}
+body.phone .card{border-radius:14px}
 /* PHONE sideways: sentence left, the two buttons stacked on the right */
 @media (orientation:landscape){
  body.phone #bar{padding:4px 8px;gap:5px}
@@ -143,14 +163,23 @@ body.phone #kher{background:var(--accbg);border-color:var(--acc)}
  body.phone #top{display:grid;grid-template-columns:1fr 30%;grid-template-rows:auto 1fr;column-gap:10px;padding-top:4px}
  body.phone #prq{grid-column:1;margin-top:0}
  body.phone #cur{grid-column:1;margin-top:4px}
- body.phone #keys{grid-column:2;grid-row:1/3;position:static;flex-direction:column;margin:0;padding:0 0 calc(6px + env(safe-area-inset-bottom))}
- body.phone #keys button{min-height:0;flex:1;font-size:18px}
- body.phone .card .zhr{font-size:32px}
+ body.phone #top{grid-template-columns:1fr 26%;column-gap:12px;padding:0 10px 8px}
+ body.phone #keys{grid-column:2;grid-row:1/3;position:static;flex-direction:column;gap:10px;margin:0;padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+ body.phone #keys button{min-height:0;font-size:22px}
+ body.phone #kher{flex:42}
+ body.phone #kme{flex:58}
+ body.phone .card .zhr{font-size:48px;line-height:1.15}
+ body.phone .card rt{font-size:19px}
+ body.phone .card .tr{font-size:20px}
 }
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:inherit;font-size:12px;background:var(--card)}
 </style>
 </head>
 <body>
+<div id="start"><button class="big" id="sgo">▶ Start lesson</button>
+ <div class="row"><select id="swho" title="Teacher"></select><button id="sprac">Practice alone</button><button id="srev">Lesson log</button></div>
+ <div class="msg" id="smsg">Phone sideways · lesson sound through the laptop speakers</div></div>
+<div id="strip"><span id="dot"></span><span id="stt">listening</span><button id="xrev">Log</button><button id="xend">■ End</button></div>
 <div id="bar">
  <button id="go" title="Start / stop listening (Ctrl+Space)">● Start</button>
  <span id="lvl" title="Sound level"><i></i></span>
@@ -238,11 +267,25 @@ function setHelpLabel(){$('ttr').textContent=help()==='de'?'DE':'EN'}
 $('who').onchange=()=>{LS.set('who',+$('who').value);setHelpLabel()};setHelpLabel();
 $('src').value=LS.get('src2','tabmic');$('src').onchange=()=>LS.set('src2',$('src').value);
 const PHONE=/[?&]phone/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<560);
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 if(PHONE){document.body.classList.add('phone');[...$('src').options].forEach(o=>{if(o.value==='tab'||o.value==='tabmic')o.remove()});
- if(!['mic','practice'].includes($('src').value))$('src').value='mic';$('kher').textContent='What did she say?';$('kme').textContent='Hold · help me say it'}
+ if(!['mic','practice'].includes($('src').value))$('src').value='mic';$('kher').innerHTML='Understand<small>TAP</small>';$('kme').innerHTML='Speak<small>HOLD</small>'}
 let WL=null;async function wake(on){try{if(on&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live)wake(true)});
 const tog=(id,cls,key,el)=>{const b=$(id);const set=v=>{b.classList.toggle('on',v);(el||$('lines')).classList.toggle(cls,v);LS.set(key,v)};set(LS.get(key,false));b.onclick=()=>set(!b.classList.contains('on'))};
+$('swho').innerHTML=$('who').innerHTML;$('swho').value=$('who').value;$('swho').onchange=()=>{$('who').value=$('swho').value;$('who').onchange()};
+async function goFocus(src){$('src').value=src;LS.set('src2',src);
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+ try{await screen.orientation.lock('landscape')}catch(e){}
+ buzz(20);start()}
+$('sgo').onclick=()=>goFocus('mic');$('sprac').onclick=()=>goFocus('practice');
+$('srev').onclick=$('xrev').onclick=()=>{renderReview();$('rev').classList.add('open')};
+$('xend').onclick=()=>stop();
+setInterval(()=>{if(!PHONE)return;const d=$('dot'),t=$('stt');const c=cardById(CUR);
+ const busy=herWait||inflight>0||(c&&c.wait)||(c&&(c.tries||[]).some(x=>x.wait));
+ const k=!live?'off':HOLDING?'rec':busy?'busy':'live';d.className=k;
+ const msg=t.dataset.msg&&Date.now()-stMsgT<4000&&!/^Listening/.test(t.dataset.msg)?t.dataset.msg:'';
+ t.textContent=msg||({off:'stopped',rec:'● recording: speak now',busy:'working…',live:PRACTICE?'practice · listening':'listening · '+teacher()})[k]},300);
 tog('tpy','allpy','allpy');tog('ttr','alltr','alltr');tog('tme','hideme','hideme');
 
 /* ---------- HSK lists ---------- */
@@ -254,7 +297,7 @@ const known=w=>H13.has(w);
 
 /* ---------- cost + calls ---------- */
 let COST=0;function addCost(c){COST+=c;$('cost').textContent=COST>0?'≈ $'+COST.toFixed(COST<.01?4:3):'';return c}
-const st=t=>$('st').textContent=t;
+let stMsgT=0;const st=t=>{$('st').textContent=t;if($('smsg')&&/Could not|needs|Keep|not|fail/i.test(t)){$('smsg').textContent=t;stMsgT=Date.now()}if($('stt'))$('stt').dataset.msg=t,stMsgT=Date.now()};
 async function asr1(b64,model){const j=await orFetch('audio/transcriptions',{model,input_audio:{data:b64,format:'wav'},language:'zh'},10000);
  return {text:(j.text||'').trim(),cost:addCost((j.usage&&+j.usage.cost)||b64.length*.75/32000*3.75e-6),model}}
 async function asr(b64){let last;for(const m of ASRM){try{return await asr1(b64,m)}catch(e){last=e;st('Recognition hiccup ('+(e.name==='AbortError'?'timeout':e.message)+'), trying backup…')}}throw last||new Error('recognition failed')}
@@ -309,7 +352,7 @@ function renderCur(){const box=$('cur');
 $('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  if(VIEW&&VIEW.t==='her'){const r=herLines()[VIEW.i];
   if(a==='hprev')showHer(-1);else if(a==='hnext')showHer(1);else if(a==='hmean'){VIEW.stage=VIEW.stage>=2?1:2;renderCur()}
-  else if(a==='say'&&r)speak(r.text);else if(a==='hkeep'&&r){VIEW=null;cardFromZh(r.text,'line')}return}
+  else if(a==='say'&&r)speak(r.text);else if(a==='hkeep'&&r){VIEW=null;cardFromZh(r.text,'line')}else if(a==='mine'){VIEW=null;renderCur()}return}
  const c=cardById(CUR);if(!c)return;
  if(a==='say')speak(c.zh);
  if(a==='read'){c.said=Math.max(c.said,1)}
@@ -359,7 +402,7 @@ const inflightBy={},segOpen={};
 const herLines=()=>LOG.filter(r=>r.sess===SESS&&r.spk!=='M');
 const busyT=()=>['T','?'].some(k=>inflightBy[k]>0||segOpen[k]);
 const sigHer=()=>{const hs=herLines();const l=hs[hs.length-1];return hs.length+':'+(l?l.text.length:0)};
-function showHer(step){const hs=herLines();
+function showHer(step){buzz(15);const hs=herLines();
  if(step==null){
   /* Space on a sentence = its meaning, even if she is already talking again; Space once more = the newest sentence */
   if(VIEW&&VIEW.t==='her'&&!herWait&&VIEW.stage===1&&hs[VIEW.i]){VIEW.stage=2;renderCur();return}
@@ -370,7 +413,7 @@ function showHer(step){const hs=herLines();
  renderCur()}
 /* a teacher segment finished (or was dropped): fill the waiting panel; never move a panel that is not waiting */
 function herLanded(spk){if(spk==='M'||!(VIEW&&VIEW.t==='her'))return;
- if(herWait&&(sigHer()!==herSig||!busyT())){herWait=false;VIEW.i=herLines().length-1}
+ if(herWait&&(sigHer()!==herSig||!busyT())){herWait=false;VIEW.i=herLines().length-1;buzz([20,60,20])}
  renderCur()}
 function herRefresh(rec){if(VIEW&&VIEW.t==='her'&&!herWait&&herLines()[VIEW.i]===rec)renderCur()}
 const isNewW=w=>hasZh(w)&&!known(w)&&!(w.length===1&&[...H13].some(x=>x.includes(w)));
@@ -381,19 +424,19 @@ function renderHer(){const box=$('cur');const hs=herLines();
  box.innerHTML=`<div class="card her"><span class="src">${esc(r.spk==='T'?teacher():'heard')} · ${new Date(r.t+'Z').toTimeString().slice(0,5)} · ${VIEW.i+1}/${hs.length}</span>
   <div class="zhr">${rubyHtml(r.text,nw.map(x=>x[0]))}</div>
   ${VIEW.stage>=2?`<div class="tr">${esc(r.tr||(hasZh(r.text)?'…':''))}</div><div class="pcs">${nw.map(([w,m])=>`<div class="pc"><b>${esc(w)}</b> ${esc(PYs(w))} · ${esc(m)}</div>`).join('')}</div>`:''}
-  <div class="acts"><button data-a="hprev" title="Earlier (←)">←</button><button data-a="hmean">${VIEW.stage>=2?'hide meaning':'meaning'}</button><button data-a="hnext" title="Later (→)">→</button><button data-a="say" title="Hear it">🔊</button><button data-a="hkeep">keep as card</button></div></div>`}
+  <div class="acts"><button data-a="hprev" title="Earlier (←)">←</button><button data-a="hmean">${VIEW.stage>=2?'hide meaning':'meaning'}</button><button data-a="hnext" title="Later (→)">→</button><button data-a="say" title="Hear it">🔊</button><button data-a="hkeep">keep as card</button>${cardById(CUR)?'<button data-a="mine">↩ my sentence</button>':''}</div></div>`}
 function clearPanel(){VIEW=null;CUR=null;herWait=false;saveCards();renderCur();renderList()}
 function holdStart(){if(HOLDING)return;if(!live){st('Press Start first.');return}
  if(!hasMic){st('“Help me say it” needs your microphone: choose “Call tab + my mic” or “Room mic”.');return}
- HOLDING=true;holdBuf=[];holdT0=now();$('kme').classList.add('down');renderCur()}
-async function holdEnd(){if(!HOLDING)return;HOLDING=false;$('kme').classList.remove('down');const dur=(now()-holdT0)/1000;const len=holdBuf.reduce((a,b)=>a+b.length,0);
+ HOLDING=true;buzz(20);holdBuf=[];holdT0=now();$('kme').classList.add('down');renderCur()}
+async function holdEnd(){if(!HOLDING)return;HOLDING=false;buzz(30);$('kme').classList.remove('down');const dur=(now()-holdT0)/1000;const len=holdBuf.reduce((a,b)=>a+b.length,0);
  if(dur<.5||len<OUT*.4){holdBuf=[];renderCur();st('Keep Enter held down while you speak, and let go when done.');return}
  const f=new Float32Array(len);let o=0;for(const c of holdBuf){f.set(c,o);o+=c.length}holdBuf=[];
  if(PRACTICE&&PR&&PR.stage==='repeat'&&cardById(PR.card)){CUR=PR.card;VIEW=null;return checkTry(f,dur)}
  const c=newCard({source:'said',intent:'…',zh:'',wait:true});setCur(c.id);
  try{const t0=now();const a=await asr(wavB64(f));if(!a.text||isNoise(a.text))throw new Error('nothing heard');
   addLine(newLine('M'),'M',a.text,{dur,tEnd:now(),asrMs:Math.round(now()-t0),model:a.model,cost:a.cost});
-  await ask(a.text,c,PRACTICE&&PR?QS[PR.i][0]:'');if(PRACTICE&&PR&&c.zh){PR.stage='repeat';PR.card=c.id;renderQ()}}
+  await ask(a.text,c,PRACTICE&&PR?QS[PR.i][0]:'');buzz([20,60,20]);if(PRACTICE&&PR&&c.zh){PR.stage='repeat';PR.card=c.id;renderQ()}}
  catch(e){c.intent='';c.en='(I did not catch that: '+(e.message||e)+'. Hold Enter and say it again.)';delete c.wait;saveCards();if(CUR===c.id)renderCur()}}
 const inField=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'){e.preventDefault();toggle();return}
@@ -470,7 +513,7 @@ async function checkTry(f,dur){const c=cardById(PR.card);c.tries=c.tries||[];con
   addLine(newLine('M'),'M',r.heard,{dur,tEnd:now(),asrMs:Math.round(now()-t0),model:a.model,cost:a.cost});
   if(lcsMark(c.zh,r.heard).score>=90)c.said=Math.max(c.said,1)}
  catch(e){r.heard='(not caught: '+(e.message||e)+')'}
- delete r.wait;saveCards();if(CUR===c.id)renderCur();renderList()}
+ delete r.wait;buzz([20,60,20]);saveCards();if(CUR===c.id)renderCur();renderList()}
 
 /* =====================================================================
    STREAM
@@ -648,9 +691,9 @@ async function start(){const src=$('src').value;st('Starting…');
     streams.push(m);pipe(AC.createMediaStreamSource(m),'M');PRACTICE=true;document.body.classList.add('prac');if(!PR)nextQ(0);else renderQ()}
    if(src==='mic'||src==='tabmic'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:src==='tabmic',noiseSuppression:false,autoGainControl:true,channelCount:1}});
     streams.push(m);pipe(AC.createMediaStreamSource(m),src==='mic'?'?':'M')}}
-  live=true;wake(true);$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
+  live=true;wake(true);document.body.classList.add('running');$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
  }catch(e){st('Could not start: '+(e.message||e));cleanup()}}
-function cleanup(){wake(false);live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
+function cleanup(){wake(false);document.body.classList.remove('running');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
  try{AC&&AC.close()}catch(e){}AC=null;$('go').textContent='● Start';$('go').classList.remove('live');$('lvl').firstChild.style.width='0'}
 function stop(){procs.forEach(x=>x.v.end());cleanup();st('Stopped. Cards and transcript are kept in this browser (Review).')}
 function toggle(){live?stop():start()}
