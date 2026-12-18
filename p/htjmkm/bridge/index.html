@@ -105,6 +105,16 @@ body.still .card .tr{font-size:17px}
 @media (prefers-color-scheme:dark){.card.hold{background:#3b1512;color:#ffb4ab}}
 .card.hold .zhr{color:inherit}
 #hint{color:var(--mute);font-size:14px;padding:8px 2px}
+#prq{display:none;margin-top:8px;background:var(--accbg);border-radius:12px;padding:9px 12px}
+body.prac #prq{display:block}
+#prq .q{font-size:26px;line-height:1.1;margin:4px 0 2px}
+#prq .qe{color:var(--mute);font-size:14px}
+#prq .qa{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.try{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.try .sc{font-weight:700;font-size:18px}
+.try .hz{font-size:24px;letter-spacing:1px}
+.try .ok{color:var(--ok)}.try .miss{color:#d92d20;text-decoration:underline}
+.try .heard{color:var(--mute);font-size:14px}
 #keys{display:flex;gap:8px;margin-top:8px}
 #keys button{flex:1;padding:9px 8px;font-size:14px;touch-action:none;user-select:none}
 #kme.down{background:#d92d20;border-color:#d92d20;color:#fff}
@@ -119,6 +129,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
   <option value="tabmic">Call tab + my mic (best)</option>
   <option value="tab">Call tab only</option>
   <option value="mic">Room mic (speakers on)</option>
+  <option value="practice">Practice alone (no call)</option>
  </select>
  <select id="who" title="Teacher → help language"></select>
  <button id="tpy" title="Pinyin over every word in the stream">拼</button>
@@ -133,6 +144,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
 </div>
 <div id="top">
  <input id="q" placeholder="What you want to say: English, Deutsch, pinyin or 汉字, even mixed. Enter." autocomplete="off" spellcheck="false">
+ <div id="prq"></div>
  <div id="cur"></div>
  <div id="keys"><button id="kher"><kbd>Space</kbd> what did she say?</button><button id="kme">hold <kbd>Enter</kbd> · help me say it</button></div>
  <div id="cards"></div>
@@ -240,8 +252,9 @@ function rubyHtml(zh,bold){const chars=[...zh];const zc=chars.filter(hasZh).join
 const tagFor=p=>p.kind==='new'?'<span class="tag new">new</span>':p.kind==='slipped'?'<span class="tag slipped">slipped</span>':(p.level?`<span class="tag known">HSK ${p.level}</span>`:'');
 const SRC={paste:'from chat',line:'from the lesson',input:'your sentence',teach:'teacher gave the word',said:'you said'};
 function renderCur(){const box=$('cur');
- if(HOLDING){box.innerHTML='<div class="card hold"><div class="zhr">● listening…</div><div class="tr">Say your sentence. Use English or German for the word you are missing. Let go when done.</div></div>';return}
+ if(HOLDING){box.innerHTML=`<div class="card hold"><div class="zhr">● listening…</div><div class="tr">${PRACTICE&&PR&&PR.stage==='repeat'?'Say the whole sentence in Chinese. Let go when done.':'Say your sentence. Use English or German for the word you are missing. Let go when done.'}</div></div>`;return}
  if(VIEW&&VIEW.t==='her')return renderHer();
+ if(!cardById(CUR)&&PRACTICE){box.innerHTML='';return}
  const c=cardById(CUR);if(!c){box.innerHTML='<div id="hint">Nothing moves here until you ask. <kbd>Space</kbd> shows what she just said (again: the meaning, <kbd>←</kbd> earlier). Hold <kbd>Enter</kbd> and say your sentence to get it in Chinese. <kbd>Esc</kbd> clears.</div>';return}
  const de=(c.de&&(help()==='de'||c.lang==='de'))?`<div class="tr">${esc(c.de)}</div>`:'';
  box.innerHTML=`<div class="card${c.wait?' wait':''}${c.mem?' mem':''}" data-id="${c.id}">
@@ -258,6 +271,7 @@ function renderCur(){const box=$('cur');
    <button data-a="reveal" class="reveal">show ✓</button>
    <input class="park" placeholder="question for later…">
   </div>
+  ${tryHtml(c)}
   ${c.parked.length?`<div class="parked">? ${c.parked.map(esc).join(' · ')}</div>`:''}
  </div>`}
 $('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
@@ -291,11 +305,11 @@ async function cardFromZh(text,source,intent){text=String(text).trim();if(!hasZh
 
 /* ---------- input box: anything in → Chinese out, as a card ---------- */
 let askSeq=0;
-async function ask(text,card){const zhShare=zhOnly(text).length/Math.max(1,text.replace(/\s/g,'').length);
+async function ask(text,card,ctx){const zhShare=zhOnly(text).length/Math.max(1,text.replace(/\s/g,'').length);
  if(!card&&zhShare>.6){$('q').value='';return cardFromZh(text,'paste')}
  const my=++askSeq;const c=card||newCard({source:'input',intent:text,zh:'',wait:true});c.intent=text;setCur(c.id);
  try{const o=await llm([{role:'system',content:'You help Michael, a German native who also speaks English and Dutch, talk live with his Chinese teacher. His Mandarin is about HSK 3. Reply with JSON only.'},
-  {role:'user',content:`${card?"He said this aloud (speech recognition: his Chinese may be misheard as similar-sounding words, so use the context to work out what he meant; ignore fillers and false starts)":"He typed"}: "${text}"\nIt may be English, German, pinyin (often without tones), Chinese characters, or a mix, e.g. pinyin with one English or German word where he lacks the Chinese word, or words in the wrong order.\nGive the Chinese sentence he wants to say.\nRules: natural spoken Mandarin a teacher would use; prefer simple words he likely knows (HSK 1–4); keep his own Chinese words and order where they are fine, fix only what is wrong; simplified characters.\nReturn {"lang":"en|de|zh|mix","zh":"the Chinese sentence","en":"English meaning","de":"German meaning","gaps":[{"src":"the word he wrote in English/German or misspelled","zh":"Chinese word used for it","en":"English"}],"alt":[{"zh":"other common way to say the key word","note":"when to use it"}]}.\n"gaps": the words he did not know (empty if none). "alt": at most 2, only if useful.`}],500);
+  {role:'user',content:`${ctx?"He is answering his teacher's question: \""+ctx+"\"\n":""}${card?"He said this aloud (speech recognition: his Chinese may be misheard as similar-sounding words, so use the context to work out what he meant; ignore fillers and false starts)":"He typed"}: "${text}"\nIt may be English, German, pinyin (often without tones), Chinese characters, or a mix, e.g. pinyin with one English or German word where he lacks the Chinese word, or words in the wrong order.\nGive the Chinese sentence he wants to say.\nRules: natural spoken Mandarin a teacher would use; prefer simple words he likely knows (HSK 1–4); keep his own Chinese words and order where they are fine, fix only what is wrong; simplified characters.\nReturn {"lang":"en|de|zh|mix","zh":"the Chinese sentence","en":"English meaning","de":"German meaning","gaps":[{"src":"the word he wrote in English/German or misspelled","zh":"Chinese word used for it","en":"English"}],"alt":[{"zh":"other common way to say the key word","note":"when to use it"}]}.\n"gaps": the words he did not know (empty if none). "alt": at most 2, only if useful.`}],500);
   c.zh=String(o.zh||'');c.py=PYs(c.zh);c.en=o.en||'';c.de=o.de||'';c.lang=o.lang;c.alt=(o.alt||[]).filter(a=>a&&a.zh).slice(0,2);
   const wholeForeign=(o.lang==='en'||o.lang==='de')&&text.trim().split(/\s+/).length>2;
   c.pieces=(o.gaps||[]).filter(g=>g&&g.zh&&c.zh.includes(g.zh)).map(g=>piece(g.zh,g.en||g.src,!wholeForeign)).filter(p=>!(wholeForeign&&p.kind===''&&p.zh.length<2));
@@ -343,19 +357,22 @@ function holdStart(){if(HOLDING)return;if(!live){st('Press Start first.');return
 async function holdEnd(){if(!HOLDING)return;HOLDING=false;$('kme').classList.remove('down');const dur=(now()-holdT0)/1000;const len=holdBuf.reduce((a,b)=>a+b.length,0);
  if(dur<.5||len<OUT*.4){holdBuf=[];renderCur();st('Keep Enter held down while you speak, and let go when done.');return}
  const f=new Float32Array(len);let o=0;for(const c of holdBuf){f.set(c,o);o+=c.length}holdBuf=[];
+ if(PRACTICE&&PR&&PR.stage==='repeat'&&cardById(PR.card)){CUR=PR.card;VIEW=null;return checkTry(f,dur)}
  const c=newCard({source:'said',intent:'…',zh:'',wait:true});setCur(c.id);
  try{const t0=now();const a=await asr(wavB64(f));if(!a.text||isNoise(a.text))throw new Error('nothing heard');
   addLine(newLine('M'),'M',a.text,{dur,tEnd:now(),asrMs:Math.round(now()-t0),model:a.model,cost:a.cost});
-  await ask(a.text,c)}
+  await ask(a.text,c,PRACTICE&&PR?QS[PR.i][0]:'');if(PRACTICE&&PR&&c.zh){PR.stage='repeat';PR.card=c.id;renderQ()}}
  catch(e){c.intent='';c.en='(I did not catch that: '+(e.message||e)+'. Hold Enter and say it again.)';delete c.wait;saveCards();if(CUR===c.id)renderCur()}}
 const inField=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'){e.preventDefault();toggle();return}
  if(inField()||e.ctrlKey||e.metaKey||e.altKey||$('rev').classList.contains('open'))return;
- if(e.code==='Space'){e.preventDefault();showHer()}
+ if(PRACTICE&&e.code==='Space'){e.preventDefault();if(PR)speak(QS[PR.i][0])}
+ else if(PRACTICE&&(e.key==='n'||e.key==='N')){e.preventDefault();nextQ(1)}
+ else if(e.code==='Space'){e.preventDefault();showHer()}
  else if(e.key==='Enter'){e.preventDefault();if(!e.repeat)holdStart()}
  else if(e.key==='ArrowLeft'){e.preventDefault();showHer(-1)}
  else if(e.key==='ArrowRight'){e.preventDefault();showHer(1)}
- else if(e.key==='Escape')clearPanel();
+ else if(e.key==='Escape'){clearPanel();if(PRACTICE&&PR){PR.stage='answer';PR.card=null;renderQ()}}
  else if(e.key==='/'){e.preventDefault();$('q').focus()}});
 document.addEventListener('keyup',e=>{if(e.key==='Enter')holdEnd()});
 window.addEventListener('blur',()=>holdEnd());
@@ -370,6 +387,56 @@ $('tall').onclick=()=>setAll(!$('tall').classList.contains('on'));
 /* Ctrl+V anywhere outside the input boxes: Chinese → card at once, anything else → input box */
 document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const t=(e.clipboardData||window.clipboardData).getData('text');if(!t||!t.trim())return;e.preventDefault();
  if(hasZh(t)&&zhOnly(t).length/Math.max(1,t.replace(/\s/g,'').length)>.5)cardFromZh(t,'paste');else{$('q').value=t.trim();$('q').focus()}});
+
+/* =====================================================================
+   PRACTICE ALONE: a question → hold Enter, answer (English for missing words) → clean sentence
+   → hold Enter again, say the whole sentence → how close it was. N = next question, Space = hear it.
+   ===================================================================== */
+let PRACTICE=false,PR=LS.get('pr',null);
+const QS=[
+ ['你周末一般做什么？','What do you usually do at the weekend?'],
+ ['你今天早上吃了什么？','What did you eat this morning?'],
+ ['你为什么学习汉语？','Why are you learning Chinese?'],
+ ['你最喜欢的中国菜是什么？','What is your favourite Chinese dish?'],
+ ['你去中国以后，想先去哪儿？','After you get to China, where do you want to go first?'],
+ ['你平时怎么去买东西？','How do you usually go shopping?'],
+ ['你喜欢骑自行车吗？为什么？','Do you like cycling? Why?'],
+ ['昨天晚上你几点睡觉的？','What time did you go to bed last night?'],
+ ['你家附近有什么好玩的地方？','Is there anything fun to do near your home?'],
+ ['你觉得学汉语什么最难？','What do you think is hardest about learning Chinese?'],
+ ['你今天天气怎么样？','How is the weather where you are today?'],
+ ['你小时候喜欢做什么？','What did you like to do as a child?'],
+ ['你在中国想认识什么样的人？','What kind of people do you want to meet in China?'],
+ ['你最近看了什么电影或者视频？','What film or video have you watched recently?'],
+ ['你在饭馆怎么点菜？','How do you order food in a restaurant?'],
+ ['你觉得高铁和飞机哪个更方便？','Do you think the high-speed train or the plane is more convenient?'],
+ ['你每天学习汉语多长时间？','How long do you study Chinese every day?'],
+ ['春节的时候你打算做什么？','What do you plan to do at Spring Festival?'],
+ ['你喜欢热闹的城市还是安静的地方？','Do you like lively cities or quiet places?'],
+ ['如果你有一天的时间，你想做什么？','If you had a whole free day, what would you like to do?']];
+function nextQ(d){const i=PR?(PR.i+d+QS.length)%QS.length:Math.floor(Math.random()*QS.length);PR={i,stage:'answer',card:null};LS.set('pr',PR);CUR=null;VIEW=null;renderCur();renderQ();speak(QS[i][0])}
+function renderQ(){if(!PR)return;LS.set('pr',PR);const [zh,en]=QS[PR.i];
+ $('prq').innerHTML=`<span class="src">practice · question ${PR.i+1}/${QS.length}</span><div class="q">${rubyHtml(zh,[])}</div><div class="qe">${esc(en)}</div>
+  <div class="qa"><button data-q="say">🔊 hear it <kbd>Space</kbd></button><button data-q="next">next question <kbd>N</kbd></button></div>
+  <div id="hint">${PR.stage==='answer'?'<b>Step 1.</b> Hold <kbd>Enter</kbd> and answer. Say English or German for any word you are missing.':'<b>Step 2.</b> Read the sentence below, then hold <kbd>Enter</kbd> and say the whole sentence in Chinese. Again as often as you like. <kbd>Esc</kbd> = answer again.'}</div>`}
+$('prq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PR)return;if(b.dataset.q==='say')speak(QS[PR.i][0]);if(b.dataset.q==='next')nextQ(1)});
+/* how much of the target sentence came back: longest common subsequence over the characters */
+function lcsMark(target,heard){const t=[...target].filter(hasZh),h=[...heard].filter(hasZh);const n=t.length,m=h.length;
+ const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=t[i]===h[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const ok=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(t[i]===h[j]){ok[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ return {t,ok,score:n?Math.round(100*d[0][0]/Math.max(n,m)):0}}
+function tryHtml(c){const r=(c.tries||[])[c.tries?c.tries.length-1:0];if(!r)return '';
+ if(r.wait)return '<div class="try"><span class="heard">checking…</span></div>';
+ const mk=lcsMark(c.zh,r.heard);const msg=mk.score>=100?'perfect':mk.score>=85?'almost':mk.score>=60?'close':'try again';
+ return `<div class="try"><span class="sc">${mk.score}% · ${msg}</span> <span class="heard">(try ${c.tries.length})</span>
+  <div class="hz">${mk.t.map((ch,k)=>`<span class="${mk.ok[k]?'ok':'miss'}">${esc(ch)}</span>`).join('')}</div>
+  <div class="heard">heard: ${esc(r.heard)}${mk.score<100?' · red = not heard.':''} Tones are not judged.</div></div>`}
+async function checkTry(f,dur){const c=cardById(PR.card);c.tries=c.tries||[];const r={wait:true};c.tries.push(r);saveCards();renderCur();
+ try{const t0=now();const a=await asr(wavB64(f));r.heard=String(a.text||'').trim()||'(nothing)';
+  addLine(newLine('M'),'M',r.heard,{dur,tEnd:now(),asrMs:Math.round(now()-t0),model:a.model,cost:a.cost});
+  if(lcsMark(c.zh,r.heard).score>=90)c.said=Math.max(c.said,1)}
+ catch(e){r.heard='(not caught: '+(e.message||e)+')'}
+ delete r.wait;saveCards();if(CUR===c.id)renderCur();renderList()}
 
 /* =====================================================================
    STREAM
@@ -511,6 +578,7 @@ function makeVAD(sr,spk){const ratio=sr/OUT;let carry=0;const pre=[];let seg=nul
   lvls[spk]=rms;$('lvl').firstChild.style.width=Math.min(100,Math.max(...Object.values(lvls))*900)+'%';
   /* hold-to-talk: my microphone goes straight into the held sentence, not into the stream */
   if(HOLDING&&spk!=='T'){holdBuf.push(y);seg=null;speechFrames=0;ownFrames=0;quiet=0;segOpen[spk]=false;if(now()-holdT0>30000)holdEnd();return}
+  if(PRACTICE)return;
   const thr=Math.max(.006,nf*2.8);const loud=rms>thr;
   if(spk==='T'&&loud)tabLoudUntil=now()+300;
   const mine=loud&&now()>tabLoudUntil;
@@ -532,11 +600,13 @@ async function start(){const src=$('src').value;st('Starting…');
    if(src==='tab'||src==='tabmic'){const d=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false},preferCurrentTab:false,selfBrowserSurface:'exclude',systemAudio:'include'});
     if(!d.getAudioTracks().length){d.getTracks().forEach(t=>t.stop());throw new Error('No audio shared. Pick the lesson tab and switch on “Share tab audio”.')}
     streams.push(d);d.getVideoTracks().forEach(t=>t.enabled=false);pipe(AC.createMediaStreamSource(new MediaStream(d.getAudioTracks())),'T');d.getAudioTracks()[0].onended=()=>{if(live)stop()}}
+   if(src==='practice'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+    streams.push(m);pipe(AC.createMediaStreamSource(m),'M');PRACTICE=true;document.body.classList.add('prac');if(!PR)nextQ(0);else renderQ()}
    if(src==='mic'||src==='tabmic'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:src==='tabmic',noiseSuppression:false,autoGainControl:true,channelCount:1}});
     streams.push(m);pipe(AC.createMediaStreamSource(m),src==='mic'?'?':'M')}}
   live=true;$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
  }catch(e){st('Could not start: '+(e.message||e));cleanup()}}
-function cleanup(){live=false;hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
+function cleanup(){live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
  try{AC&&AC.close()}catch(e){}AC=null;$('go').textContent='● Start';$('go').classList.remove('live');$('lvl').firstChild.style.width='0'}
 function stop(){procs.forEach(x=>x.v.end());cleanup();st('Stopped. Cards and transcript are kept in this browser (Review).')}
 function toggle(){live?stop():start()}
