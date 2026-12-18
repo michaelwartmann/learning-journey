@@ -118,6 +118,32 @@ body.prac #prq{display:block}
 #keys{display:flex;gap:8px;margin-top:8px}
 #keys button{flex:1;padding:9px 8px;font-size:14px;touch-action:none;user-select:none}
 #kme.down{background:#d92d20;border-color:#d92d20;color:#fff}
+/* PHONE: one source, two big buttons at the bottom, big text */
+body.phone #tpy,body.phone #ttr,body.phone #tme,body.phone #tall,body.phone #zhm,body.phone #q,body.phone #cards,body.phone #wrap{display:none}
+body.phone #bar{padding:8px}
+body.phone #go{min-width:110px;padding:10px 14px;font-size:17px}
+body.phone #top{flex:1;max-height:none;border-bottom:0;display:flex;flex-direction:column;padding-bottom:0}
+body.phone #cur{flex:1;overflow:auto}
+body.phone .card .zhr{font-size:36px;line-height:1.2}
+body.phone .card rt{font-size:15px}
+body.phone .card .tr{font-size:18px}
+body.phone #keys{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+body.phone #keys button{min-height:96px;font-size:19px;font-weight:600;border-radius:14px}
+body.phone #keys kbd{display:none}
+body.phone #keys button{-webkit-touch-callout:none;-webkit-user-select:none}
+body.phone #kher{background:var(--accbg);border-color:var(--acc)}
+/* PHONE sideways: sentence left, the two buttons stacked on the right */
+@media (orientation:landscape){
+ body.phone #bar{padding:4px 8px;gap:5px}
+ body.phone #go{min-width:90px;padding:6px 10px;font-size:15px}
+ body.phone #st{display:none}
+ body.phone #top{display:grid;grid-template-columns:1fr 30%;grid-template-rows:auto 1fr;column-gap:10px;padding-top:4px}
+ body.phone #prq{grid-column:1;margin-top:0}
+ body.phone #cur{grid-column:1;margin-top:4px}
+ body.phone #keys{grid-column:2;grid-row:1/3;position:static;flex-direction:column;margin:0;padding:0 0 calc(6px + env(safe-area-inset-bottom))}
+ body.phone #keys button{min-height:0;flex:1;font-size:18px}
+ body.phone .card .zhr{font-size:32px}
+}
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:inherit;font-size:12px;background:var(--card)}
 </style>
 </head>
@@ -128,7 +154,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
  <select id="src" title="What Bridge listens to">
   <option value="tabmic">Call tab + my mic (best)</option>
   <option value="tab">Call tab only</option>
-  <option value="mic">Room mic (speakers on)</option>
+  <option value="mic">Room mic / phone</option>
   <option value="practice">Practice alone (no call)</option>
  </select>
  <select id="who" title="Teacher → help language"></select>
@@ -143,7 +169,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
  <div id="st">Press Start. Paste the teacher's chat text anywhere (Ctrl+V) to get it as a card with pinyin.</div>
 </div>
 <div id="top">
- <input id="q" placeholder="What you want to say: English, Deutsch, pinyin or 汉字, even mixed. Enter." autocomplete="off" spellcheck="false">
+ <input id="q" placeholder="What you want to say: English, pinyin or 汉字, even mixed. Enter." autocomplete="off" spellcheck="false">
  <div id="prq"></div>
  <div id="cur"></div>
  <div id="keys"><button id="kher"><kbd>Space</kbd> what did she say?</button><button id="kme">hold <kbd>Enter</kbd> · help me say it</button></div>
@@ -155,10 +181,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Lesson review</b><button id="rclose">Close</button></div>
  <div id="rbody"></div>
  <div class="btns">
-  <button id="cpk">Copy cards for Kē Lèdí</button>
-  <button id="cpw">Copy words for Anki</button>
-  <button id="cpt">Copy transcript</button>
-  <button id="cpl">Copy performance log</button>
+  <button id="clog" style="font-weight:600">Send lesson log (everything in one)</button>
  </div>
  <div class="btns">
   <button id="clrl">New lesson (empty the window)</button>
@@ -202,15 +225,20 @@ const PYs=w=>{try{return pinyinPro.pinyin(w,{nonZh:'consecutive'})}catch(e){retu
 const now=()=>performance.now();
 
 /* ---------- settings ---------- */
-const WHO=[['Cecilia','en'],['Junyu','de'],['Vera','en'],['Maomika','en'],['Jessica','en'],['Sanmere','en'],['Huiyan','en'],['Jenny','en'],['Lillian','en'],['Jie','en'],['Claude','en'],['Kē Lèdí','en'],['Other · English','en'],['Other · Deutsch','de']];
-$('who').innerHTML=WHO.map(([n,l],i)=>`<option value="${i}">${esc(n)} → ${l==='de'?'Deutsch':'English'}</option>`).join('');
-$('who').value=LS.get('who',0);
+const WHO=[['Cecilia','en'],['Junyu','en'],['Vera','en'],['Maomika','en'],['Jessica','en'],['Sanmere','en'],['Huiyan','en'],['Jenny','en'],['Lillian','en'],['Jie','en'],['Claude','en'],['Kē Lèdí','en'],['Other','en']];
+$('who').innerHTML=WHO.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+$('who').value=Math.min(LS.get('who',0),WHO.length-1);
 const help=()=>WHO[+$('who').value][1];
 const helpName=()=>help()==='de'?'German':'English';
 const teacher=()=>WHO[+$('who').value][0];
 function setHelpLabel(){$('ttr').textContent=help()==='de'?'DE':'EN'}
 $('who').onchange=()=>{LS.set('who',+$('who').value);setHelpLabel()};setHelpLabel();
 $('src').value=LS.get('src2','tabmic');$('src').onchange=()=>LS.set('src2',$('src').value);
+const PHONE=/[?&]phone/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<560);
+if(PHONE){document.body.classList.add('phone');[...$('src').options].forEach(o=>{if(o.value==='tab'||o.value==='tabmic')o.remove()});
+ if(!['mic','practice'].includes($('src').value))$('src').value='mic';$('kher').textContent='What did she say?';$('kme').textContent='Hold · help me say it'}
+let WL=null;async function wake(on){try{if(on&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live)wake(true)});
 const tog=(id,cls,key,el)=>{const b=$(id);const set=v=>{b.classList.toggle('on',v);(el||$('lines')).classList.toggle(cls,v);LS.set(key,v)};set(LS.get(key,false));b.onclick=()=>set(!b.classList.contains('on'))};
 tog('tpy','allpy','allpy');tog('ttr','alltr','alltr');tog('tme','hideme','hideme');
 
@@ -252,10 +280,11 @@ function rubyHtml(zh,bold){const chars=[...zh];const zc=chars.filter(hasZh).join
 const tagFor=p=>p.kind==='new'?'<span class="tag new">new</span>':p.kind==='slipped'?'<span class="tag slipped">slipped</span>':(p.level?`<span class="tag known">HSK ${p.level}</span>`:'');
 const SRC={paste:'from chat',line:'from the lesson',input:'your sentence',teach:'teacher gave the word',said:'you said'};
 function renderCur(){const box=$('cur');
- if(HOLDING){box.innerHTML=`<div class="card hold"><div class="zhr">● listening…</div><div class="tr">${PRACTICE&&PR&&PR.stage==='repeat'?'Say the whole sentence in Chinese. Let go when done.':'Say your sentence. Use English or German for the word you are missing. Let go when done.'}</div></div>`;return}
+ if(HOLDING){box.innerHTML=`<div class="card hold"><div class="zhr">● listening…</div><div class="tr">${PRACTICE&&PR&&PR.stage==='repeat'?'Say the whole sentence in Chinese. Let go when done.':'Say your sentence. Use English for the word you are missing. Let go when done.'}</div></div>`;return}
  if(VIEW&&VIEW.t==='her')return renderHer();
  if(!cardById(CUR)&&PRACTICE){box.innerHTML='';return}
- const c=cardById(CUR);if(!c){box.innerHTML='<div id="hint">Nothing moves here until you ask. <kbd>Space</kbd> shows what she just said (again: the meaning, <kbd>←</kbd> earlier). Hold <kbd>Enter</kbd> and say your sentence to get it in Chinese. <kbd>Esc</kbd> clears.</div>';return}
+ const c=cardById(CUR);if(!c){if(PHONE){box.innerHTML='<div id="hint">Nothing moves here until you ask.<br><b>What did she say?</b> shows her last sentence with pinyin. Tap again for the meaning, ← → for earlier ones.<br><b>Hold · help me say it</b>: hold, say your sentence with English for missing words, let go.</div>';return}
+ box.innerHTML='<div id="hint">Nothing moves here until you ask. <kbd>Space</kbd> shows what she just said (again: the meaning, <kbd>←</kbd> earlier). Hold <kbd>Enter</kbd> and say your sentence to get it in Chinese. <kbd>Esc</kbd> clears.</div>';return}
  const de=(c.de&&(help()==='de'||c.lang==='de'))?`<div class="tr">${esc(c.de)}</div>`:'';
  box.innerHTML=`<div class="card${c.wait?' wait':''}${c.mem?' mem':''}" data-id="${c.id}">
   <span class="src">${esc(SRC[c.source]||'')} · ${new Date(c.t+'Z').toTimeString().slice(0,5)}</span>
@@ -380,7 +409,8 @@ window.addEventListener('blur',()=>holdEnd());
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
 ['src','who'].forEach(id=>$(id).addEventListener('change',()=>$(id).blur()));
 $('kher').onclick=()=>showHer();
-$('kme').addEventListener('pointerdown',e=>{e.preventDefault();holdStart()});
+$('kme').addEventListener('pointerdown',e=>{e.preventDefault();try{$('kme').setPointerCapture(e.pointerId)}catch(x){}holdStart()});
+$('kme').addEventListener('contextmenu',e=>e.preventDefault());
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('kme').addEventListener(t,()=>holdEnd()));
 const setAll=v=>{document.body.classList.toggle('still',!v);$('tall').classList.toggle('on',v);LS.set('showall',v);if(v)L.scrollTop=L.scrollHeight};
 $('tall').onclick=()=>setAll(!$('tall').classList.contains('on'));
@@ -415,10 +445,11 @@ const QS=[
  ['你喜欢热闹的城市还是安静的地方？','Do you like lively cities or quiet places?'],
  ['如果你有一天的时间，你想做什么？','If you had a whole free day, what would you like to do?']];
 function nextQ(d){const i=PR?(PR.i+d+QS.length)%QS.length:Math.floor(Math.random()*QS.length);PR={i,stage:'answer',card:null};LS.set('pr',PR);CUR=null;VIEW=null;renderCur();renderQ();speak(QS[i][0])}
+const HK=PHONE?'the red button':'<kbd>Enter</kbd>';
 function renderQ(){if(!PR)return;LS.set('pr',PR);const [zh,en]=QS[PR.i];
  $('prq').innerHTML=`<span class="src">practice · question ${PR.i+1}/${QS.length}</span><div class="q">${rubyHtml(zh,[])}</div><div class="qe">${esc(en)}</div>
   <div class="qa"><button data-q="say">🔊 hear it <kbd>Space</kbd></button><button data-q="next">next question <kbd>N</kbd></button></div>
-  <div id="hint">${PR.stage==='answer'?'<b>Step 1.</b> Hold <kbd>Enter</kbd> and answer. Say English or German for any word you are missing.':'<b>Step 2.</b> Read the sentence below, then hold <kbd>Enter</kbd> and say the whole sentence in Chinese. Again as often as you like. <kbd>Esc</kbd> = answer again.'}</div>`}
+  <div id="hint">${PR.stage==='answer'?`<b>Step 1.</b> Hold ${HK} and answer. Say English for any word you are missing.`:`<b>Step 2.</b> Read the sentence below, then hold ${HK} again and say the whole sentence in Chinese. As often as you like. ${PHONE?'':'<kbd>Esc</kbd> = answer again.'}`}</div>`}
 $('prq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PR)return;if(b.dataset.q==='say')speak(QS[PR.i][0]);if(b.dataset.q==='next')nextQ(1)});
 /* how much of the target sentence came back: longest common subsequence over the characters */
 function lcsMark(target,heard){const t=[...target].filter(hasZh),h=[...heard].filter(hasZh);const n=t.length,m=h.length;
@@ -542,13 +573,23 @@ function renderReview(){const cs=lessonCards();const nw=allPieces('new'),sl=allP
   <h3>Tapped words</h3>${SAVED.slice(0,80).map(x=>`<div class="row"><span class="h">${esc(x.zh)}</span> ${esc(x.py)} · ${esc(x.m)}${level(x.zh)?` <span class="tag known">HSK ${level(x.zh)}</span>`:''}</div>`).join('')||'<div class="small">None.</div>'}`}
 $('brev').onclick=()=>{renderReview();$('rev').classList.add('open')};$('rclose').onclick=()=>$('rev').classList.remove('open');
 const copy=async t=>{try{await navigator.clipboard.writeText(t);st('Copied.')}catch(e){prompt('Copy:',t)}};
-$('cpk').onclick=()=>copy(JSON.stringify(lessonCards().map(({wait,mem,...c})=>c),null,1));
-$('cpw').onclick=()=>{const seen=new Set();const rows=[];
- [...allPieces('new'),...allPieces('slipped')].forEach(p=>{seen.add(p.zh);rows.push([p.zh,p.py,p.en,p.kind,p.ctx])});
- SAVED.forEach(x=>{if(!seen.has(x.zh)&&!known(x.zh)){seen.add(x.zh);rows.push([x.zh,x.py,x.m,'tapped',x.ctx])}});
- lessonCards().forEach(c=>rows.push([c.zh,c.py,c.en,'sentence','']));copy(rows.map(r=>r.join('\t')).join('\n'))};
-$('cpt').onclick=()=>copy(lessonLog().map(r=>r.t.replace('T',' ')+'  '+(r.spk==='M'?'[me] ':r.spk==='T'?'[T] ':'')+r.text+(r.tr?'\n      '+r.tr:'')).join('\n'));
-$('cpl').onclick=()=>copy(['time\tspeaker\tsec\tasr_ms\tasr_model\tgloss_ms\tcost_usd\ttext'].concat(lessonLog().map(r=>[r.t,r.spk||'',r.dur||'',r.asrMs||'',r.asrModel||'',r.glossMs||'',(r.cost||0).toFixed(6),r.text].join('\t'))).join('\n'));
+/* ONE log for everything: paste it to Claude, who turns it into learnings + tool fixes */
+function lessonText(){const lg=lessonLog(),cs=lessonCards();const t=r=>new Date(r.t+'Z').toTimeString().slice(0,5);
+ const cost=lg.reduce((a,r)=>a+(r.cost||0),0);const asr=lg.filter(r=>r.asrMs);
+ const out=[`BRIDGE LESSON LOG · ${lg.length?lg[0].t.slice(0,10):new Date().toISOString().slice(0,10)} · ${lg.length?t(lg[0])+'–'+t(lg[lg.length-1]):''} · teacher: ${teacher()} · device: ${PHONE?'phone':'laptop'} · source: ${$('src').value}`,
+  `stats: ${lg.length} lines (${lg.filter(r=>r.spk==='M').length} mine) · ${cs.length} cards · avg recognition ${asr.length?Math.round(asr.reduce((a,r)=>a+r.asrMs,0)/asr.length):0} ms · lines ≈ $${cost.toFixed(4)}`,
+  '','== TRANSCRIPT (local time · T teacher · me · ? unknown) =='];
+ lg.forEach(r=>out.push(`${t(r)} ${r.spk==='M'?'me':r.spk==='T'?'T ':'? '}  ${r.text}${r.tr?'  // '+r.tr:''}`));
+ out.push('','== MY SENTENCES (what I tried → what Bridge gave) ==');
+ cs.forEach(c=>{out.push(`${t(c)} [${SRC[c.source]||c.source}] ${c.intent&&c.intent!==c.zh?c.intent+'  →  ':''}${c.zh}  (${c.py})  // ${c.en}`);
+  c.pieces.forEach(p=>out.push(`     word: ${p.zh} ${p.py} · ${p.en}${p.kind?' · '+p.kind:''}${p.level?' · HSK '+p.level:''}`));
+  (c.tries||[]).filter(x=>!x.wait).forEach((x,k)=>out.push(`     try ${k+1}: ${lcsMark(c.zh,x.heard).score}% · heard ${x.heard}`));
+  c.parked.forEach(q=>out.push(`     question for later: ${q}`));
+  if(c.said)out.push(`     marked: ${c.said>=2?'said from memory':'read aloud'}`)});
+ const today=new Date().toISOString().slice(0,10);const tw=SAVED.filter(x=>x.t===today);
+ if(tw.length){out.push('','== WORDS I TAPPED TODAY ==');tw.forEach(x=>out.push(`${x.zh} ${x.py} · ${x.m}${level(x.zh)?' · HSK '+level(x.zh):''}`))}
+ out.push('','== NOTES (how it felt: what helped, what got in the way) ==','');return out.join('\n')}
+$('clog').onclick=async()=>{const t=lessonText();if(PHONE&&navigator.share){try{await navigator.share({title:'Bridge lesson log',text:t});return}catch(e){}}copy(t)};
 $('clrl').onclick=()=>{newLesson();renderReview()};
 $('clrw').onclick=()=>{if(confirm('Clear all tapped words?')){SAVED=[];LS.set('saved',SAVED);renderReview()}};
 
@@ -558,7 +599,7 @@ $('clrw').onclick=()=>{if(confirm('Clear all tapped words?')){SAVED=[];LS.set('s
    ===================================================================== */
 let live=false,AC=null,procs=[],streams=[],media=[];
 const OUT=16000;let tabLoudUntil=0;const lvls={};
-function statusLive(){return 'Listening'+(inflight?' · '+inflight+' line'+(inflight>1?'s':'')+' coming':'')+' · Ctrl+Space stops'}
+function statusLive(){return 'Listening'+(inflight?' · '+inflight+' line'+(inflight>1?'s':'')+' coming':'')+(PHONE?'':' · Ctrl+Space stops')}
 function wavB64(f32){const n=f32.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,OUT,true);v.setUint32(28,OUT*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(f32[i]));const g=peak>0&&peak<.5?Math.min(4,.6/peak):1;
@@ -604,9 +645,9 @@ async function start(){const src=$('src').value;st('Starting…');
     streams.push(m);pipe(AC.createMediaStreamSource(m),'M');PRACTICE=true;document.body.classList.add('prac');if(!PR)nextQ(0);else renderQ()}
    if(src==='mic'||src==='tabmic'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:src==='tabmic',noiseSuppression:false,autoGainControl:true,channelCount:1}});
     streams.push(m);pipe(AC.createMediaStreamSource(m),src==='mic'?'?':'M')}}
-  live=true;$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
+  live=true;wake(true);$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
  }catch(e){st('Could not start: '+(e.message||e));cleanup()}}
-function cleanup(){live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
+function cleanup(){wake(false);live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
  try{AC&&AC.close()}catch(e){}AC=null;$('go').textContent='● Start';$('go').classList.remove('live');$('lvl').firstChild.style.width='0'}
 function stop(){procs.forEach(x=>x.v.end());cleanup();st('Stopped. Cards and transcript are kept in this browser (Review).')}
 function toggle(){live?stop():start()}
