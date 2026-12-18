@@ -48,6 +48,7 @@ canvas{display:block;width:100%;height:auto;animation:breathe 5.2s ease-in-out i
 .w.miss .hz,.w.miss .py{color:var(--no)}
 .w.dim{opacity:.28}
 .w .hz span.on{background:#ffe9a8;border-radius:4px}
+.sgline{justify-content:center}.sgn.sgon .hz span{background:#ffe9a8;border-radius:4px}.sgn.sgon small{color:var(--acc)!important;font-weight:bold}
 .nohz .hz{display:none}.nopy .py{display:none}
 .en{color:var(--mut);font-size:15px;margin-top:4px}
 .heard{font-family:"Noto Serif SC",serif;font-size:19px;color:#444;margin-top:8px}
@@ -171,7 +172,7 @@ body.phone .modes{gap:2px!important;width:100%}body.phone .modes button{padding:
    <div id="status">Loading…</div><div id="costline" style="font-size:13px;color:#6f675b;margin-top:4px"></div>
    <div class="say" id="say"></div>
    <div id="looppick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🔄 <select id="loopsrc"></select> <span id="loopinfo" class="sm"></span><div id="looppaste" class="hide" style="margin-top:4px"><textarea id="looptext" rows="3" style="width:100%;font-size:12px" placeholder="Paste the cards from Bridge (Copy for Kē Lèdí), optionally followed by the teacher's questions, one per line."></textarea><button type="button" class="pb" id="loopload">load</button> <span id="loopmsg" class="sm"></span></div></div>
-   <div id="reppick" style="margin-top:8px;font-size:14px">🔁 <select id="repset"><option value="trainer">trainer sentences (256, she adapts)</option><option value="exam">📝 exam Part 1 sentences (38: mock + variants)</option><option value="pairs">👄 sound pairs (甜/钱, 咸/线, 尝/唱, 辣/来)</option></select></div>
+   <div id="reppick" style="margin-top:8px;font-size:14px">🔁 <select id="repset"><option value="trainer">trainer sentences (256, she adapts)</option><option value="exam">📝 exam Part 1 sentences (38: mock + variants)</option><option value="pairs">👄 sound pairs (甜/钱, 咸/线, 尝/唱, 辣/来)</option><option value="sing">🎵 sing (小星星, 生日快乐)</option></select></div>
    <div id="ladpick" class="hide" style="margin-top:8px;font-size:14px">🌳 <select id="lsec"><option value="">all slices</option><option value="travel">旅行 Travel</option><option value="food">吃喝 Food</option><option value="home">家 Home & family</option><option value="work">工作学习 Work & study</option><option value="body">身体心情 Health & feelings</option><option value="china">中国·科技·道 China, tech & Dao</option></select> <label><input type="checkbox" id="lshow"> show the sentence at once</label> <span style="color:#6f675b">Starts at 我是 and climbs ring by ring.</span></div>
    <div id="chatpick" class="hide" style="margin-top:8px;font-size:14px;line-height:1.6">🗨️ <select id="chattopic"><option value="exam">⏱️ Exam pictures · core 31 (one shot, timed)</option><option value="exam2">⏱️ Exam pictures · extra 18</option><option value="pic">🖼️ A picture: describe it, she asks</option><option value="photo">📷 My own photo</option><option value="family">👨‍👩‍👧 A family member</option><option value="hobby">🎾 A hobby</option><option value="weekend">📅 My weekend</option><option value="travel">🧳 A trip / China</option><option value="why">🇨🇳 Why I learn Chinese</option><option value="story">📖 Tell her a story</option><option value="work">💼 My work</option><option value="food">🍜 Food</option><option value="city">🏙️ Life in a Chinese city</option><option value="health">💪 Health, sport, feelings</option><option value="nature">🌿 Nature, seasons, cycling</option><option value="tale">📖 She tells a story, then we talk</option><option value="ask">❓ I ask her questions</option><optgroup label="Add-ons"><option value="dao">☯️ 道 Daoism</option><option value="tech">🤖 Technology & AI</option><option value="tennis">🎾 Tennis</option></optgroup></select> <span id="h4box" data-tip="New HSK 4 words: she picks a few that fit the topic, uses them and asks you to use them; they go into 📚 Words.">🆕 <select id="h4n"><option value="0">no new words</option><option value="2">2 new HSK 4 words</option><option value="3">3 new HSK 4 words</option><option value="5">5 new HSK 4 words</option></select></span> <label id="talebox" data-tip="For the story: show the sentences while she tells it. Untick for pure listening."><input type="checkbox" id="taletext"> show story text</label> <input type="file" id="midphoto" accept="image/*" style="display:none"><span id="photobox" class="hide"><label class="pm" style="padding:4px 10px;cursor:pointer;display:inline-block">📷 choose / take a photo<input type="file" id="chatphoto" accept="image/*" style="display:none"></label> <img id="photothumb" class="hide" style="height:40px;border-radius:6px;vertical-align:middle"></span> <div style="color:#6f675b;font-size:12px">Stuck? Just say it in English or German: she gives you the Chinese.</div></div>
    <div style="font-size:13px;margin-top:6px"><span id="vocline" style="color:var(--mut)"></span> <a href="#" id="ankibtn" style="font-size:12px">export for Anki</a> <a href="#" id="ankiall" style="font-size:12px">(all)</a></div>
@@ -215,13 +216,14 @@ body.phone .modes{gap:2px!important;width:100%}body.phone .modes button{padding:
 const $=id=>document.getElementById(id);const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem('ex1.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ex1.'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+var PACE1=4.6;   // her pace at speed 1.0, in syllables per second (see liveRate)
 
 /* ---------- 🔄 Sync between my own devices (off unless switched on in Settings).
    One private code per learner. The learning state (words, ladder, exam progress, struggles, her notes) is merged, never replaced:
    every list is a union and every progress value takes the higher one, so two devices can never overwrite each other. ---------- */
 const SB='https://tsftpaktnqgrowzwptqg.supabase.co/rest/v1/rpc/',SBK='sb_publishable_mGFc8KNU23-m4AGxsTuIkQ_sH2ZqdIU';
 try{const u=new URL(location.href);const c=u.searchParams.get('sync');if(c&&c.length>=24){LS.set('sync',c);u.searchParams.delete('sync');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
-const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names','cards'];
+const SYNCK=['words','struggles','reports','ladder','exrep','picPass','h4','names','cards','songs'];
 async function sbRpc(fn,body,ms){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||5000);try{const r=await fetch(SB+fn,{method:'POST',signal:ctl.signal,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('sync '+r.status);return await r.json()}finally{clearTimeout(to)}}
 const BADNOTE=x=>!!(x&&typeof x.d==='string'&&x.d.startsWith('2026-12-14T18:')&&x.mode==='hobby');
 function syncMerge(k,a,b){if((k==='struggles'||k==='reports')){if(Array.isArray(a))a=a.filter(x=>!BADNOTE(x));if(Array.isArray(b))b=b.filter(x=>!BADNOTE(x))}if(b==null)return a;if(a==null)return b;
@@ -513,7 +515,7 @@ async function coachSay(){if(!CO.pend||STOP)return;const [zh,en]=CO.pend;CO.pend
 const lenOf=x=>x.w.reduce((a,w)=>a+norm(w[0]).length,0);
 const isNew=w=>!(S.word[w]&&S.word[w].ok>0);
 function meter(){try{pmShow()}catch(e){}const known=Object.values(S.word).filter(w=>w.ok>0).length;const done=Object.values(S.sent).filter(s=>s.clean>0).length;
- $('meter').innerHTML=`<span>Her speed <b>${S.speed.toFixed(2)}×</b></span><span>Sentence length <b>~${S.len}</b></span><span>Clean in a row <b>${S.streak}</b></span><span>Sentences caught first time <b>${done}/${D.p1.length}</b></span><span>Words caught by ear <b>${known}</b></span><span>To come back <b>${S.queue.length}</b></span>`;
+ $('meter').innerHTML=`<span>Her speed <b>${S.speed.toFixed(2)}×</b> (≈${(PACE1*S.speed).toFixed(1)} syllables/s)</span><span>Sentence length <b>~${S.len}</b></span><span>Clean in a row <b>${S.streak}</b></span><span>Sentences caught first time <b>${done}/${D.p1.length}</b></span><span>Words caught by ear <b>${known}</b></span><span>To come back <b>${S.queue.length}</b></span>`;
  $('spd').value=S.speed;$('spdv').textContent=S.speed.toFixed(2)+'×';$('len').value=S.len;$('lenv').textContent=S.len}
 /* next sentence: everything familiar, ONE thing new (a word, the pattern, a bit longer, or a bit faster) */
 function pick(){const due=S.queue.findIndex(q=>q.due<=S.n);if(due>=0){const q=S.queue.splice(due,1)[0];return {x:P1[q.id],review:true}}
@@ -689,7 +691,7 @@ async function live(text,speed){const key=text+'|'+speed;if(liveCache[key])retur
  const th=Math.max(...env)*.08,voiced=env.map(v=>v>th);const chars=norm(text),n=chars.length,tot=voiced.filter(Boolean).length||1,per=tot/Math.max(1,n);
  const v=[],cc=[];let acc=0,ci=-1,sil=0;for(let f=0;f<env.length;f++){const t=f*20;if(!voiced[f]){sil++;if(sil===6)v.push([t-60,'R']);continue}sil=0;const k=Math.min(n-1,Math.floor(acc/per));acc++;
   if(k!==ci){ci=k;const seq=VIS(syl(chars[k]||''));const dur=per*20;seq.forEach((x,q)=>v.push([Math.round(t+dur*q/seq.length),x]));cc.push([t,Math.round(t+dur)])}}
- v.push([env.length*20,'R']);const name='live'+(++liveN);T.tr[name]={d:Math.round(b.duration*1000),v,c:cc};SRC[name]=URL.createObjectURL(blob);return liveCache[key]=name}
+ v.push([env.length*20,'R']);const name='live'+(++liveN);const fv=voiced.indexOf(true),lv=voiced.lastIndexOf(true);T.tr[name]={d:Math.round(b.duration*1000),v,c:cc,n,sec:fv>=0?(lv-fv+1)*.02:0};SRC[name]=URL.createObjectURL(blob);return liveCache[key]=name}
 /* test: her live voice as Shan Shan (ElevenLabs Flash v2.5), mouth timed from the character timestamps ElevenLabs returns */
 const EL_VOICE='ByhETIclHirOlWnWKhHc';
 /* every sentence she has said once in Shan Shan's voice is kept on this device (IndexedDB), so saying it again costs nothing */
@@ -708,10 +710,12 @@ async function liveEL(text){const t0=performance.now();const ck=LS.get('elmodel'
   if(/[\u4e00-\u9fff]/.test(c)){if(a-last>180)v.push([last+40,'R']);const seq=VIS(syl(c));seq.forEach((x,q)=>v.push([Math.round(a+(b-a)*q/seq.length),x]));cc.push([a,b]);last=b}
   else if(/[a-zA-ZäöüÄÖÜß]/.test(c)){const m={a:'A',e:'E',i:'I',o:'O',u:'U',m:'M',b:'M',p:'M',f:'F',v:'F',w:'U',l:'L',t:'L',d:'L',n:'L',s:'C',z:'C',c:'C'}[c.toLowerCase()];if(m)v.push([a,m]);last=b}}
  const dur=Math.round((en[en.length-1]||1)*1000)+150;v.push([dur,'R']);
- const name='live'+(++liveN);T.tr[name]={d:dur,v,c:cc};SRC[name]=URL.createObjectURL(blob);
+ const name='live'+(++liveN);T.tr[name]={d:dur,v,c:cc,n:cc.length,sec:cc.length?(cc[cc.length-1][1]-cc[0][0])/1000:0};SRC[name]=URL.createObjectURL(blob);
  const info=document.getElementById('elinfo');if(info)info.textContent='answer in '+ms+' ms, '+text.length+' characters';
  return name}
-async function sayLive(text,speed){try{const name=await live(text,speed||S.speed);await speak(name,1)}catch(e){$('asrinfo').textContent='Her live voice failed: '+e.message;$('say').innerHTML='<b>'+esc(text)+'</b>';await wait(1800)}}
+/* her speed setting is coupled to what you hear: the voice engines ignore or barely follow a speed request (ElevenLabs got none at all), so the clip's real pace (syllables per second) is measured and the playback is stretched to match the setting. 1.0 ≈ 4.6 syllables/s, 0.6 ≈ 2.8. */
+function liveRate(name,sp){const tr=T.tr[name];if(!tr||!tr.n||tr.n<3||!tr.sec)return Math.max(.6,Math.min(1,sp+.1));const sps=tr.n/tr.sec;tr.sps=sps;return Math.max(.5,Math.min(1.1,PACE1*sp/sps))}
+async function sayLive(text,speed){try{const sp=speed||S.speed;const name=await live(text,sp);await speak(name,liveRate(name,sp))}catch(e){$('asrinfo').textContent='Her live voice failed: '+e.message;$('say').innerHTML='<b>'+esc(text)+'</b>';await wait(1800)}}
 function boardFree(text,o={}){const py=window.pinyinPro?pinyinPro.pinyin(text,{type:'array',nonZh:'removed'}):[];let k=0;
  return `<div class="sent">`+[...text].map(c=>/[\u4e00-\u9fff]/.test(c)?`<span class="w ${o.cls||''}"><span class="py">${esc(py[k++]||'')}</span><span class="hz"><span>${esc(c)}</span></span></span>`:'').join('')+'</div>'}
 let LASTQ='';
@@ -1094,6 +1098,74 @@ async function pairLoop(){await loadHSK();const stat=LS.get('pairs',{});let tot=
  logT({mode:'pairs',ok,tot});
  const rows=PAIRS.map(P=>{const x=stat[P.id]||{l:[0,0],s:[0,0]};return `<tr><td>${P.a[0]} / ${P.b[0]}</td><td>👂 ${x.l[0]}/${x.l[1]}</td><td>🎤 ${x.s[0]}/${x.s[1]}</td></tr>`}).join('');
  $('board').innerHTML=`<div style="text-align:center"><b>Today: ${ok}/${tot}</b></div><table style="margin:8px auto;font-size:16px">${rows}</table><div class="sm" style="text-align:center">all-time counts · these pairs come from your last four lessons</div>`}
+/* ---------- 🎵 Sing: songs from the sing-along page (tools/songs). Line by line: the tune plays with the notes lit up, she says the words, you sing it back.
+   Words are checked by toneless pinyin (in singing the melody replaces the tones, and a homophone counts as right); the melody check compares the ups and downs of your voice with the tune. ---------- */
+const SONGDIR='../../../tools/songs/';let SONGS=null;
+async function songsLoad(){if(SONGS)return SONGS;try{const ix=await (await fetch(SONGDIR+'index.json',{cache:'no-cache'})).json();SONGS=[];for(const x of ix.songs){try{SONGS.push(await (await fetch(SONGDIR+x.file,{cache:'no-cache'})).json())}catch(e){}}}catch(e){SONGS=[]}return SONGS}
+const SG_LET=['C','D','E','F','G','A','B'],SG_NAT={C:0,D:2,E:4,F:5,G:7,A:9,B:11},SG_MAJ=[0,2,4,5,7,9,11];
+function sgKey(k){const m=/^([A-G])(b|#)?$/.exec(k||'C')||['','C',''];const li=SG_LET.indexOf(m[1]),oct=li>=4?3:4;return 12*(oct+1)+SG_NAT[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)}
+function sgNotes(str){const out=[];for(const tok of str.trim().split(/\s+/)){if(!tok||tok==='|'||tok==='||')continue;const m=/^([0-7])([',]*)(\/{0,2})(\.?)(-*)$/.exec(tok);if(!m)continue;let beats=1/Math.pow(2,m[3].length);if(m[4])beats*=1.5;beats+=m[5].length;out.push({deg:+m[1],oct:(m[2].match(/'/g)||[]).length-(m[2].match(/,/g)||[]).length,beats,tok:m[1]+m[2]})}return out}
+/* lyrics you pasted: kept here and synced (key 'songs'); the sing-along page's own copy on this device is used too */
+function songLyrics(id){const o=LS.get('songs',{});if(o[id])return o[id];try{const v=localStorage.getItem('sing-lyrics-'+id);if(v){const t=JSON.parse(v);if(t){o[id]=t;LS.set('songs',o);return t}}}catch(e){}return ''}
+function songModel(s){const base=sgKey(s.key);const pool=s.lyricsFrom==='you'?[...songLyrics(s.id).replace(/[^\u4e00-\u9fff]/g,'')]:null;let used=0;
+ return s.lines.map(l=>{const notes=sgNotes(l.notes);const sung=notes.filter(n=>n.deg>0);let chars;if(pool){chars=pool.slice(used,used+sung.length);used+=sung.length}else chars=[...(l.lyrics||'').replace(/[^\u4e00-\u9fff_]/g,'')];
+  const real=chars.filter(c=>c!=='_');let py=[];try{py=pinyinPro.pinyin(real.join(''),{type:'array'});real.forEach((c,j)=>{if(c==='一'&&j<real.length-1){const nx=pinyinPro.pinyin(real[j+1],{pattern:'num'});py[j]=nx==='4'?'yí':'yì'}})}catch(e){}
+  let ci=0,ri=0;for(const n of sung){const c=chars[ci++];if(c===undefined){n.hz='';continue}if(c==='_'){n.hz='';n.hold=true;continue}n.hz=c;n.py=py[ri++]||''}
+  for(const n of notes)n.midi=n.deg?base+SG_MAJ[n.deg-1]+12*n.oct:null;
+  return {notes,text:real.join(''),en:l.en||''}})}
+function songBoard(L,cls){return `<div class="sent sgline">`+L.notes.map((n,i)=>`<span class="w sgn ${cls||''}" data-i="${i}"><span class="py">${esc(n.py||'')}</span><span class="hz"><span>${n.deg===0?'·':n.hold?'～':esc(n.hz||'')}</span></span><small style="color:var(--mut);font-size:12px">${esc(n.tok)}${'–'.repeat(Math.max(0,Math.round(n.beats)-1))}</small></span>`).join('')+'</div>'+(L.en?`<div class="en" style="text-align:center">${esc(L.en)}</div>`:'')}
+function songTone(c,midi,at,dur,out){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();o.type='triangle';o2.type='sine';const f=440*Math.pow(2,(midi-69)/12);o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.15;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);
+ const end=at+Math.max(.08,dur*.92);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.22,at+.02);g.gain.exponentialRampToValueAtTime(.12,at+Math.min(.4,dur*.6));g.gain.setValueAtTime(.12,end-.04);g.gain.linearRampToValueAtTime(.0001,end);o.start(at);o2.start(at);o.stop(end+.02);o2.stop(end+.02)}
+let SGC=null;function songCtx(){const o=outInit();if(o.c)return o.c;if(!SGC)SGC=new (window.AudioContext||window.webkitAudioContext)();return SGC}
+/* plays one line with the notes lit up; resolves when it is done (or stopped) */
+async function songPlay(L,bpm){const c=songCtx();try{await c.resume()}catch(e){}const spb=60/bpm,t0=c.currentTime+.15;let t=0;const out=c.createGain();out.gain.value=1;out.connect(c.destination);const tm=[];
+ L.notes.forEach((n,i)=>{const at=t0+t*spb,d=n.beats*spb;if(n.midi)songTone(c,n.midi,at,d,out);tm.push(setTimeout(()=>{document.querySelectorAll('.sgn').forEach(e=>e.classList.toggle('sgon',+e.dataset.i===i))},(at-c.currentTime)*1000));t+=n.beats});
+ const total=t*spb*1000+250;const s0=Date.now();while(Date.now()-s0<total){if(STOP){out.gain.value=0;tm.forEach(clearTimeout);break}await wait(100)}document.querySelectorAll('.sgn').forEach(e=>e.classList.remove('sgon'));try{out.disconnect()}catch(e){}}
+async function songRef(L,bpm){const n=L.notes.find(x=>x.midi);if(!n)return;const c=songCtx();const out=c.createGain();out.connect(c.destination);songTone(c,n.midi,c.currentTime+.05,60/bpm*1.2,out);await wait(60/bpm*1200+200);try{out.disconnect()}catch(e){}}
+/* your voice's pitch while you sing: autocorrelation on the microphone, about 25 times a second */
+function pitchNow(fb){an.getFloatTimeDomainData(fb);const sr=AC.sampleRate,N=fb.length;let r=0;for(let i=0;i<N;i++)r+=fb[i]*fb[i];r=Math.sqrt(r/N);if(r<.01)return 0;
+ const minL=Math.floor(sr/700),maxL=Math.min(N-64,Math.floor(sr/75));const vs=[];let best=0;for(let l=minL;l<=maxL;l++){let s=0,e1=0,e2=0;for(let i=0;i<N-l;i++){s+=fb[i]*fb[i+l];e1+=fb[i]*fb[i];e2+=fb[i+l]*fb[i+l]}const v=s/Math.sqrt(e1*e2||1);vs.push(v);if(v>best)best=v}
+ if(best<.8)return 0;/* the first peak close to the best one, so the voice is not read an octave too low */for(let i=1;i<vs.length-1;i++)if(vs[i]>=best*.93&&vs[i]>=vs[i-1]&&vs[i]>=vs[i+1])return sr/(minL+i);return 0}
+function pitchTrack(){const fb=new Float32Array(an?an.fftSize:1024);const pts=[];let on=true;(async()=>{while(on){if(an){const f=pitchNow(fb);if(f)pts.push(12*Math.log2(f/440)+69)}await wait(40)}})();return {stop(){on=false;return pts}}}
+/* melody: your voiced pitch is split into as many parts as the line has notes; each step up / down / same is compared with the tune */
+function songMelody(L,pts){const tn=L.notes.filter(n=>n.midi&&!n.hold);if(tn.length<2||pts.length<tn.length*2)return null;const k=tn.length,seg=[];
+ for(let i=0;i<k;i++){const a=pts.slice(Math.floor(i*pts.length/k),Math.floor((i+1)*pts.length/k)).sort((x,y)=>x-y);seg.push(a[a.length>>1])}
+ const dir=d=>Math.abs(d)<.8?0:Math.sign(d);let ok=0,steps=0;for(let i=1;i<k;i++){const t=dir(tn[i].midi-tn[i-1].midi);if(!t)continue;steps++;if(dir(seg[i]-seg[i-1])===t)ok++}if(!steps)return null;
+ const mt=tn.reduce((a,n)=>a+n.midi,0)/k,ms=seg.reduce((a,v)=>a+v,0)/k;return {ratio:ok/steps,tune:tn.map(n=>n.midi-mt),you:seg.map(v=>v-ms)}}
+function songCurve(m){const W=300,H=90,k=m.tune.length,all=[...m.tune,...m.you],lo=Math.min(...all)-1,hi=Math.max(...all)+1,x=i=>10+i*(W-20)/Math.max(1,k-1),y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+ const line=(a,st)=>`<polyline fill="none" ${st} points="${a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:340px;display:block;margin:6px auto">${line(m.tune,'stroke="#999" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"')}${line(m.you,'stroke="var(--acc)" stroke-width="2.5"')}</svg><div class="sm" style="text-align:center">grey = the tune · coloured = you (only up and down count, not the key)</div>`}
+function songWords(L,text){const tg=pinyinPro.pinyin(L.text,{type:'array',toneType:'none'}),got=pinyinPro.pinyin(text||'',{type:'array',toneType:'none',nonZh:'removed'});let j=0;const ok=tg.map(s=>{const f=got.indexOf(s,j);if(f>=0&&f-j<=3){j=f+1;return true}return false});return {ok,ratio:ok.filter(Boolean).length/Math.max(1,tg.length)}}
+function songPick(list){return new Promise(res=>{$('board').innerHTML=`<div class="sm" style="text-align:center">🎵 Which song?</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px">${list.map((s,i)=>`<button class="pb sgpick" data-i="${i}" style="font-size:20px;padding:10px 16px">${esc(s.title)}<br><small>${esc(s.english||'')}</small></button>`).join('')}</div>`;
+ const iv=setInterval(()=>{if(STOP){clearInterval(iv);res(null)}},200);document.querySelectorAll('.sgpick').forEach(b=>b.onclick=()=>{clearInterval(iv);LS.set('songlast',list[+b.dataset.i].id);res(list[+b.dataset.i])})})}
+function songPaste(s){return new Promise(res=>{const need=s.lines.reduce((a,l)=>a+sgNotes(l.notes).filter(n=>n.deg>0).length,0);
+ $('board').innerHTML=`<div class="sm">${esc(s.lyricsHint||'Paste the lyrics.')}</div><textarea id="sgpaste" rows="4" style="width:100%;font-size:18px;margin-top:6px"></textarea><div style="text-align:center;margin-top:6px"><button class="pb" id="sgsave">✓ save (${need} characters)</button> <span class="sm" id="sgcnt"></span></div>`;
+ const ta=$('sgpaste');ta.oninput=()=>{$('sgcnt').textContent=ta.value.replace(/[^\u4e00-\u9fff]/g,'').length+' / '+need};const iv=setInterval(()=>{if(STOP){clearInterval(iv);res(false)}},200);
+ $('sgsave').onclick=()=>{const v=ta.value.trim();if(v.replace(/[^\u4e00-\u9fff]/g,'').length<need){$('sgcnt').textContent='need '+need+' characters, have '+v.replace(/[^\u4e00-\u9fff]/g,'').length;return}clearInterval(iv);const o=LS.get('songs',{});o[s.id]=v;LS.set('songs',o);try{localStorage.setItem('sing-lyrics-'+s.id,JSON.stringify(v))}catch(e){}res(true)}})}
+async function singLoop(){const list=await songsLoad();if(!list.length){st('Could not load the songs.');return}
+ const s=await songPick(list);if(!s||STOP)return;if(s.lyricsFrom==='you'&&!songLyrics(s.id)){st('📋 paste the lyrics once');if(!await songPaste(s))return}
+ const lines=songModel(s),bpm=Math.round((s.tempo||90)*Math.max(.6,Math.min(1,S.speed)));const stat=LS.get('singstat',{});const sx=stat[s.id]=stat[s.id]||{n:0,w:0,m:0,mn:0};let wSum=0,mSum=0,mN=0,n=0;
+ for(let li=0;li<lines.length&&!STOP;li++){const L=lines[li];
+  // a line already sung (same words and tune earlier in the song) is skipped, so 生日快乐 does not run four times
+  if(lines.slice(0,li).some(P=>P.text===L.text&&P.notes.map(x=>x.tok).join()===L.notes.map(x=>x.tok).join()))continue;
+  let tries=0;while(!STOP&&tries<3){tries++;
+   $('board').innerHTML=`<div class="sm" style="text-align:center">🎵 ${esc(s.title)} · line ${li+1}/${lines.length} · 👂 listen</div>`+songBoard(L);setCur(L.text,null,L.en);
+   st('🎵 听 · the tune');await songPlay(L,bpm);if(STOP)break;
+   if(tries===1){st('🗣️ the words');await sayLive(L.text,Math.max(.6,S.speed-.1));if(STOP)break;st('🎵 once more, sing along quietly');await songPlay(L,bpm);if(STOP)break}
+   st('🎤 你唱 · now you sing it (here is your first note)');await songRef(L,bpm);if(STOP)break;
+   const pt=pitchTrack();const r=await hearFree();const pts=pt.stop();if(STOP)break;
+   if(r.cmd==='next')break;if(r.cmd==='none'){await say('nohear');tries--;continue}if(r.cmd)continue;
+   const w=songWords(L,r.text),m=songMelody(L,pts);n++;wSum+=w.ratio;if(m){mSum+=m.ratio;mN++}
+   $('heard').innerHTML=`<small>She heard:</small> ${esc(r.text||'')}`;
+   $('board').innerHTML=`<div class="sm" style="text-align:center">🎵 ${esc(s.title)} · line ${li+1}/${lines.length}</div><div class="sent sgline">`+L.notes.filter(x=>x.hz).map((x,i)=>`<span class="w ${w.ok[i]?'':'miss'}"><span class="py">${esc(x.py)}</span><span class="hz"><span>${esc(x.hz)}</span></span></span>`).join('')+`</div><div style="text-align:center;margin-top:4px">words <b>${Math.round(w.ratio*100)}%</b>${m?` · melody <b>${Math.round(m.ratio*100)}%</b>`:' · melody: too little voice to read'}</div>`+(m?songCurve(m):'');
+   logT({mode:'sing',song:s.id,line:li,w:+w.ratio.toFixed(2),m:m?+m.ratio.toFixed(2):null,heard:r.text||''});
+   const good=w.ratio>=.7&&(!m||m.ratio>=.5);
+   if(good){smile(1200);await say(['good1','good2','good3','good5'][Math.floor(Math.random()*4)]);await wait(1400);break}
+   if(w.ratio<.7)addStruggle({mode:'sing',q:L.text,me:r.text||'',what:'song words: '+L.notes.filter((x,i)=>x.hz&&!w.ok[i]).map(x=>x.hz+' '+x.py).join(', ')});
+   await wait(2600);if(tries<3){await say('again')}}}
+ sx.n++;if(n){sx.w=Math.round(wSum/n*100)}if(mN){sx.m=Math.round(mSum/mN*100);sx.mn++}LS.set('singstat',stat);
+ if(!STOP)$('board').innerHTML=`<div style="text-align:center"><b>🎵 ${esc(s.title)}</b><br>words ${n?Math.round(wSum/n*100)+'%':'–'} · melody ${mN?Math.round(mSum/mN*100)+'%':'–'}<br><small class="sm">sung ${sx.n}× so far</small></div>`;
+ if(!STOP){st('🎵 the whole song');for(const L of lines){if(STOP)break;$('board').innerHTML=songBoard(L);await songPlay(L,bpm)}}}
 async function lpSwap(c){return orJSON([{role:'system',content:'You help a Mandarin teacher bring back a sentence the learner (HSK 3) just learned, with ONE piece changed (a different food, person, place, time or number), so he has to rebuild it. Reply ONLY with JSON {"q":"","zh":"","en":""}: q = a natural question in simple Chinese (max 18 characters) whose natural answer is the changed sentence; zh = the changed sentence; en = its English.'},{role:'user',content:`Learned sentence: ${c.zh} (${c.en})`}],'qwen/qwen3.8-flash')}
 function lpSource(){const v=LS.get('loopsrc','cecilia-2026-12-16');if(v==='open')return null;if(v==='pasted')return LS.get('looppasted',null);return LESSONS.find(l=>l.id===v)||null}
 async function loopLoop(){await loadHSK();if(!orKey()){st('The sentence loop needs her thinking (OpenRouter).');return}
@@ -1157,6 +1229,7 @@ async function lesson(){if(LS.get('boost',true)){const o=outInit();o.c&&o.c.resu
  if(MODE==='free'){await freeLoop();STOP=true}
  if(MODE==='loop'){await loopLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='pairs'){await pairLoop();STOP=true}
+ if(MODE==='rep'&&LS.get('repset','trainer')==='sing'){await singLoop();STOP=true}
  if(MODE==='rep'&&LS.get('repset','trainer')==='exam'){const E=await loadExam();await ladderLoop({items:E.rep.map(r=>({...r,ring:0,sec:'exam'})),secs:[]});STOP=true}
  let KEEPm='';if(MODE==='ladder'){KEEP='';await ladderLoop();KEEPm=KEEP;STOP=true}
  if(MODE==='chat'){if(!orKey()){st('Chat needs the OpenRouter key from the trainer (📊 Log tab).');STOP=true}else{await chatLoop($('chattopic').value);STOP=true}}
