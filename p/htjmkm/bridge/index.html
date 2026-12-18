@@ -155,7 +155,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
  <h3>How to use</h3>
  <div class="small" style="font-size:13px;line-height:1.5">
   <p><b>The panel stays still.</b> It only changes when you press a key (click once inside Bridge first, so the keys reach it).</p>
-  <p><kbd>Space</kbd> shows what she just said, with pinyin. <kbd>Space</kbd> again shows the meaning and the new words. <kbd>←</kbd> <kbd>→</kbd> step to earlier and later sentences.</p>
+  <p><kbd>Space</kbd> shows what she just said, with pinyin. <kbd>Space</kbd> again shows the meaning and the new words; once more jumps to her newest sentence. <kbd>←</kbd> <kbd>→</kbd> step to earlier and later sentences.</p>
   <p>Hold <kbd>Enter</kbd> and say your sentence aloud, with English or German for the word you are missing. Let go: the Chinese sentence appears, with the missing word marked. Say it, then <b>read ✓</b> or <b>from memory</b>.</p>
   <p><kbd>Esc</kbd> clears the panel. <kbd>/</kbd> jumps to the typing box. Ctrl+V with Chinese text makes a card. Ctrl+Space starts and stops listening.</p>
   <p><b>stream</b> (top bar) shows the running lines and the card list again. Everything is still recorded for Review while hidden.</p>
@@ -245,7 +245,7 @@ function renderCur(){const box=$('cur');
  const c=cardById(CUR);if(!c){box.innerHTML='<div id="hint">Nothing moves here until you ask. <kbd>Space</kbd> shows what she just said (again: the meaning, <kbd>←</kbd> earlier). Hold <kbd>Enter</kbd> and say your sentence to get it in Chinese. <kbd>Esc</kbd> clears.</div>';return}
  const de=(c.de&&(help()==='de'||c.lang==='de'))?`<div class="tr">${esc(c.de)}</div>`:'';
  box.innerHTML=`<div class="card${c.wait?' wait':''}${c.mem?' mem':''}" data-id="${c.id}">
-  <span class="src">${esc(SRC[c.source]||'')} · ${esc(c.t.slice(11,16))}</span>
+  <span class="src">${esc(SRC[c.source]||'')} · ${new Date(c.t+'Z').toTimeString().slice(0,5)}</span>
   ${c.intent&&c.intent!==c.zh?`<div class="intent">${esc(c.intent)}</div>`:''}
   <div class="zhr">${rubyHtml(c.zh,c.pieces.map(p=>p.zh))}</div>
   <div class="tr">${esc(c.en||(c.wait?'…':''))}</div>${de}
@@ -315,7 +315,9 @@ const busyT=()=>['T','?'].some(k=>inflightBy[k]>0||segOpen[k]);
 const sigHer=()=>{const hs=herLines();const l=hs[hs.length-1];return hs.length+':'+(l?l.text.length:0)};
 function showHer(step){const hs=herLines();
  if(step==null){
-  if(VIEW&&VIEW.t==='her'&&!herWait&&VIEW.i===hs.length-1&&!busyT()){if(VIEW.stage===1){VIEW.stage=2;renderCur()}return}
+  /* Space on a sentence = its meaning, even if she is already talking again; Space once more = the newest sentence */
+  if(VIEW&&VIEW.t==='her'&&!herWait&&VIEW.stage===1&&hs[VIEW.i]){VIEW.stage=2;renderCur();return}
+  if(VIEW&&VIEW.t==='her'&&!herWait&&VIEW.i===hs.length-1&&!busyT())return;
   VIEW={t:'her',i:hs.length-1,stage:1};herWait=busyT();herSig=sigHer();
   if(herWait)setTimeout(()=>{if(herWait){herWait=false;if(VIEW&&VIEW.t==='her'){VIEW.i=herLines().length-1;renderCur()}}},8000)}
  else{if(!(VIEW&&VIEW.t==='her'))VIEW={t:'her',i:hs.length-1,stage:1};else VIEW.i=Math.max(0,Math.min(hs.length-1,VIEW.i+step));VIEW.stage=1;herWait=false}
