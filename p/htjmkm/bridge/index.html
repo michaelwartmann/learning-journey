@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bridge · 桥</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bridge 桥">
@@ -173,13 +173,80 @@ body.phone .card{border-radius:14px}
  body.phone .card .tr{font-size:20px}
 }
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:inherit;font-size:12px;background:var(--card)}
+/* Phone reading surface. Only the text pane can scroll. */
+body.phone{height:100dvh;color-scheme:dark;overscroll-behavior:none;
+ --bg:#0e151c;--card:#1b2935;--mute:#a5b6c4;--line:#354653;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.phone button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.phone button:disabled{opacity:.42}
+.phone button:active{filter:brightness(1.25)}
+.phone #start{overflow:auto;justify-content:safe center;gap:12px}
+.phone #start .big{background:#96e6c6;color:#102c27;border:0;height:32dvh;min-height:84px;flex-shrink:0;width:min(92vw,510px)}
+.phone #start .row>*{min-height:48px}
+.phone #start .row select{max-width:90vw}
+.phone .brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:600;letter-spacing:.04em}
+.brand img{border-radius:11px;width:44px}
+.phone #strip{height:48px;padding:2px 12px;gap:8px}
+.phone #strip button{height:42px;min-width:64px;color:#c3d0db;background:transparent;border:0;font-size:15px}
+.phone #dot{width:9px;height:9px}
+body.phone #top{min-height:0;overflow:hidden;padding:0 10px 10px;gap:10px}
+body.phone #cur{margin:0;min-height:0;min-width:0;background:#16212b;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+body.phone #keys{margin:0;padding:0;gap:10px;min-height:0}
+body.phone #keys button{display:flex;align-items:center;justify-content:center;flex-direction:column;
+ font-size:clamp(17px,2.7vw,24px);line-height:1.2;letter-spacing:-.02em;border-radius:18px;touch-action:none}
+.phone #keys svg{width:34px;height:34px;margin-bottom:8px}
+.phone #keys small{font-size:13px;letter-spacing:.06em;opacity:.86}
+body.phone #kher{background:#1c3a59;border-color:#315c83;color:#c4e3ff}
+body.phone #kme{background:#174339;border-color:#306856;color:#bbf6db}
+body.phone #kme.down{background:#ffb69e;color:#44180a;border-color:#ffb69e}
+.phone .page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px;overflow-wrap:anywhere}
+.phone .page .src{font-size:13px;color:#a6bacb;font-weight:600;letter-spacing:.06em}
+.phone .reading{font-size:clamp(36px,5.7vw,54px);line-height:1.36;line-break:strict;margin:9px 0;color:#f6fafc}
+.phone .reading.long{font-size:clamp(34px,4.7vw,44px)}
+.phone .reading ruby{ruby-position:over;margin-inline:1px}
+.phone .reading rt{font:500 .43em/1.2 system-ui;color:#b1cce3}
+.phone .reading b,.phone .reading b rt,.phone .words b{color:#ffd18b;font-weight:500}
+.phone .page .tr{font-size:clamp(18px,2.55vw,24px);color:#e0e9f1;line-height:1.3}
+.phone .words{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px 20px;font-size:16px;color:#bfd0de}
+.phone .words b{font-size:19px}
+.phone .dock{display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid #293945}
+.phone .dock button,.phone #prq button{min-height:46px;min-width:46px;font-size:15px;border-radius:11px}
+.phone .dock .arrow{font-size:24px;padding:0;flex:1}
+.phone .dock [data-a=mine]{color:#a7ebcb}
+.phone .idle{margin:auto;padding:16px;color:#bdcbd6;font-size:18px;line-height:1.65}
+.phone .idle b{color:#f3f7fa;font-size:22px}
+.phone.prac #prq{display:flex;align-items:center;justify-content:space-between;margin:0;padding:0 4px 0 12px;background:none;color:var(--mute)}
+.phone.prac #prq:empty{display:none}
+.phone .try .miss{color:#ffb69e}
+@media(orientation:landscape){
+ body.phone #top{grid-template-columns:minmax(0,1fr) 26%;grid-template-rows:minmax(0,1fr)}
+ body.phone #cur{grid-row:1}
+ body.phone #keys{grid-row:1}
+ body.phone.prac #top{grid-template-rows:auto minmax(0,1fr);row-gap:5px}
+ body.phone.prac #cur{grid-row:2}
+ body.phone.prac #keys{grid-row:1/3}
+}
+@media(max-height:350px),(orientation:portrait){
+ .phone #keys svg{height:24px;margin-bottom:4px}
+ .phone .page{padding:8px 10px}
+ .phone .dock{padding:4px;gap:4px}
+ .phone .dock button{padding:4px 6px}
+}
+.phone .reading{margin-top:19px}
+.phone .page details{margin-top:12px;color:var(--mute)}
+.phone .page summary{padding:10px 0;cursor:pointer}
+.phone .page .park{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.phone #dot.rec{background:#ffb69e}
+.phone .dock .arrow{font-size:28px;line-height:1}
+.phone #sgo:disabled{opacity:.7}
+@media(max-width:400px){.phone .dock button{font-size:13px;min-width:42px;padding:2px 4px}}
 </style>
 </head>
 <body>
-<div id="start"><button class="big" id="sgo">▶ Start lesson</button>
+<div id="start"><div class="brand"><img alt="" src="icon180.png">Bridge</div><button class="big" id="sgo">Start lesson</button>
  <div class="row"><select id="swho" title="Teacher"></select><button id="sprac">Practice alone</button><button id="srev">Lesson log</button></div>
- <div class="msg" id="smsg">Phone sideways · lesson sound through the laptop speakers</div></div>
-<div id="strip"><span id="dot"></span><span id="stt">listening</span><button id="xrev">Log</button><button id="xend">■ End</button></div>
+ <div class="msg" id="smsg">Place the phone near your laptop speakers.</div></div>
+<div id="strip"><span id="dot"></span><span id="stt" role="status">listening</span><button id="xrev">Log</button><button id="xend">■ End</button></div>
 <div id="bar">
  <button id="go" title="Start / stop listening (Ctrl+Space)">● Start</button>
  <span id="lvl" title="Sound level"><i></i></span>
@@ -274,18 +341,24 @@ let WL=null;async function wake(on){try{if(on&&navigator.wakeLock&&!WL){WL=await
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live)wake(true)});
 const tog=(id,cls,key,el)=>{const b=$(id);const set=v=>{b.classList.toggle('on',v);(el||$('lines')).classList.toggle(cls,v);LS.set(key,v)};set(LS.get(key,false));b.onclick=()=>set(!b.classList.contains('on'))};
 $('swho').innerHTML=$('who').innerHTML;$('swho').value=$('who').value;$('swho').onchange=()=>{$('who').value=$('swho').value;$('who').onchange()};
-async function goFocus(src){$('src').value=src;LS.set('src2',src);
+async function goFocus(src){
+ if(live||$('sgo').disabled)return;
+ $('sgo').disabled=$('sprac').disabled=true;
+ $('smsg').textContent='Starting microphone…';
+ try{$('src').value=src;LS.set('src2',src);
  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
  try{await screen.orientation.lock('landscape')}catch(e){}
- buzz(20);start()}
+ buzz(20);await start()
+ }finally{$('sgo').disabled=$('sprac').disabled=false}
+}
 $('sgo').onclick=()=>goFocus('mic');$('sprac').onclick=()=>goFocus('practice');
 $('srev').onclick=$('xrev').onclick=()=>{renderReview();$('rev').classList.add('open')};
 $('xend').onclick=()=>stop();
 setInterval(()=>{if(!PHONE)return;const d=$('dot'),t=$('stt');const c=cardById(CUR);
- const busy=herWait||inflight>0||(c&&c.wait)||(c&&(c.tries||[]).some(x=>x.wait));
+ const busy=herWait||(c&&c.wait)||(c&&(c.tries||[]).some(x=>x.wait));
  const k=!live?'off':HOLDING?'rec':busy?'busy':'live';d.className=k;
  const msg=t.dataset.msg&&Date.now()-stMsgT<4000&&!/^Listening/.test(t.dataset.msg)?t.dataset.msg:'';
- t.textContent=msg||({off:'stopped',rec:'● recording: speak now',busy:'working…',live:PRACTICE?'practice · listening':'listening · '+teacher()})[k]},300);
+ const state=HOLDING?'Recording':herWait?'Finding sentence…':msg||({off:'stopped',rec:'● recording: speak now',busy:'working…',live:PRACTICE?'practice · listening':'listening · '+teacher()})[k];if(t.textContent!==state)t.textContent=state},300);
 tog('tpy','allpy','allpy');tog('ttr','alltr','alltr');tog('tme','hideme','hideme');
 
 /* ---------- HSK lists ---------- */
@@ -318,14 +391,97 @@ const cardById=id=>CARDS.find(c=>c.id===id);
 function piece(zh,en,asked){const lv=level(zh);return {zh,py:PYs(zh),en:en||'',level:lv,kind:known(zh)?(asked?'slipped':''):'new'}}
 function newCard(o){const c=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:new Date().toISOString().slice(0,19),teacher:teacher(),intent:'',zh:'',py:'',en:'',de:'',pieces:[],alt:[],said:0,parked:[]},o);
  c.py=PYs(c.zh);CARDS.unshift(c);return c}
-function setCur(id){VIEW=null;CUR=id;saveCards();renderCur();renderList()}
+function setCur(id){if(PHONE)herWait=false;VIEW=null;CUR=id;saveCards();renderCur();renderList()}
 function rubyHtml(zh,bold){const chars=[...zh];const zc=chars.filter(hasZh).join('');let arr=[];try{arr=pinyinPro.pinyin(zc,{type:'array'})}catch(e){}
  const mark=new Array(chars.length).fill(false);(bold||[]).forEach(w=>{if(!w)return;const i=zh.indexOf(w);if(i<0)return;const pre=[...zh.slice(0,i)].length;for(let k=0;k<[...w].length;k++)mark[pre+k]=true});
  let k=0,out='',open=false;chars.forEach((ch,i)=>{if(mark[i]&&!open){out+='<b>';open=true}if(!mark[i]&&open){out+='</b>';open=false}
   out+=hasZh(ch)?`<ruby>${esc(ch)}<rt>${esc(arr[k++]||'')}</rt></ruby>`:esc(ch)});if(open)out+='</b>';return out}
 const tagFor=p=>p.kind==='new'?'<span class="tag new">new</span>':p.kind==='slipped'?'<span class="tag slipped">slipped</span>':(p.level?`<span class="tag known">HSK ${p.level}</span>`:'');
 const SRC={paste:'from chat',line:'from the lesson',input:'your sentence',teach:'teacher gave the word',said:'you said'};
-function renderCur(){const box=$('cur');
+/* Phone UI uses the existing transcript, cards and practice state. */
+const iconPath={
+ hear:'M5 10a7 7 0 1 1 12 5c-2 2-1 6-5 6a4 4 0 0 1-4-4M9 10a3 3 0 1 1 5 2l-2 2',
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3'
+};
+function keyFace(id,icon,label,hint){
+ const html='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="'+iconPath[icon]+'"/></svg>'+label+'<small>'+hint+'</small>';
+ if($(id).dataset.face!==label+hint){$(id).innerHTML=html;$(id).dataset.face=label+hint}
+}
+function phoneKeys(){
+ const repeat=PRACTICE&&PR?.stage==='repeat';
+ keyFace('kher','hear',PRACTICE?'Replay':'Understand',PRACTICE?'Question':herWait?'Waiting…':VIEW?.rec?(VIEW.stage===1?'Tap for meaning':'Tap for latest'):'Tap');
+ keyFace('kme','mic',HOLDING?'Recording':repeat?'Repeat':PRACTICE?'Answer':'Speak',HOLDING?'Release to finish':'Hold');
+}
+function reading(text,marks=[]){
+ return '<div lang="zh-Hans" class="reading'+([...text].length>11?' long':'')+'">'+rubyHtml(text,marks)+'</div>'
+}
+function phonePanel(){
+ phoneKeys();
+ const box=$('cur'),c=cardById(CUR);
+ const btn=(a,t)=>'<button data-a="'+a+'">'+t+'</button>';
+ const pane=(html,actions='')=>{
+  box.innerHTML='<div class="page">'+html+'</div>'+(actions?'<div class="dock">'+actions+'</div>':'')
+ };
+ const words=items=>'<div class="words">'+items.map(([w,m])=>'<span><b>'+esc(w)+'</b> '+esc(m||'')+'</span>').join('')+'</div>';
+ const title=t=>'<div class="src">'+esc(t)+'</div>';
+ const tr=t=>'<div class="tr">'+esc(t)+'</div>';
+ if(VIEW?.t==='her'){
+  const r=VIEW.rec,back=c?btn('mine','My sentence'):'';
+  if(!r)return pane(tr('No sentence yet. Tap Understand after the next pause.'),back);
+  const expanded=VIEW.stage===2,seen=new Set();
+  const vocab=(r.w||[]).filter(([w])=>isNewW(w)&&!seen.has(w)&&seen.add(w)).slice(0,3);
+  const line=title(r.spk==='T'?teacher():'Heard')+reading(r.text);
+  const details=expanded?tr(r.tr||(hasZh(r.text)?'Waiting for meaning…':''))+words(vocab):'';
+  const arrow=(a,t,label)=>'<button class="arrow" data-a="'+a+'" aria-label="'+label+'">'+t+'</button>';
+  return pane(line+details+(expanded&&hasZh(r.text)?'<details><summary>Save for review</summary>'+btn('hkeep','Keep as card')+'</details>':''),arrow('hprev','←','Earlier')+btn('say','Listen')+btn('hmean',expanded?'Hide':'Meaning')+back+arrow('hnext','→','Later'));
+ }
+ if(!c){
+  if(PRACTICE&&PR){const [zh,en]=QS[PR.i];return pane(title('Your question')+reading(zh)+tr(en))}
+  box.innerHTML='<div class="idle"><b>Tap Understand</b><br>See what you heard. Tap again for meaning.<br><br><b>Hold Speak</b><br>Use English for any missing words.</div>';return
+ }
+ const pieces=c.pieces||[];
+ const text=c.mem?'':reading(c.zh,pieces.map(p=>p.zh));
+ const extra=c.de&&(help()==='de'||c.lang==='de')?tr(c.de):'';
+ const buttons=btn('say','Listen')+(c.mem?btn('reveal','Reveal'):btn('mem','Hide Chinese'))+btn('read',c.said?'Read ✓':'Mark read');
+ pane(title(c.wait?'Preparing your sentence…':'My sentence')+text+tryHtml(c)+tr(c.en||'')+extra+
+  (c.mem?'':words(pieces.map(p=>[p.zh,p.en])))+
+  (c.zh&&!c.mem?'<details><summary>Notes &amp; alternatives</summary>'+
+    (c.alt||[]).map(a=>tr(a.zh+' '+PYs(a.zh)+' '+(a.note||''))).join('')+
+    '<input class="park" placeholder="Question for later…">'+c.parked.map(tr).join('')+'</details>':''),c.zh?buttons:'');
+}
+// Keep the requested transcript entry stable when earlier recognitions finish late.
+let phoneTimer;
+function freezePhone(r){
+ clearTimeout(phoneTimer);herWait=false;
+ VIEW={t:'her',rec:r&&{...r},stage:1};renderCur()
+}
+function requestPhone(step){
+ if(HOLDING)return;
+ if(PRACTICE){if(PR)speak(QS[PR.i][0]);return}
+ const hs=herLines(),r=VIEW?.rec;
+ if(step!=null){
+  const i=hs.findIndex(x=>x.id===r?.id);
+  const next=hs[i<0?hs.length-1:i+step];
+  if(next)freezePhone(next);return
+ }
+ if(herWait)return;
+ if(r&&VIEW.stage===1){VIEW.stage=2;renderCur();return}
+ if(!busyT())return freezePhone(hs.at(-1));
+ // Pin the latest pending segment or the one currently being spoken.
+ const pending=[...L.querySelectorAll('.ln.wait:not(.me)')].at(-1);
+ const open=segOpen['?']||segOpen.T;
+ const target=open?lineNo+1:pending?Number(pending.id.slice(2)):lineNo;
+ if(!open&&hs.at(-1)?.k>target)return freezePhone(hs.at(-1));
+ const request={target};herWait=request;phoneKeys();
+ phoneTimer=setTimeout(()=>{if(herWait===request)finishPhone(target)},20000)
+}
+function finishPhone(k){
+ if(!herWait||k!==herWait.target)return;
+ freezePhone(herLines().filter(x=>x.k<=k).at(-1));buzz([20,60,20])
+}
+function renderCur(){
+ if(PHONE)return phonePanel();
+ const box=$('cur');
  if(HOLDING){box.innerHTML=`<div class="card hold"><div class="zhr">● listening…</div><div class="tr">${PRACTICE&&PR&&PR.stage==='repeat'?'Say the whole sentence in Chinese. Let go when done.':'Say your sentence. Use English for the word you are missing. Let go when done.'}</div></div>`;return}
  if(VIEW&&VIEW.t==='her')return renderHer();
  if(!cardById(CUR)&&PRACTICE){box.innerHTML='';return}
@@ -350,9 +506,9 @@ function renderCur(){const box=$('cur');
   ${c.parked.length?`<div class="parked">? ${c.parked.map(esc).join(' · ')}</div>`:''}
  </div>`}
 $('cur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(VIEW&&VIEW.t==='her'){const r=herLines()[VIEW.i];
+ if(VIEW&&VIEW.t==='her'){const r=PHONE?VIEW.rec:herLines()[VIEW.i];
   if(a==='hprev')showHer(-1);else if(a==='hnext')showHer(1);else if(a==='hmean'){VIEW.stage=VIEW.stage>=2?1:2;renderCur()}
-  else if(a==='say'&&r)speak(r.text);else if(a==='hkeep'&&r){VIEW=null;cardFromZh(r.text,'line')}else if(a==='mine'){VIEW=null;renderCur()}return}
+  else if(a==='say'&&r)speak(r.text);else if(a==='hkeep'&&r){if(!PHONE)VIEW=null;cardFromZh(r.text,'line')}else if(a==='mine'){herWait=false;VIEW=null;renderCur()}return}
  const c=cardById(CUR);if(!c)return;
  if(a==='say')speak(c.zh);
  if(a==='read'){c.said=Math.max(c.said,1)}
@@ -369,7 +525,8 @@ function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.r
 
 /* Chinese text (teacher's chat, a stream line, or pasted) → card */
 async function cardFromZh(text,source,intent){text=String(text).trim();if(!hasZh(text))return;
- const c=newCard({source,zh:text,intent:intent||'',wait:true});setCur(c.id);
+ const c=newCard({source,zh:text,intent:intent||'',wait:true});
+ if(PHONE&&source==='line'){saveCards();st('Saved for review')}else setCur(c.id);
  try{const o=await llm([{role:'system',content:'You help Michael (German, speaks English; Mandarin about HSK 3) understand and say Chinese sentences from his lesson. Reply with JSON only.'},
   {role:'user',content:`Chinese ${source==='line'?'from speech recognition (may contain small recognition errors)':'his teacher wrote in the lesson chat'}: "${text}"\nReturn {"zh":"the sentence${source==='line'?', with obvious recognition errors fixed':', unchanged'}","en":"natural English meaning","de":"natural German meaning","pieces":[{"zh":"word or pattern","en":"short meaning in this sentence"}]}.\n"pieces": at most 5 words or patterns in it that an HSK 3 learner may not know, or that carry the structure (like 是…的, 如果…就). Each "zh" must appear in the sentence. Empty list if everything is easy.`}],500);
   if(o.zh&&hasZh(o.zh))c.zh=String(o.zh);c.py=PYs(c.zh);c.en=o.en||'';c.de=o.de||'';
@@ -382,7 +539,8 @@ async function cardFromZh(text,source,intent){text=String(text).trim();if(!hasZh
 let askSeq=0;
 async function ask(text,card,ctx){const zhShare=zhOnly(text).length/Math.max(1,text.replace(/\s/g,'').length);
  if(!card&&zhShare>.6){$('q').value='';return cardFromZh(text,'paste')}
- const my=++askSeq;const c=card||newCard({source:'input',intent:text,zh:'',wait:true});c.intent=text;setCur(c.id);
+ const my=++askSeq;const c=card||newCard({source:'input',intent:text,zh:'',wait:true});c.intent=text;
+ if(!PHONE||!card)setCur(c.id);
  try{const o=await llm([{role:'system',content:'You help Michael, a German native who also speaks English and Dutch, talk live with his Chinese teacher. His Mandarin is about HSK 3. Reply with JSON only.'},
   {role:'user',content:`${ctx?"He is answering his teacher's question: \""+ctx+"\"\n":""}${card?"He said this aloud (speech recognition: his Chinese may be misheard as similar-sounding words, so use the context to work out what he meant; ignore fillers and false starts)":"He typed"}: "${text}"\nIt may be English, German, pinyin (often without tones), Chinese characters, or a mix, e.g. pinyin with one English or German word where he lacks the Chinese word, or words in the wrong order.\nGive the Chinese sentence he wants to say.\nRules: natural spoken Mandarin a teacher would use; prefer simple words he likely knows (HSK 1–4); keep his own Chinese words and order where they are fine, fix only what is wrong; simplified characters.\nReturn {"lang":"en|de|zh|mix","zh":"the Chinese sentence","en":"English meaning","de":"German meaning","gaps":[{"src":"the word he wrote in English/German or misspelled","zh":"Chinese word used for it","en":"English"}],"alt":[{"zh":"other common way to say the key word","note":"when to use it"}]}.\n"gaps": the words he did not know (empty if none). "alt": at most 2, only if useful.`}],500);
   c.zh=String(o.zh||'');c.py=PYs(c.zh);c.en=o.en||'';c.de=o.de||'';c.lang=o.lang;c.alt=(o.alt||[]).filter(a=>a&&a.zh).slice(0,2);
@@ -402,7 +560,7 @@ const inflightBy={},segOpen={};
 const herLines=()=>LOG.filter(r=>r.sess===SESS&&r.spk!=='M');
 const busyT=()=>['T','?'].some(k=>inflightBy[k]>0||segOpen[k]);
 const sigHer=()=>{const hs=herLines();const l=hs[hs.length-1];return hs.length+':'+(l?l.text.length:0)};
-function showHer(step){buzz(15);const hs=herLines();
+function showHer(step){buzz(15);if(PHONE)return requestPhone(step);const hs=herLines();
  if(step==null){
   /* Space on a sentence = its meaning, even if she is already talking again; Space once more = the newest sentence */
   if(VIEW&&VIEW.t==='her'&&!herWait&&VIEW.stage===1&&hs[VIEW.i]){VIEW.stage=2;renderCur();return}
@@ -415,7 +573,14 @@ function showHer(step){buzz(15);const hs=herLines();
 function herLanded(spk){if(spk==='M'||!(VIEW&&VIEW.t==='her'))return;
  if(herWait&&(sigHer()!==herSig||!busyT())){herWait=false;VIEW.i=herLines().length-1;buzz([20,60,20])}
  renderCur()}
-function herRefresh(rec){if(VIEW&&VIEW.t==='her'&&!herWait&&herLines()[VIEW.i]===rec)renderCur()}
+function herRefresh(rec){
+ if(PHONE){
+  if(VIEW?.rec?.id===rec.id&&VIEW.rec.text===rec.text&&!VIEW.rec.tr){
+   VIEW.rec={...rec};if(VIEW.stage===2&&!HOLDING)renderCur()
+  }
+  return
+ }
+ if(VIEW&&VIEW.t==='her'&&!herWait&&herLines()[VIEW.i]===rec)renderCur()}
 const isNewW=w=>hasZh(w)&&!known(w)&&!(w.length===1&&[...H13].some(x=>x.includes(w)));
 function renderHer(){const box=$('cur');const hs=herLines();
  if(herWait){box.innerHTML='<div class="card her"><div class="zhr">…</div></div>';return}
@@ -428,16 +593,18 @@ function renderHer(){const box=$('cur');const hs=herLines();
 function clearPanel(){VIEW=null;CUR=null;herWait=false;saveCards();renderCur();renderList()}
 function holdStart(){if(HOLDING)return;if(!live){st('Press Start first.');return}
  if(!hasMic){st('“Help me say it” needs your microphone: choose “Call tab + my mic” or “Room mic”.');return}
- HOLDING=true;buzz(20);holdBuf=[];holdT0=now();$('kme').classList.add('down');renderCur()}
+ if(PHONE&&PRACTICE&&cardById(CUR)?.wait){st('Preparing your answer…');return}
+ if(PHONE){herWait=false;if(PRACTICE&&PR?.stage==='repeat'&&cardById(PR.card)?.mem){cardById(PR.card).mem=false;renderCur()}}
+ HOLDING=true;buzz(20);holdBuf=[];holdT0=now();$('kme').classList.add('down');if(PHONE)phoneKeys();else renderCur()}
 async function holdEnd(){if(!HOLDING)return;HOLDING=false;buzz(30);$('kme').classList.remove('down');const dur=(now()-holdT0)/1000;const len=holdBuf.reduce((a,b)=>a+b.length,0);
- if(dur<.5||len<OUT*.4){holdBuf=[];renderCur();st('Keep Enter held down while you speak, and let go when done.');return}
+ if(dur<.5||len<OUT*.4){holdBuf=[];renderCur();st(PHONE?'Keep holding while you speak.':'Keep Enter held down while you speak, and let go when done.');return}
  const f=new Float32Array(len);let o=0;for(const c of holdBuf){f.set(c,o);o+=c.length}holdBuf=[];
  if(PRACTICE&&PR&&PR.stage==='repeat'&&cardById(PR.card)){CUR=PR.card;VIEW=null;return checkTry(f,dur)}
- const c=newCard({source:'said',intent:'…',zh:'',wait:true});setCur(c.id);
+ const promptAtPress=PRACTICE?PR:null;const c=newCard({source:'said',intent:'…',zh:'',wait:true});setCur(c.id);
  try{const t0=now();const a=await asr(wavB64(f));if(!a.text||isNoise(a.text))throw new Error('nothing heard');
   addLine(newLine('M'),'M',a.text,{dur,tEnd:now(),asrMs:Math.round(now()-t0),model:a.model,cost:a.cost});
-  await ask(a.text,c,PRACTICE&&PR?QS[PR.i][0]:'');buzz([20,60,20]);if(PRACTICE&&PR&&c.zh){PR.stage='repeat';PR.card=c.id;renderQ()}}
- catch(e){c.intent='';c.en='(I did not catch that: '+(e.message||e)+'. Hold Enter and say it again.)';delete c.wait;saveCards();if(CUR===c.id)renderCur()}}
+  await ask(a.text,c,promptAtPress?QS[promptAtPress.i][0]:'');buzz([20,60,20]);if(PRACTICE&&PR&&c.zh&&(!PHONE||(PR===promptAtPress&&CUR===c.id))){PR.stage='repeat';PR.card=c.id;renderQ()}}
+ catch(e){c.intent='';c.en='(I did not catch that: '+(e.message||e)+'. Hold and say it again.)';delete c.wait;saveCards();if(CUR===c.id)renderCur()}}
 const inField=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'){e.preventDefault();toggle();return}
  if(inField()||e.ctrlKey||e.metaKey||e.altKey||$('rev').classList.contains('open'))return;
@@ -450,14 +617,30 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'){e.preven
  else if(e.key==='Escape'){clearPanel();if(PRACTICE&&PR){PR.stage='answer';PR.card=null;renderQ()}}
  else if(e.key==='/'){e.preventDefault();$('q').focus()}});
 document.addEventListener('keyup',e=>{if(e.key==='Enter')holdEnd()});
-window.addEventListener('blur',()=>holdEnd());
+window.addEventListener('blur',()=>PHONE?cancelPress():holdEnd());
 /* a clicked button must not keep the keyboard focus, or Space/Enter would press it again */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
 ['src','who'].forEach(id=>$(id).addEventListener('change',()=>$(id).blur()));
 $('kher').onclick=()=>showHer();
-$('kme').addEventListener('pointerdown',e=>{e.preventDefault();try{$('kme').setPointerCapture(e.pointerId)}catch(x){}holdStart()});
+let pressId=null;
+function cancelPress(){
+ pressId=null;
+ if(!HOLDING)return;
+ HOLDING=false;holdBuf=[];$('kme').classList.remove('down');
+ renderCur();st('Recording cancelled')
+}
+$('kme').addEventListener('pointerdown',e=>{
+ if(e.button!==0||pressId!==null||HOLDING)return;
+ e.preventDefault();pressId=e.pointerId;
+ try{e.currentTarget.setPointerCapture(pressId)}catch{}
+ holdStart()
+});
 $('kme').addEventListener('contextmenu',e=>e.preventDefault());
-['pointerup','pointercancel','pointerleave'].forEach(t=>$('kme').addEventListener(t,()=>holdEnd()));
+window.addEventListener('pointerup',e=>{if(e.pointerId===pressId){pressId=null;holdEnd()}});
+for(const evt of ['pointercancel','lostpointercapture']){
+ $('kme').addEventListener(evt,e=>{if(e.pointerId===pressId)cancelPress()})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PHONE)cancelPress()});
 const setAll=v=>{document.body.classList.toggle('still',!v);$('tall').classList.toggle('on',v);LS.set('showall',v);if(v)L.scrollTop=L.scrollHeight};
 $('tall').onclick=()=>setAll(!$('tall').classList.contains('on'));
 /* Ctrl+V anywhere outside the input boxes: Chinese → card at once, anything else → input box */
@@ -468,7 +651,7 @@ document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test(document.activeEl
    PRACTICE ALONE: a question → hold Enter, answer (English for missing words) → clean sentence
    → hold Enter again, say the whole sentence → how close it was. N = next question, Space = hear it.
    ===================================================================== */
-let PRACTICE=false,PR=LS.get('pr',null);
+let beforePractice=null,PRACTICE=false,PR=LS.get('pr',null);
 const QS=[
  ['你周末一般做什么？','What do you usually do at the weekend?'],
  ['你今天早上吃了什么？','What did you eat this morning?'],
@@ -492,11 +675,16 @@ const QS=[
  ['如果你有一天的时间，你想做什么？','If you had a whole free day, what would you like to do?']];
 function nextQ(d){const i=PR?(PR.i+d+QS.length)%QS.length:Math.floor(Math.random()*QS.length);PR={i,stage:'answer',card:null};LS.set('pr',PR);CUR=null;VIEW=null;renderCur();renderQ();speak(QS[i][0])}
 const HK=PHONE?'the red button':'<kbd>Enter</kbd>';
-function renderQ(){if(!PR)return;LS.set('pr',PR);const [zh,en]=QS[PR.i];
+function renderQ(){if(!PR)return;LS.set('pr',PR);
+ if(PHONE){
+  $('prq').innerHTML='<span>Practice · '+(PR.i+1)+' / '+QS.length+'</span><button data-q="next">Next question →</button>';
+  phoneKeys();return
+ }
+ const [zh,en]=QS[PR.i];
  $('prq').innerHTML=`<span class="src">practice · question ${PR.i+1}/${QS.length}</span><div class="q">${rubyHtml(zh,[])}</div><div class="qe">${esc(en)}</div>
   <div class="qa"><button data-q="say">🔊 hear it <kbd>Space</kbd></button><button data-q="next">next question <kbd>N</kbd></button></div>
   <div id="hint">${PR.stage==='answer'?`<b>Step 1.</b> Hold ${HK} and answer. Say English for any word you are missing.`:`<b>Step 2.</b> Read the sentence below, then hold ${HK} again and say the whole sentence in Chinese. As often as you like. ${PHONE?'':'<kbd>Esc</kbd> = answer again.'}`}</div>`}
-$('prq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PR)return;if(b.dataset.q==='say')speak(QS[PR.i][0]);if(b.dataset.q==='next')nextQ(1)});
+$('prq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PR||HOLDING)return;if(b.dataset.q==='say')speak(QS[PR.i][0]);if(b.dataset.q==='next')nextQ(1)});
 /* how much of the target sentence came back: longest common subsequence over the characters */
 function lcsMark(target,heard){const t=[...target].filter(hasZh),h=[...heard].filter(hasZh);const n=t.length,m=h.length;
  const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=t[i]===h[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
@@ -553,7 +741,8 @@ async function gloss(el,rec){const Ln=helpName();const meta={};
   const tz=o.teach&&o.teach.zh&&String(o.teach.zh);
   if(tz&&hasZh(tz)&&rec.text.includes(tz)&&rec.spk!=='M')teachCard(tz,String(o.teach.en||'').replace(/^(what('s| is)|how (do|to) (i |you )?say)\s+/i,'').replace(/[?？“”"]|\s+again$/gi,'').trim(),el);
   LS.set('log',LOG.slice(-800));
- }catch(e){el.querySelector('.trl').textContent='(translation failed; tap words for pinyin)'}}
+ }catch(e){el.querySelector('.trl').textContent='(translation failed; tap words for pinyin)';
+  if(PHONE)herRefresh({...rec,tr:'Translation unavailable'})}}
 function teachCard(zh,en,el){el.classList.add('teach');
  const cur=cardById(CUR);const recent=cur&&cur.source!=='teach'&&(Date.now()-Date.parse(cur.t+'Z'))<30000;
  if(CARDS.some(c=>c.source==='teach'&&c.zh===zh&&(Date.now()-Date.parse(c.t+'Z'))<600000))return;
@@ -564,7 +753,7 @@ async function handleSegment(b64,dur,spk,tEnd){spk=spk||'?';tEnd=tEnd||now();
  const el=newLine(spk);inflight++;inflightBy[spk]=(inflightBy[spk]||0)+1;const t0=now();
  try{const a=await asr(b64);addLine(el,spk,a.text,{dur,tEnd,asrMs:Math.round(now()-t0),model:a.model,cost:a.cost})
  }catch(e){el.querySelector('.hzrow').innerHTML='<span class="lat">(not understood)</span>';el.classList.remove('wait');setTimeout(()=>el.remove(),4000)}
- finally{inflight--;inflightBy[spk]--;herLanded(spk);if(live)st(statusLive())}}
+ finally{inflight--;inflightBy[spk]--;if(PHONE){if(spk!=='M')finishPhone(Number(el.id.slice(2)))}else herLanded(spk);if(live)st(statusLive())}}
 function addLine(el,spk,text,a){const dur=a.dur||0,tEnd=a.tEnd||now(),tStart=tEnd-dur*1000;const k=+el.id.slice(2);
   if(!text||!/[\p{L}\p{N}]/u.test(text)||isNoise(text)){el.remove();return}
   /* merge short fragments into the previous line of the same speaker */
@@ -657,7 +846,7 @@ function makeVAD(sr,spk){const ratio=sr/OUT;let carry=0;const pre=[];let seg=nul
   const enough=spk==='M'?ownFrames*frameMs>=350&&ownFrames>=speechFrames*.5:speechFrames*frameMs>=350;
   let f=null;if(enough){f=new Float32Array(len);let o=0;for(const c of seg){f.set(c,o);o+=c.length}}
   seg=null;speechFrames=0;ownFrames=0;quiet=0;segOpen[spk]=false;
-  if(f)handleSegment(wavB64(f),len/OUT,spk,now());else herLanded(spk)};
+  if(f)handleSegment(wavB64(f),len/OUT,spk,now());else if(PHONE){if(spk!=='M')finishPhone(lineNo+1)}else herLanded(spk)};
  return {feed(x){frameMs=x.length/sr*1000;
   const outN=Math.floor((x.length+carry)/ratio);const y=new Float32Array(outN);for(let i=0;i<outN;i++){const a=Math.floor(i*ratio-carry),b=Math.min(x.length,Math.floor((i+1)*ratio-carry));let s=0,c=0;for(let k=Math.max(0,a);k<b;k++){s+=x[k];c++}y[i]=c?s/c:0}
   carry=(x.length+carry)-outN*ratio;
@@ -688,12 +877,21 @@ async function start(){const src=$('src').value;st('Starting…');
     if(!d.getAudioTracks().length){d.getTracks().forEach(t=>t.stop());throw new Error('No audio shared. Pick the lesson tab and switch on “Share tab audio”.')}
     streams.push(d);d.getVideoTracks().forEach(t=>t.enabled=false);pipe(AC.createMediaStreamSource(new MediaStream(d.getAudioTracks())),'T');d.getAudioTracks()[0].onended=()=>{if(live)stop()}}
    if(src==='practice'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
-    streams.push(m);pipe(AC.createMediaStreamSource(m),'M');PRACTICE=true;document.body.classList.add('prac');if(!PR)nextQ(0);else renderQ()}
+    streams.push(m);pipe(AC.createMediaStreamSource(m),'M');beforePractice=CUR;PRACTICE=true;document.body.classList.add('prac');if(!PR)nextQ(0);else{
+     if(PHONE){VIEW=null;CUR=PR.stage==='repeat'&&cardById(PR.card)?PR.card:null;if(!CUR)PR.stage='answer';renderCur()}
+     renderQ()
+    }}
    if(src==='mic'||src==='tabmic'){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:src==='tabmic',noiseSuppression:false,autoGainControl:true,channelCount:1}});
     streams.push(m);pipe(AC.createMediaStreamSource(m),src==='mic'?'?':'M')}}
-  live=true;wake(true);document.body.classList.add('running');$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
+  live=true;if(PHONE)renderCur();wake(true);document.body.classList.add('running');$('go').textContent='■ Stop';$('go').classList.add('live');st(statusLive());
  }catch(e){st('Could not start: '+(e.message||e));cleanup()}}
-function cleanup(){wake(false);document.body.classList.remove('running');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
+function cleanup(){
+ if(PHONE){
+  clearTimeout(phoneTimer);pressId=null;$('kme').classList.remove('down');
+  if(live)$('smsg').textContent='Place the phone near your laptop speakers.';
+  if(PRACTICE){CUR=beforePractice;VIEW=null;saveCards()}
+ }
+ wake(false);document.body.classList.remove('running');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}live=false;PRACTICE=false;document.body.classList.remove('prac');hasMic=false;HOLDING=false;herWait=false;for(const k in segOpen)segOpen[k]=false;procs.forEach(x=>{try{x.p.disconnect()}catch(e){}});procs=[];streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];media.forEach(a=>a.pause());media=[];
  try{AC&&AC.close()}catch(e){}AC=null;$('go').textContent='● Start';$('go').classList.remove('live');$('lvl').firstChild.style.width='0'}
 function stop(){procs.forEach(x=>x.v.end());cleanup();st('Stopped. Cards and transcript are kept in this browser (Review).')}
 function toggle(){live?stop():start()}
