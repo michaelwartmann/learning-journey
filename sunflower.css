@@ -1,0 +1,61 @@
+/* Sunflower World look (same family as Aufguss Studio, Standby, Mat Cat Yoga, Cyber Quest):
+   Fraunces titles, DM Sans text, 12px controls, fine-edged cards. Chinese keeps Noto Serif SC / Noto Sans SC,
+   and the slides keep their own look. Step by Step keeps its Chinese red. Loaded after deck.css / style.css. */
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--paper:#f7f3ea;--surface:#fffcf6;--ink:#1f2328;--soft:#59606a;--line:#dcd5c6;--hair:#dcd5c6;--red:#a92e26;--sel:#f3dcd5;
+  --sf-text:"DM Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sf-title:Fraunces,"Noto Serif SC",Georgia,serif;
+  --serif:var(--sf-text);--display:var(--sf-title)}
+body{background:var(--paper);color:var(--ink);font-family:var(--sf-text);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,.intro h1,.routehead h2,.intro h2.sec,.masthead h1{font-family:var(--sf-title)!important;font-weight:400!important;letter-spacing:0}
+h1{line-height:1.12}
+.intro p{color:var(--ink)}
+
+/* header: one calm bar; the section links scroll sideways on a phone instead of breaking into columns */
+.top{background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px 16px;gap:6px 12px}
+.brand{font-family:var(--sf-title);font-weight:400;font-size:21px}
+.brand .zh{font-family:"Noto Serif SC",serif;font-weight:700}
+.top nav{gap:4px;overflow-x:auto;flex-wrap:nowrap;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{white-space:nowrap;flex:none;padding:8px 12px;border-radius:12px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.top nav a.on{background:var(--sel);color:var(--red);font-weight:700}
+@media (max-width:700px){.top{display:grid;grid-template-columns:1fr auto}.top nav{grid-column:1/-1;grid-row:2;margin:0 -16px;padding:0 12px}}
+.langs{border:1px solid var(--line)!important;border-radius:12px!important;padding:0!important;gap:0!important;overflow:hidden;background:var(--surface);color:var(--soft)!important;font-size:14px!important;margin-left:0!important}
+.langs button{border-radius:0!important;padding:0 12px!important;min-height:38px;min-width:42px;font-weight:700!important}
+.langs button.on{background:var(--sel)!important;color:var(--red)!important}
+
+/* controls */
+.btn,.seg button{font-family:var(--sf-text)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--surface);color:var(--ink);border-color:var(--soft)}
+.btn.small{min-height:36px;padding:0 12px}
+.seg{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.seg button{background:transparent;min-height:40px;font-weight:700;color:var(--soft)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--sel);color:var(--red)}
+.notes .num{letter-spacing:0;text-transform:none;font-size:14px}
+.stagewrap{border-radius:18px}
+.scenes li{background:var(--surface);border-radius:0 12px 12px 0}
+footer{border-color:var(--line)}
+
+/* the journal pages (practice, toolkit) keep the masthead, in the new type */
+.masthead{border-bottom:1px solid var(--line)}
+.masthead .over,nav.sections{letter-spacing:0;text-transform:none;border-color:var(--line)}
+
+/* cards and links-as-buttons on the content pages */
+.brand{white-space:nowrap;font-size:19px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.card.main{border:2px solid var(--red);background:var(--surface)}
+.card.soon{border-style:dashed;background:transparent}
+.card h3{font-family:var(--sf-title);font-weight:400;font-size:21px}
+.card h3 .zh{font-family:"Noto Serif SC",serif}
+.card p{color:var(--ink)}
+.card a.go,.card .go a{border-radius:12px;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.card a.go{background:var(--red);border-color:var(--red);color:#fff}
+.card .go a:hover{background:var(--sel);color:var(--red)}
+.hero,.kickbox video{border:1px solid var(--line)!important;border-radius:18px!important}
+.sub{color:var(--soft)}
+.rung,.fig{border:1px solid var(--line)!important;border-radius:18px!important;background:var(--surface)}
+input,select,textarea{border:1px solid var(--soft);border-radius:12px;background:var(--surface)}

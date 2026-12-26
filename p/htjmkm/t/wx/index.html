@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>柯乐笛 · 微信</title><meta name="robots" content="noindex">
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../icon180.png"><meta name="theme-color" content="#ededed">
+<script src="../../../../vendor/pinyin-pro.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#ededed;color:#111}
+#app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;background:#ededed}
+header{height:48px;display:flex;align-items:center;justify-content:center;position:relative;background:#ededed;border-bottom:1px solid #d9d9d9;font-size:17px;font-weight:600}
+header a{position:absolute;left:12px;color:#111;text-decoration:none;font-size:22px;font-weight:400}
+header small{position:absolute;right:12px;font-weight:400;font-size:12px;color:#888}
+#list{flex:1;overflow-y:auto;padding:12px 10px 6px}
+.time{text-align:center;color:#999;font-size:12px;margin:10px 0}
+.row{display:flex;align-items:flex-start;margin:10px 0;gap:8px}.row.me{flex-direction:row-reverse}
+.av{width:40px;height:40px;border-radius:5px;flex:none;background:#ccc center/cover}
+.av.her{background-image:url(../icon192.png)}.av.me{background:#7aa7d9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.col{max-width:72%;display:flex;flex-direction:column;align-items:flex-start}.row.me .col{align-items:flex-end}
+.b{position:relative;padding:9px 11px;border-radius:5px;font-size:16px;line-height:1.45;background:#fff;word-break:break-word;white-space:pre-wrap}
+.row.me .b{background:#95ec69}
+.b:before{content:"";position:absolute;top:13px;left:-6px;border:6px solid transparent;border-left:0;border-right-color:#fff}
+.row.me .b:before{left:auto;right:-6px;border-right:0;border-left:6px solid #95ec69;border-top-color:transparent;border-bottom-color:transparent}
+.py{display:block;color:#6b6b6b;font-size:13px;margin-top:4px}.en{display:block;color:#3d6aa8;font-size:13px;margin-top:4px}
+.tools{display:flex;gap:6px;margin-top:3px}.tools button{border:0;background:transparent;color:#888;font-size:12px;padding:2px 4px;cursor:pointer}
+.tools button.on{color:#07c160}
+.fix{font-size:13px;color:#555;background:#f6f6f6;border-radius:6px;padding:6px 9px;margin-top:5px;max-width:100%}
+.fix b{color:#07c160;font-weight:600}
+.card{background:#fff;border-radius:6px;padding:10px 12px;width:240px;font-size:15px}
+.card .t{font-weight:600;margin-bottom:3px}.card .s{color:#888;font-size:12px;margin-top:6px;border-top:1px solid #eee;padding-top:5px}
+.card a{color:#576b95;text-decoration:none;font-size:13px;margin-right:10px}
+.pic{max-width:220px;border-radius:6px;display:block;cursor:zoom-in;background:#ddd}.pic.big{max-width:100%;cursor:zoom-out}
+.typing{color:#999;font-size:13px;padding:2px 52px}
+footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f7f7f7;border-top:1px solid #ddd}
+#in{flex:1;min-width:0;height:38px;min-height:38px;max-height:120px;overflow-y:hidden;line-height:22px;border:0;border-radius:5px;padding:8px 10px;font-size:16px;resize:none;font-family:inherit;background:#fff}
+#send{background:#07c160;color:#fff;border:0;border-radius:5px;padding:0 14px;height:38px;font-size:15px}
+#mypic{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:16px}
+#askpic{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:16px}
+#help{background:#fff;border:1px solid #ddd;border-radius:5px;height:38px;padding:0 9px;font-size:14px;color:#555}
+#note{font-size:12px;color:#888;text-align:center;padding:4px 10px}
+</style></head><body>
+<div id="app">
+<header><a href="../">‹</a>柯乐笛<small id="cost"></small></header>
+<div id="list"></div>
+<div class="typing" id="typing" hidden>对方正在输入…</div>
+<div id="note"></div><div id="cost" style="font-size:11px;color:#999;text-align:center;padding:2px 0"></div>
+<footer><button id="help" title="Stuck? Just write it in English or German: she gives you the Chinese">EN→中</button><button id="mypic" title="Send her a photo of what you are doing">🖼</button><input type="file" id="picfile" accept="image/*" hidden><button id="askpic" title="Ask her for a photo: then describe what you see">📷</button><textarea id="in" rows="1" placeholder="发消息…"></textarea><button id="send">发送</button></footer>
+</div>
+<script>
+/* 柯乐笛 on "WeChat": a simulated chat. She writes short messages at HSK 3–4, sometimes sends a song or a tiny story,
+   and corrects my last message in one line before she answers. Pinyin and English per bubble on a tap.
+   Uses the OpenRouter key saved by her classroom on this device; the chat is kept on this device only. */
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem('ex1.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ex1.'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key=()=>LS.get('orkey','');
+let H=LS.get('wx',[]);const save=()=>{H=H.slice(-200);let n=0;for(let i=H.length-1;i>=0;i--)if(H[i].kind==='photo'&&H[i].img&&++n>8)delete H[i].img;try{localStorage.setItem('ex1.wx',JSON.stringify(H))}catch(e){H.forEach(m=>{if(m.kind==='photo')delete m.img});LS.set('wx',H)}};
+let spent=LS.get('wxcost',0);
+const showCost=()=>{const e=$('cost');if(!e)return;const k=key();e.textContent=k?`💶 this chat so far: ${(spent*100).toFixed(1)} US-cents · key ${k.slice(0,12)}…${k.slice(-3)}`:''};
+const SONGS=[['月亮代表我的心','邓丽君'],['小幸运','田馥甄'],['后来','刘若英'],['平凡之路','朴树'],['晴天','周杰伦'],['稻香','周杰伦'],['成都','赵雷'],['南山南','马頔'],['夜空中最亮的星','逃跑计划'],['朋友','周华健'],['童话','光良'],['演员','薛之谦']];
+const songCard=(t,a)=>{const q=encodeURIComponent(t+' '+a);return `<div class="card"><div class="t">🎵 ${esc(t)}</div><div>${esc(a)}</div><div class="s"><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a><a href="https://search.bilibili.com/all?keyword=${q}" target="_blank" rel="noopener">Bilibili</a><a href="https://music.163.com/#/search/m/?s=${q}" target="_blank" rel="noopener">网易云</a></div></div>`};
+function stamp(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function render(){const L=$('list');L.innerHTML='';let lastT='';
+ H.forEach((m,i)=>{if(m.time&&m.time!==lastT&&(i===0||m.gap)){L.insertAdjacentHTML('beforeend',`<div class="time">${m.time}</div>`);lastT=m.time}
+  const row=document.createElement('div');row.className='row '+(m.me?'me':'her');
+  let body='';if(m.kind==='song')body=songCard(m.song[0],m.song[1])+(m.t?`<div class="b" style="margin-top:6px">${esc(m.t)}</div>`:'');
+  else if(m.kind==='photo')body=(m.img?`<img class="pic" src="${m.img}" alt="photo from 柯乐笛">`:`<div class="card">📷 (photo no longer stored)</div>`)+(m.t?`<div class="b" style="margin-top:6px">${esc(m.t)}${m.showPy?`<span class="py">${esc(pinyinPro.pinyin(m.t))}</span>`:''}${m.showEn&&m.en?`<span class="en">${esc(m.en)}</span>`:''}</div>`:'');
+  else if(m.kind==='story')body=`<div class="card"><div class="t">📖 ${esc(m.title||'小故事')}</div><div class="b" style="padding:0;background:none">${esc(m.t)}</div></div>`;
+  else body=`<div class="b">${esc(m.t)}${m.showPy?`<span class="py">${esc(pinyinPro.pinyin(m.t))}</span>`:''}${m.showEn&&m.en?`<span class="en">${esc(m.en)}</span>`:''}</div>`;
+  if(m.kind==='story'&&(m.showPy||m.showEn))body+=`<div class="fix">${m.showPy?esc(pinyinPro.pinyin(m.t)):''}${m.showEn&&m.en?'<br>'+esc(m.en):''}</div>`;
+  if(m.fix){const fp=m.fixpy!==undefined?m.fixpy:(()=>{const d=document.createElement('div');d.innerHTML=m.fix;const b=d.querySelector('b');const z=b?b.textContent:'';return /[\u4e00-\u9fff]/.test(z)?pinyinPro.pinyin(z,{nonZh:'consecutive'}):''})();const pl=fp?`<div style="color:#2e7d32;font-size:12px;margin:1px 0 2px">${esc(fp)}</div>`:'';body+=`<div class="fix">✏️ ${m.fix.includes('</b>')?m.fix.replace('</b>','</b>'+pl).replace(/<\/div> — /,'</div>'):m.fix+pl}</div>`}
+  const tools=!m.me?`<div class="tools"><button data-a="py" data-i="${i}" class="${m.showPy?'on':''}">拼</button><button data-a="en" data-i="${i}" class="${m.showEn?'on':''}">EN</button></div>`:'';
+  row.innerHTML=`<div class="av ${m.me?'me':'her'}">${m.me?'迈':''}</div><div class="col">${body}${tools}</div>`;L.appendChild(row)});
+ L.scrollTop=L.scrollHeight;$('cost').textContent=spent?('≈'+(spent*.86).toFixed(3)+' €'):''}
+$('list').onclick=async e=>{if(e.target.classList.contains('pic')){e.target.classList.toggle('big');return}const b=e.target.closest('button[data-a]');if(!b)return;const m=H[+b.dataset.i];
+ if(b.dataset.a==='py'){m.showPy=!m.showPy;save();render();return}
+ m.showEn=!m.showEn;if(m.showEn&&!m.en){m.en='…';render();try{const j=await ask([{role:'system',content:'Translate the Chinese into short natural English. Reply ONLY with JSON {"en":""}.'},{role:'user',content:m.t}]);m.en=j.en||''}catch(err){m.en='(no translation: '+err.message+')'}}save();render()};
+async function ask(messages){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3.8-flash',messages,response_format:{type:'json_object'},temperature:.8})});
+ const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+ if(j.usage){spent+=(+j.usage.cost)||(j.usage.prompt_tokens*1.5e-7+j.usage.completion_tokens*4.7e-7);LS.set('wxcost',spent);showCost()}
+ let t=j.choices[0].message.content;t=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);return JSON.parse(t)}
+/* her photos: the cheapest OpenRouter image model that takes a reference picture, so she keeps her face. About 0.2 cents a picture. */
+const IMGMODEL='google/gemini-3.1-flash-lite-image';
+let REF=null;async function refImg(){if(REF)return REF;const b=await (await fetch('../../../../media/benmingnian/ke-ledi-comic.jpg')).blob();REF=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});return REF}
+async function shrink(url){const im=new Image();im.src=url;await im.decode();const k=Math.min(1,640/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+async function photo(scene){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);
+ const content=[{type:'text',text:'Make one picture. The young woman in the reference image is 柯乐笛: keep exactly her face, hair (long black with an orange streak) and her drawing style. Show this, like a casual photo she took with her phone and sends to a friend on WeChat: '+scene+' Square-ish, no text or letters in the image.'}];
+ try{content.push({type:'image_url',image_url:{url:await refImg()}})}catch(e){}
+ const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key(),'Content-Type':'application/json','X-Title':'Ke Ledi WeChat'},body:JSON.stringify({model:IMGMODEL,modalities:['image','text'],messages:[{role:'user',content}]})});
+ const j=await r.json();clearTimeout(to);if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+ if(j.usage){spent+=(+j.usage.cost)||0;LS.set('wxcost',spent);showCost()}
+ const im=j.choices&&j.choices[0].message.images;const url=im&&im[0]&&(im[0].image_url&&im[0].image_url.url||im[0].url);if(!url)throw new Error('no picture came back');
+ return await shrink(url)}
+const FRIEND=()=>{let o=null,n='';try{o=JSON.parse(localStorage.getItem('ex1.onb')||'null');n=((o&&o.name)||'').trim()||((JSON.parse(localStorage.getItem('nh.p')||'null')||{}).name||'').trim()}catch(e){}
+ if((o&&!('name' in o))||/^(迈克|michael|mike)$/i.test(n))return '迈克 (Michael), a German engineer learning Mandarin at HSK 3 who goes to China in January (Shanghai, Chengdu, Beijing…) and likes tennis, cycling, technology, Daoism';
+ const lv=({0:'a complete beginner',1:'a beginner',2:'at about HSK 1-2',3:'at HSK 3 or more'})[String((o&&o.lvl)??'3')];return (n?n+', ':'')+'who is learning Mandarin ('+lv+'). Ask about their life now and then to get to know them'};
+const SYS=`You are 柯乐笛 (Kē Lèdí), a warm, playful young Chinese woman (you live "in a data centre", love music, food, travel, people, you rap a little) chatting on WeChat with your friend ${FRIEND()}.
+Write like a real WeChat chat: short messages, simplified characters, HSK 1-4 words only, natural spoken style (哈哈, 嗯嗯, 真的吗, 😊 now and then), never pinyin or English inside the Chinese.
+Reply ONLY with JSON: {"fix":"","msgs":[""],"song":null,"story":null,"photo":null,"seen":""}
+- fix: if his last message (Chinese) has a mistake or sounds unnatural, ONE short line: the natural version in Chinese, then " — " and a very short English hint. Example: "我昨天去了超市 — 了 after the verb". "" if it was fine. If he wrote all or part of his message in English or German (he does this when he does not know the Chinese), put the natural Chinese for what he meant here, as "你可以说：……", and answer the meaning normally.
+- msgs: usually ONE message, at most two, each at most 18 characters. He reads and types slowly, so keep it light: react to what he said, and ask at most ONE simple question per turn (often none, just a reaction or a small thing about yourself). Never stack questions. Be curious about his life and his plans.
+- song: rarely (about every 12th turn, or when music comes up) share a song: {"i":N,"t":"one short line why you like it, and ask him"} where N is the index in this list: ${SONGS.map((s,i)=>i+':'+s[0]+' '+s[1]).join(', ')}. Otherwise null.
+- story: very rarely (only if he asks for something to read, or about every 20th turn) send a tiny story of 4-6 short sentences at HSK 3 level: {"title":"","t":""}. Then ask one question about it in msgs. Otherwise null.
+- photo: when he asks what you are doing, where you are, how you look, or asks for a picture, and now and then on your own (about every 8th turn), send a photo from your life like a friend on WeChat: a selfie in the data centre, your lunch, a street, the view from a train, a concert, your cat-shaped server rack… {"scene":"one English sentence describing exactly what the photo shows, for an image model (who, where, doing what, light, small details he can describe)","t":"short Chinese caption, max 14 characters"}. In msgs then ask him what he sees (你看到了什么？/ 猜猜我在哪儿？). When he describes one of your photos, react to what he got right and gently add one detail he missed, in simple words. Otherwise null.
+- seen: if HE just sent you a photo, look at it closely: one English sentence of what it shows (for your memory). React to it in msgs like a friend on WeChat: laugh or be amazed, name one concrete thing you see, ask one simple question about it. Otherwise "".`;
+const WANTPIC=/照片|相片|图片|自拍|拍照|发张|发一张|看看你|photo|picture|pic\b|selfie|foto|bild/i;
+async function her(userText){$('typing').hidden=false;$('note').textContent='';
+ const ctx=H.slice(-24).map(m=>({role:m.me?'user':'assistant',content:m.kind==='photo'?(m.me?`[I send you a photo${m.seen?': '+m.seen:''}] ${m.t||''}`:`[sent a photo: ${m.scene}] ${m.t||''}`):m.kind==='song'?`[shared song ${m.song[0]} - ${m.song[1]}] ${m.t||''}`:m.kind==='story'?`[sent story ${m.title}] ${m.t}`:m.t}));
+ const lastMe=[...H].reverse().find(m=>m.me);if(lastMe&&lastMe.kind==='photo'&&lastMe.img&&!lastMe.seen){ctx[ctx.length-1]={role:'user',content:[{type:'text',text:'[I send you this photo] '+(lastMe.t||'')},{type:'image_url',image_url:{url:lastMe.img}}]}}
+ let j;try{j=await ask([{role:'system',content:SYS},...ctx,...(userText&&WANTPIC.test(userText)?[{role:'user',content:'(He asks you for a photo. You MUST send one now: fill "photo" with a scene that fits what you are doing, and in msgs ask what he sees.)'}]:[]),...(userText?[]:[{role:'user',content:'(He just opened the chat. Greet him and start a light conversation, maybe about his day or the HSK exam he has on Sunday.)'}])])}
+ catch(e){$('typing').hidden=true;$('note').textContent=key()?('She could not answer: '+e.message):'Open her classroom once on this device and save the OpenRouter key there (📊 Log tab of the trainer).';return}
+ if(j.seen&&lastMe&&lastMe.kind==='photo')lastMe.seen=j.seen;
+ if(j.fix&&userText){const last=[...H].reverse().find(m=>m.me);if(last){last.fix=esc(j.fix).replace(/^(.*?)( — |$)/,'<b>$1</b>$2');const zh=String(j.fix).split(' — ')[0];last.fixpy=/[\u4e00-\u9fff]/.test(zh)?pinyinPro.pinyin(zh,{nonZh:'consecutive'}):'';}}
+ const t0=stamp();let gap=true;
+ for(const t of (j.msgs||[]).filter(Boolean)){await new Promise(r=>setTimeout(r,1500+Math.min(9000,t.length*380)));H.push({t,time:t0,gap});gap=false;save();render()}
+ if(j.song&&SONGS[j.song.i]){await new Promise(r=>setTimeout(r,2500));H.push({kind:'song',song:SONGS[j.song.i],t:j.song.t||'',time:t0});save();render()}
+ if(j.photo&&j.photo.scene){$('typing').textContent='对方正在发照片…';try{const img=await photo(j.photo.scene);H.push({kind:'photo',img,scene:j.photo.scene,t:j.photo.t||'',time:t0});save();render()}catch(e){$('note').textContent='Her photo did not come through: '+e.message}$('typing').textContent='对方正在输入…'}
+ if(j.story&&j.story.t){await new Promise(r=>setTimeout(r,6000));H.push({kind:'story',title:j.story.title,t:j.story.t,time:t0});save();render()}
+ $('typing').hidden=true;render()}
+async function send(){const v=$('in').value.trim();if(!v)return;$('in').value='';autosz();H.push({me:1,t:v,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(v)}
+$('send').onclick=send;$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+const autosz=()=>{const t=$('in');t.style.height='38px';if(t.value){t.style.height=Math.min(120,t.scrollHeight)+'px'}t.style.overflowY=t.scrollHeight>120?'auto':'hidden'};$('in').oninput=autosz;
+$('help').onclick=()=>{const t=$('in');t.placeholder='EN / DE…';t.focus()};
+$('mypic').onclick=()=>$('picfile').click();
+$('picfile').onchange=async()=>{const f=$('picfile').files[0];$('picfile').value='';if(!f)return;const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f)});let img;try{img=await shrink(url)}catch(e){$('note').textContent='Could not read that picture.';return}
+ const cap=$('in').value.trim();$('in').value='';autosz();H.push({me:1,kind:'photo',img,t:cap,time:stamp(),gap:!H.length||H[H.length-1].time!==stamp()});save();render();await her(cap||' ')};
+$('askpic').onclick=()=>{$('in').value='你在干什么？给我发张照片吧！';send()};
+render();showCost();if(!H.length)her('');
+</script></body></html>

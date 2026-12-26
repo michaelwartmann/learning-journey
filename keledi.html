@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Meet 柯乐笛 Kē Lèdí, a comic Chinese teacher: a first lesson for beginners and free speaking practice with her. Free, no account, no key.">
+<meta property="og:title" content="柯乐笛 Kē Lèdí · speak Chinese with her">
+<meta property="og:description" content="A first lesson for beginners and free speaking practice. Free, no account.">
+<meta property="og:image" content="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/nihao/og.jpg">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<title>柯乐笛 Kē Lèdí · 一步一步 Step by Step</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:10px 20px 50px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-size:38px;margin:26px 0 6px}
+.sub{color:#444;margin:0 0 20px;font-size:17px;line-height:1.55}
+.hero{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:16px;border:1.5px solid #141414;display:block;margin:6px 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1.5px solid #141414;border-radius:16px;padding:16px 18px;background:#fff;display:flex;flex-direction:column}
+.card h3{margin:0 0 6px;font-size:20px}
+.card p{margin:0 0 12px;color:#333;line-height:1.5;flex:1}
+.card a.go{align-self:flex-start;background:#141414;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-size:16px}
+.card.main{border-width:2.5px;background:#fff8e8}
+.note{font-size:14px;color:#666;margin-top:22px;line-height:1.55}
+.kickbox{position:relative;margin:6px 0 22px}.kickbox video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1.5px solid #141414;display:block;background:#111;cursor:pointer}.kickbox button{position:absolute;right:12px;bottom:12px;border:0;border-radius:999px;padding:7px 14px;background:#141414cc;color:#fff;font-size:14px;cursor:pointer}.kickbox button.hide{display:none}
+</style>
+<link rel="stylesheet" href="sunflower.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="zh">一步一步</span> Step by Step</a>
+  <nav>
+    <a href="index.html">The roadmap</a>
+    <a href="journey.html">The journey</a>
+    <a href="resources.html">Resources</a>
+    <a href="song.html">The song</a>
+    <a href="keledi.html" class="on">柯乐笛</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>柯乐笛 Kē Lèdí</h1>
+  <p class="sub">A comic Chinese teacher who lives in a data centre. She speaks with you, listens, and helps you say it again until it sits. Free, no account, no key. Works best in Chrome, with a microphone.</p>
+  <div class="kickbox"><video id="kick" src="media/keledi/kick.mp4" poster="media/keledi/kick-start.jpg" data-end="media/keledi/kick-end.jpg" data-sound="nihao/v/name.mp4" muted playsinline preload="auto" aria-label="柯乐笛 kicks her name 柯 乐 笛 into place"></video><button id="kickagain" class="hide">▶ again, softly with sound</button></div>
+  <div class="cards">
+    <div class="card"><h3>你好 · Lesson 1</h3><p>Never heard a word of Chinese? Ten minutes: your name, where you are from, a tiny song. For absolute beginners.</p><a class="go" href="nihao/">Start ›</a></div>
+    <div class="card main"><h3>Talk with her</h3><p>Listen and repeat at your speed, answer her questions, chat about pictures. She corrects you and adapts. For learners around HSK 1–4.</p><a class="go" href="p/htjmkm/t/">Open ›</a></div>
+  </div>
+  <p class="note">Your voice is sent to the speech services (Qwen, ElevenLabs) only to understand you and to answer; nothing is stored on this site. Teachers: feel free to try her with your students, and tell me what you think via Contact.</p>
+</main>
+<footer style="max-width:980px;margin:30px auto 40px;padding:14px 20px;border-top:1px solid #ddd;font-size:13px;color:#777;line-height:1.5">
+<p>A personal, non-commercial learning journal.</p>
+</footer>
+<script>
+/* 柯乐笛's signature: she kicks her name into place. Muted autoplay once, stays on the final frame; tap = again with sound. */
+(function(){const v=document.getElementById('kick'),b=document.getElementById('kickagain');if(!v)return;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(still){v.poster=v.dataset.end}else{v.muted=true;v.play().catch(()=>{v.poster=v.dataset.end})}
+ const again=()=>{v.src=v.dataset.sound;v.muted=false;v.volume=.25;v.currentTime=0;v.play().catch(()=>{});b.classList.add('hide')};
+ v.addEventListener('click',again);b.addEventListener('click',again);v.addEventListener('ended',()=>b.classList.remove('hide'));
+ if(still)b.classList.remove('hide')})();
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>

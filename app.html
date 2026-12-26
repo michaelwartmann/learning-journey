@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Put 柯乐笛 Kē Lèdí on your phone like an app: scan the code, then add her to your home screen. Free, no account.">
+<meta property="og:title" content="柯乐笛 Kē Lèdí on your phone">
+<meta property="og:image" content="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/media/benmingnian/ke-ledi-comic.jpg">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<title>柯乐笛 on your phone · 一步一步 Step by Step</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="deck.css">
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:10px 20px 50px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-size:34px;margin:28px 0 6px}
+.sub{color:#444;font-size:17px;line-height:1.55;margin:0 0 20px}
+.hero{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center;border:1.5px solid #141414;border-radius:14px;background:#fff;padding:18px}
+.hero img.qr{width:220px;height:220px;display:block}
+.hero .face{width:84px;height:112px;object-fit:cover;border-radius:10px;border:1.5px solid #141414;float:right;margin:0 0 8px 12px}
+.hero p{margin:0 0 10px}
+.open{display:inline-block;background:#B8322A;color:#fff;text-decoration:none;border-radius:999px;padding:10px 22px;font-size:17px;margin-top:4px}
+h2{font-family:"Noto Serif SC",Georgia,serif;font-size:22px;margin:30px 0 8px}
+ol{padding-left:22px;line-height:1.6;font-size:17px}
+.note{font-size:14px;color:#777;line-height:1.5;margin-top:24px}
+@media (max-width:560px){.hero{grid-template-columns:1fr;text-align:center}.hero img.qr{margin:0 auto}.hero .face{display:none}}
+.kickbox{position:relative;margin:6px 0 22px}.kickbox video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1.5px solid #141414;display:block;background:#111;cursor:pointer}.kickbox button{position:absolute;right:12px;bottom:12px;border:0;border-radius:999px;padding:7px 14px;background:#141414cc;color:#fff;font-size:14px;cursor:pointer}.kickbox button.hide{display:none}
+</style>
+<link rel="stylesheet" href="sunflower.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="zh">一步一步</span> Step by Step</a>
+  <nav>
+    <a href="index.html">The roadmap</a>
+    <a href="journey.html">The journey</a>
+    <a href="resources.html">Resources</a>
+    <a href="song.html">The song</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>柯乐笛 on your phone</h1>
+  <p class="sub">Speak Chinese with 柯乐笛 Kē Lèdí, wherever you are. She is free, needs no account and no app store: you put her on your home screen straight from the browser.</p>
+  <div class="kickbox"><video id="kick" src="media/keledi/kick.mp4" poster="media/keledi/kick-start.jpg" data-end="media/keledi/kick-end.jpg" data-sound="nihao/v/name.mp4" muted playsinline preload="auto" aria-label="柯乐笛 kicks her name 柯 乐 笛 into place"></video><button id="kickagain" class="hide">▶ again, softly with sound</button></div>
+  <div class="hero">
+    <img class="qr" src="img/keledi-app-qr.svg" alt="QR code that opens 柯乐笛's classroom">
+    <div>
+      <img class="face" src="media/benmingnian/ke-ledi-comic.jpg" alt="">
+      <p><b>Scan the code with your phone camera.</b></p>
+      <p>Already on your phone? Just tap:</p>
+      <a class="open" href="p/htjmkm/t/">Open 柯乐笛 ›</a>
+    </div>
+  </div>
+  <h2>Android (Chrome)</h2>
+  <ol>
+    <li>Open her page with the code or the button.</li>
+    <li>Tap the menu ⋮ at the top right.</li>
+    <li>Tap “Install app” or “Add to Home screen”.</li>
+  </ol>
+  <h2>iPhone (Safari)</h2>
+  <ol>
+    <li>Open her page in Safari.</li>
+    <li>Tap the Share button □↑ at the bottom.</li>
+    <li>Tap “Add to Home Screen”.</li>
+  </ol>
+  <h2>Computer</h2>
+  <ol>
+    <li>Open her page in Chrome or Edge.</li>
+    <li>Click the install icon at the right end of the address bar.</li>
+  </ol>
+  <p class="note">Her icon then sits on your home screen and she opens full-screen, like any app. She updates herself: you always get the newest version. She listens through your microphone, so allow it when she asks; headphones help.</p>
+</main>
+<footer style="max-width:980px;margin:30px auto 40px;padding:14px 20px;border-top:1px solid #ddd;font-size:13px;color:#777;line-height:1.5">
+<p>A personal, non-commercial learning journal. 柯乐笛 Kē Lèdí is an AI character, not a real person.</p>
+</footer>
+<script src="i18n.js"></script>
+<script>
+/* 柯乐笛's signature: she kicks her name into place. Muted autoplay once, stays on the final frame; tap = again with sound. */
+(function(){const v=document.getElementById('kick'),b=document.getElementById('kickagain');if(!v)return;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(still){v.poster=v.dataset.end}else{v.muted=true;v.play().catch(()=>{v.poster=v.dataset.end})}
+ const again=()=>{v.src=v.dataset.sound;v.muted=false;v.volume=.25;v.currentTime=0;v.play().catch(()=>{});b.classList.add('hide')};
+ v.addEventListener('click',again);b.addEventListener('click',again);v.addEventListener('ended',()=>b.classList.remove('hide'));
+ if(still)b.classList.remove('hide')})();
+</script>
+</body>
+</html>
