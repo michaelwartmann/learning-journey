@@ -293,7 +293,7 @@ body.phone.prac #keys #rail{display:none}
 </head>
 <body>
 <div id="start"><div class="brand"><img alt="" src="icon180.png">Bridge</div><button class="big" id="sgo">Start lesson</button>
- <div class="row"><select id="swho" title="Teacher"></select><button id="sprac">Practice alone</button><button id="srev">Lesson log</button></div>
+ <div class="row"><select id="swho" title="Teacher"></select><button id="slang" title="Help language for this teacher">Help: English</button><button id="sprac">Practice alone</button><button id="srev">Lesson log</button></div>
  <div class="msg" id="smsg">Place the phone near your laptop speakers.</div></div>
 <div id="strip"><span id="dot"></span><span id="stt" role="status">listening</span><span id="pairBadge" hidden></span><button id="xrev">Log</button><button id="xend">■ End</button></div>
 <div id="bar">
@@ -305,7 +305,7 @@ body.phone.prac #keys #rail{display:none}
   <option value="mic">Room mic / phone</option>
   <option value="practice">Practice alone (no call)</option>
  </select>
- <select id="who" title="Teacher → help language"></select>
+ <select id="who" title="Teacher → help language"></select><button id="blang" title="Help language for this teacher (German teachers: Bridge also keeps German speech as German)">English</button>
  <button id="tpy" title="Pinyin over every word in the stream">拼</button>
  <button id="ttr" title="Translation under every line">EN</button>
  <button id="tme" title="Hide my own lines">me</button>
@@ -390,14 +390,24 @@ const now=()=>performance.now();
 /* Teacher names are never in this public file: they live only on this device (LS 'whoNames'), added with "+ add a name". */
 const whoNames=()=>(LS.get('whoNames',[])||[]).filter(n=>typeof n==='string'&&n.trim()).slice(0,30);
 let WHO=[];
-function whoFill(pick){WHO=[...whoNames().map(n=>[n,'en']),['Teacher','en'],['Kē Lèdí','en'],['Claude','en'],['Other','en']];
+/* Help language per teacher, kept on this device. One teacher works with him in German; her name is
+   recognised by hash so it never appears in this public file. The EN/DE button overrides it. */
+const fnv=t=>{let h=0x811c9dc5;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+const DE_HASH=[488363516];
+const langOf=n=>{const o=LS.get('whoLang',{})||{};if(o[n]==='de'||o[n]==='en')return o[n];
+ return String(n).toLowerCase().split(/[^a-z\u00c0-\u024f]+/).some(w=>w&&DE_HASH.includes(fnv(w)))?'de':'en'};
+function whoFill(pick){WHO=[...whoNames().map(n=>[n,langOf(n)]),['Teacher','en'],['Kē Lèdí','en'],['Claude','en'],['Other','en']];
  $('who').innerHTML=WHO.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('')+'<option value="add">＋ add a name…</option>';
  const i=WHO.findIndex(w=>w[0]===(pick??LS.get('whoName','Teacher')));$('who').value=String(i<0?whoNames().length:i)}
 whoFill();
 const help=()=>WHO[+$('who').value][1];
 const helpName=()=>help()==='de'?'German':'English';
 const teacher=()=>WHO[+$('who').value][0];
-function setHelpLabel(){$('ttr').textContent=help()==='de'?'DE':'EN'}
+function setHelpLabel(){const de=help()==='de';$('ttr').textContent=de?'DE':'EN';
+ for(const id of ['blang','slang']){const b=$(id);if(b)b.textContent=(id==='slang'?'Help: ':'')+(de?'Deutsch':'English')}}
+function toggleLang(){const n=teacher(),o=LS.get('whoLang',{})||{};o[n]=help()==='de'?'en':'de';LS.set('whoLang',o);
+ const i=+$('who').value;WHO[i][1]=o[n];setHelpLabel()}
+$('blang').onclick=$('slang').onclick=toggleLang;
 $('who').onchange=()=>{if($('who').value==='add'){const n=(prompt('Name of your teacher or partner (saved only on this device):')||'').trim().slice(0,40);
   if(n&&!WHO.some(w=>w[0]===n))LS.set('whoNames',[...whoNames(),n]);whoFill(n||undefined)}
  LS.set('whoName',teacher());setHelpLabel()};setHelpLabel();
@@ -451,7 +461,7 @@ const known=w=>H13.has(w);
 /* ---------- cost + calls ---------- */
 let COST=0;function addCost(c){COST+=c;$('cost').textContent=COST>0?'≈ $'+COST.toFixed(COST<.01?4:3):'';return c}
 let stMsgT=0;const st=t=>{$('st').textContent=t;if($('smsg')&&/Could not|needs|Keep|not|fail/i.test(t)){$('smsg').textContent=t;stMsgT=Date.now()}if($('stt'))$('stt').dataset.msg=t,stMsgT=Date.now()};
-async function asr1(b64,model){const j=await orFetch('audio/transcriptions',{model,input_audio:{data:b64,format:'wav'},language:'zh'},10000);
+async function asr1(b64,model){const j=await orFetch('audio/transcriptions',(help()==='de'?{model,input_audio:{data:b64,format:'wav'}}:{model,input_audio:{data:b64,format:'wav'},language:'zh'}),10000);
  return {text:(j.text||'').trim(),cost:addCost((j.usage&&+j.usage.cost)||b64.length*.75/32000*3.75e-6),model}}
 async function asr(b64){let last;for(const m of ASRM){try{return await asr1(b64,m)}catch(e){last=e;st('Recognition hiccup ('+(e.name==='AbortError'?'timeout':e.message)+'), trying backup…')}}throw last||new Error('recognition failed')}
 /* llm(messages, maxTokens, meta) → parsed JSON; meta gets .cost and .ms */
