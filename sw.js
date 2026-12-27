@@ -1,7 +1,7 @@
 // 一步一步 offline: the talk, fonts and slides are saved on first visit; every other page,
 // picture and tool is saved the first time it is opened. Pages show the saved copy at once
 // and refresh it in the background, so updates arrive on the next visit.
-const CACHE = "step-by-step-v9";
+const CACHE = "step-by-step-v10";
 const SLIDES = ["01-cover", "02-ladder", "03-anki", "04-problem", "05-speed", "06-people", "07-trip", "08-thanks"];
 const CORE = [
   "./", "index.html", "resources.html", "practice.html", "practice.js", "toolkit.html", "deck.css", "deck.js", "style.css", "sunflower.css", "i18n.js", "i18n/index.json",

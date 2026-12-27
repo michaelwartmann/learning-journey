@@ -17,7 +17,8 @@
     'resources.html':{de:'Material',zh:'学习资源'},
     'song.html':{de:'Das Lied',zh:'歌'},
     'contact.html':{de:'Kontakt',zh:'联系我'},
-    'keledi.html':{de:'柯乐笛',zh:'柯乐笛'}
+    'keledi.html':{de:'柯乐笛',zh:'柯乐笛'},
+    '../hotpot/':{de:'Yin-Yang-Hotpot',zh:'阴阳火锅'}
   };
   const SEL='h1,h2,h3,h4,p,li,td,th,figcaption,dt,dd,summary,label,button,blockquote,caption,legend,option';
   const norm=t=>t.replace(/\s+/g,' ').trim();
@@ -56,6 +57,14 @@
     });
     document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
     const on=document.querySelector('header.top nav a.on'); if(on&&on.parentNode.scrollWidth>on.parentNode.clientWidth) on.parentNode.scrollLeft=on.offsetLeft-16;
+  }
+  function addHotpot(){
+    // the yin-yang hotpot recipe lives on the main Sunflower World site; its menu point is on every page here
+    const nav=document.querySelector('header.top nav');
+    if(nav && !nav.querySelector('a[href="../hotpot/"]')){
+      const a=document.createElement('a'); a.href='../hotpot/'; a.textContent='Yin-yang hotpot';
+      nav.appendChild(a);
+    }
   }
   function addContact(){
     // a way to write to Michael from every page: in the menu and at the bottom
@@ -97,6 +106,7 @@
   }
   window.LJ_I18N={apply,setLang,get lang(){return lang}};
   async function start(){
+    addHotpot();
     addContact();
     addSwitch();
     if(lang!=='en') await loadDict();

@@ -21,7 +21,7 @@ h1{line-height:1.12}
 .top nav::-webkit-scrollbar{display:none}
 .top nav a{white-space:nowrap;flex:none;padding:8px 12px;border-radius:12px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
 .top nav a.on{background:var(--sel);color:var(--red);font-weight:700}
-@media (max-width:700px){.top{display:grid;grid-template-columns:1fr auto}.top nav{grid-column:1/-1;grid-row:2;margin:0 -16px;padding:0 12px}}
+@media (max-width:1120px){.top{display:grid;grid-template-columns:1fr auto}.top nav{grid-column:1/-1;grid-row:2;margin:0 -16px;padding:0 12px}}
 .langs{border:1px solid var(--line)!important;border-radius:12px!important;padding:0!important;gap:0!important;overflow:hidden;background:var(--surface);color:var(--soft)!important;font-size:14px!important;margin-left:0!important}
 .langs button{border-radius:0!important;padding:0 12px!important;min-height:38px;min-width:42px;font-weight:700!important}
 .langs button.on{background:var(--sel)!important;color:var(--red)!important}
