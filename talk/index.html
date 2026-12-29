@@ -238,7 +238,7 @@ async function think(extraUser,img){
  return await SAMPLE.json(msg,o)}
 
 async function turn(text,opts={}){
- if(BUSY)return;text=String(text||'').trim();if(!text&&!opts.img)return;const g=GEN,scn=SCN,tag=scn?{mode:MODE,run:scn.run}:{};BUSY=true;setBusy(true);TAIL=[];
+ if(BUSY)return;text=String(text||'').trim();if(!text&&!opts.img)return;const me0=++TURN,g=GEN,scn=SCN,tag=scn?{mode:MODE,run:scn.run}:{};BUSY=true;setBusy(true);TAIL=[];
  const me=addLog({...tag,who:'me',t:text||'(photo)',typed:!!opts.typed,img:opts.imgUrl||''});draw();stat('柯乐笛 is thinking…');const th=setTimeout(()=>{if(g===GEN)FACE.play('think')},1800);
  try{
   const j=await think(opts.img?`The learner shows you a photo the learner just took${text?' and says: '+text:''}. Look at it and talk about it with the learner like a friend.`:`The learner’s last line${opts.typed?' (typed, so take pinyin as meant and translate English)':''}: ${text}`,opts.img);clearTimeout(th);if(g!==GEN)return;
@@ -248,11 +248,12 @@ async function turn(text,opts={}){
   saveS();
   const her=addLog({...tag,who:'her',hid:!!(MODES[MODE].voice&&TTS),t:String(j.say||'').trim()||'嗯？',en:String(j.say_en||'').trim()});her.py=PY(her.t)||String(j.say_py||'');updLog(her);stat('');up.forEach(sys);draw();
   if(me.fix){ding();await new Promise(r=>setTimeout(r,450));await speak('你可以说：'+me.fix,S.rate-.05)}
-  if(g!==GEN)return;await speak(her.t);if(g!==GEN)return;if(j.gesture)FACE.soon(String(j.gesture));
+  if(g!==GEN)return;BUSY=false;setBusy(false);/* from here the learner may cut in */await speak(her.t);if(g!==GEN)return;const cut=me0!==TURN||$('talk').classList.contains('on');if(j.gesture&&!cut)FACE.soon(String(j.gesture));
   if(scn&&CUR&&lines().filter(x=>x.who==='me').length>=5)planDone();
-  if(scn&&(j.done===true||lines().filter(x=>x.who==='me').length>=20)){scn.over=true;endCard()}
+  if(scn&&!cut&&(j.done===true||lines().filter(x=>x.who==='me').length>=20)){scn.over=true;endCard()}
  }catch(e){if(g!==GEN)return;stat('');sys(({not_granted:'She needs your OK to think. Tap Talk again and allow it.',rate_limited:'She is very busy right now. Try again in a moment.',no_key:'She needs an OpenRouter key here: open ⚙️ Settings.',bad_key:'That OpenRouter key does not work. Check it in ⚙️ Settings.',no_claude:'She can\'t think in this view.'})[e&&e.code]||'Something went wrong. Try again.')}
- finally{clearTimeout(th);if(g===GEN){BUSY=false;setBusy(false)}}}
+ finally{clearTimeout(th);if(g===GEN&&me0===TURN){BUSY=false;setBusy(false)}}}
+let TURN=0;
 function setBusy(b){$('talk').disabled=b||!DICT;$('send').disabled=b;$('cam').disabled=b}
 
 /* "again / slower / I don't understand" said out loud is handled without asking the AI */
@@ -282,6 +283,15 @@ $('fixb').onclick=()=>{S.fix=!S.fix;saveS();draw()};
 $('pyb').onclick=()=>{S.py=!S.py;saveS();draw()};
 $('enb').onclick=()=>{S.en=!S.en;saveS();draw()};
 
+/* space bar on a computer: tap to talk, tap when done; or hold it while speaking and let go */
+let spAt=0;const KEYS=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const spaceMine=e=>{if(e.code!=='Space'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open],#mv.on'))return false;const a=document.activeElement;
+ if(a&&(a.isContentEditable||/^(TEXTAREA|SELECT)$/.test(a.tagName)||(a.tagName==='INPUT'&&a.type!=='checkbox'))&&!(a===$('txt')&&!a.value))return false;
+ return !(a&&/^(BUTTON|A)$/.test(a.tagName)&&a!==$('talk')&&a.matches(':focus-visible')&&TABBED)};
+let TABBED=false;addEventListener('keydown',e=>{if(e.key==='Tab')TABBED=true},true);addEventListener('pointerdown',()=>{TABBED=false},true);
+addEventListener('keydown',e=>{if(!spaceMine(e))return;e.preventDefault();if(e.repeat||!DICT||$('talk').disabled)return;const was=$('talk').classList.contains('on');spAt=was?0:performance.now();$('talk').click()},true);
+addEventListener('keyup',e=>{if(e.code!=='Space')return;const held=spAt&&performance.now()-spAt>700;if(spaceMine(e))e.preventDefault();spAt=0;if(held&&$('talk').classList.contains('on'))$('talk').click()},true);
+
 /* settings */
 $('setb').onclick=()=>{$('lvl').value=S.lvl;$('rate').value=S.rate;$('ratev').textContent=S.rate.toFixed(2);$('voice').value=S.voice;$('about').value=S.about;$('set').showModal()};
 $('rate').oninput=()=>{$('ratev').textContent=(+$('rate').value).toFixed(2)};
@@ -305,7 +315,7 @@ const EN={'你好！我是柯乐笛。你好吗？':"Hi! I'm Kē Lèdí. How are
 function start(back){if(!back)SESSION0=Date.now();const z=[...LOG].reverse().find(x=>!x.mode);
  /* no second greeting when she spoke last a short while ago */
  if(!(z&&z.who==='her'&&Date.now()-Date.parse(z.d)<3*36e5)){const o=opener();const her=addLog({who:'her',t:o,en:EN[o]||''});her.py=PY(o)}draw();
- $('live').textContent=DICT?'Tap 🎤 Talk, speak as long as you like, then tap ✅ Done.':'Type your answer below (for speaking, use Chrome or Safari).'}
+ $('live').textContent=DICT?(KEYS?'Press the space bar or tap 🎤 Talk, speak as long as you like, then press it again.':'Tap 🎤 Talk, speak as long as you like, then tap ✅ Done.'):'Type your answer below (for speaking, use Chrome or Safari).'}
 
 /* ---------- exercises: what she plays, and how each one opens ---------- */
 const STYLE='Speak like a real person in this relationship, not like a textbook: short spoken sentences, natural fillers (哎, 嗯, 哈哈, 真的吗, 不错嘛), and share something of your own too. Sometimes just react (真的假的？那后来呢？) without opening a new topic. If the learner’s line is correct but a Chinese speaker would say it differently in this relationship (你好吗 to a friend sounds like a textbook; 您 is more respectful for an older person), do NOT put that in fix: put it in note, as an offer. Answering a compliment with 谢谢 is fine. End the way people really part in this relationship.';
@@ -565,7 +575,7 @@ function setMode(k,cur){const m=MODES[k];if(!m)return;CUR=cur||null;GEN++;if(TTS
   $('live').textContent=m.drill==='lesson'?'She speaks, you answer. The English line tells you what to say.':'Listen, then say the same sentence.';nextItem();return}
  SCN={...m.go(),over:false,run:Date.now().toString(36)};
  const her=addLog({who:'her',t:SCN.q,en:SCN.e,mode:k,run:SCN.run,hid:!!(m.voice&&TTS)});her.py=PY(her.t);updLog(her);draw();
- $('live').textContent=DICT?'Tap 🎤 Talk to answer.':'Type your answer below.';speak(her.t)}
+ $('live').textContent=DICT?(KEYS?'Space bar or 🎤 Talk to answer.':'Tap 🎤 Talk to answer.'):'Type your answer below.';speak(her.t)}
 $('modeb').onclick=()=>menu();$('mclose').onclick=()=>$('md').close();
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){$('md').close();setMode(b.dataset.mode)}});
 $('nextb').onclick=()=>{if(!D||D.over)return;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}BUSY=false;setBusy(false);TAIL=[];if(D.item&&D.kind==='rep'){D.last=D.item.id;D.rest[D.item.id]=D.step+8;seen(D.item)}nextItem()};

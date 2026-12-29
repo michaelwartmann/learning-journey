@@ -1,7 +1,7 @@
 // 一步一步 offline: the talk, fonts and slides are saved on first visit; every other page,
 // picture and tool is saved the first time it is opened. Pages show the saved copy at once
 // and refresh it in the background, so updates arrive on the next visit.
-const CACHE = "step-by-step-v10";
+const CACHE = "step-by-step-v11";
 const SLIDES = ["01-cover", "02-ladder", "03-anki", "04-problem", "05-speed", "06-people", "07-trip", "08-thanks"];
 const CORE = [
   "./", "index.html", "resources.html", "practice.html", "practice.js", "toolkit.html", "deck.css", "deck.js", "style.css", "sunflower.css", "i18n.js", "i18n/index.json",
@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   const key = new Request(url.origin + url.pathname); // ignore ?query and no-cache flags for the saved copy
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const saved = await c.match(key);
-    if (url.pathname.includes("/p/") || req.mode === "navigate") { // private tools and pages: network first, saved copy only offline
+    if (url.pathname.includes("/p/") || url.pathname.includes("/talk/") || req.mode === "navigate") { // private tools and pages: network first, saved copy only offline
       try { const r = await fetch(req); if (r.ok) c.put(key, r.clone()); return r; } catch (err) { return saved || Response.error(); }
     }
     if (saved && url.pathname.includes("/vendor/sherpa/")) return saved; // 37 MB recognizer: keep the saved copy, no background refresh
