@@ -254,6 +254,8 @@ async function turn(text,opts={}){
  }catch(e){if(g!==GEN)return;stat('');sys(({not_granted:'She needs your OK to think. Tap Talk again and allow it.',rate_limited:'She is very busy right now. Try again in a moment.',no_key:'She needs an OpenRouter key here: open ⚙️ Settings.',bad_key:'That OpenRouter key does not work. Check it in ⚙️ Settings.',no_claude:'She can\'t think in this view.'})[e&&e.code]||'Something went wrong. Try again.')}
  finally{clearTimeout(th);if(g===GEN&&me0===TURN){BUSY=false;setBusy(false)}}}
 let TURN=0;
+/* the phone app gives pages no microphone: say so, and show two ways round it */
+function micless(){if(DICT||window.KLD||KEYS)return;$('live').innerHTML='🎤 Talk doesn\'t work in the Claude phone app. Tap the text box and use the <b>microphone on your keyboard</b> (set to Chinese), or <a href="https://xn--iqru82bwkw.xn--rhqv96g/learning-journey/talk/" target="_blank" rel="noopener">talk with her on the web ›</a>'}
 function setBusy(b){$('talk').disabled=b||!DICT;$('send').disabled=b;$('cam').disabled=b}
 
 /* "again / slower / I don't understand" said out loud is handled without asking the AI */
@@ -315,7 +317,7 @@ const EN={'你好！我是柯乐笛。你好吗？':"Hi! I'm Kē Lèdí. How are
 function start(back){if(!back)SESSION0=Date.now();const z=[...LOG].reverse().find(x=>!x.mode);
  /* no second greeting when she spoke last a short while ago */
  if(!(z&&z.who==='her'&&Date.now()-Date.parse(z.d)<3*36e5)){const o=opener();const her=addLog({who:'her',t:o,en:EN[o]||''});her.py=PY(o)}draw();
- $('live').textContent=DICT?(KEYS?'Press the space bar or tap 🎤 Talk, speak as long as you like, then press it again.':'Tap 🎤 Talk, speak as long as you like, then tap ✅ Done.'):'Type your answer below (for speaking, use Chrome or Safari).'}
+ $('live').textContent=DICT?(KEYS?'Press the space bar or tap 🎤 Talk, speak as long as you like, then press it again.':'Tap 🎤 Talk, speak as long as you like, then tap ✅ Done.'):'Type your answer below (for speaking, use Chrome or Safari).';micless()}
 
 /* ---------- exercises: what she plays, and how each one opens ---------- */
 const STYLE='Speak like a real person in this relationship, not like a textbook: short spoken sentences, natural fillers (哎, 嗯, 哈哈, 真的吗, 不错嘛), and share something of your own too. Sometimes just react (真的假的？那后来呢？) without opening a new topic. If the learner’s line is correct but a Chinese speaker would say it differently in this relationship (你好吗 to a friend sounds like a textbook; 您 is more respectful for an older person), do NOT put that in fix: put it in note, as an offer. Answering a compliment with 谢谢 is fine. End the way people really part in this relationship.';
@@ -575,7 +577,7 @@ function setMode(k,cur){const m=MODES[k];if(!m)return;CUR=cur||null;GEN++;if(TTS
   $('live').textContent=m.drill==='lesson'?'She speaks, you answer. The English line tells you what to say.':'Listen, then say the same sentence.';nextItem();return}
  SCN={...m.go(),over:false,run:Date.now().toString(36)};
  const her=addLog({who:'her',t:SCN.q,en:SCN.e,mode:k,run:SCN.run,hid:!!(m.voice&&TTS)});her.py=PY(her.t);updLog(her);draw();
- $('live').textContent=DICT?(KEYS?'Space bar or 🎤 Talk to answer.':'Tap 🎤 Talk to answer.'):'Type your answer below.';speak(her.t)}
+ $('live').textContent=DICT?(KEYS?'Space bar or 🎤 Talk to answer.':'Tap 🎤 Talk to answer.'):'Type your answer below.';micless();speak(her.t)}
 $('modeb').onclick=()=>menu();$('mclose').onclick=()=>$('md').close();
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){$('md').close();setMode(b.dataset.mode)}});
 $('nextb').onclick=()=>{if(!D||D.over)return;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}BUSY=false;setBusy(false);TAIL=[];if(D.item&&D.kind==='rep'){D.last=D.item.id;D.rest[D.item.id]=D.step+8;seen(D.item)}nextItem()};
