@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>柯乐笛 Kē Lèdí · speak Chinese with her</title>
+<meta name="description" content="Talk with 柯乐笛 Kē Lèdí in Chinese: open conversation, everyday scenes and a step-by-step speaking plan. Free, no account.">
+<link rel="icon" type="image/png" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#b3261e">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b1512);--ink:light-dark(#1d1916,#f6ede4);--red:#d8342a;--her:light-dark(#ffffff,#2a211c);--me:light-dark(#ffe4c9,#4a2f1f);--mut:light-dark(#6d625a,#b9aa9d);--line:light-dark(#eadfd3,#3b302a);--fix:light-dark(#fff1a8,#4d4416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--red);color:#fff}
+header img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid #fff}
+header h1{font-size:18px;margin:0;line-height:1.1;flex:1}
+header h1 small{display:block;font-weight:400;font-size:13px;opacity:.9}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer}
+#modeb{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:var(--her);color:var(--ink);padding:10px 14px;min-height:46px;font:600 15px Inter,"Noto Sans SC",sans-serif;text-align:left;cursor:pointer}
+#modeb span:last-child{color:var(--red);flex:0 0 auto;font-size:14px}
+#md h3{margin:16px 0 6px;font-size:15px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mb{border:1px solid var(--line);background:var(--her);color:var(--ink);border-radius:12px;padding:9px 11px;min-height:48px;text-align:left;font:15px Inter,"Noto Sans SC",sans-serif;cursor:pointer}
+.plan{border:2px solid var(--red);border-radius:14px;padding:12px;margin-bottom:6px}.plan h3{margin:0;flex:1;text-align:center;font-size:16px}
+.ph{display:flex;align-items:center;gap:6px}.ph button,.tk,.lt button{border:1px solid var(--line);background:var(--her);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;font:18px Inter,sans-serif;cursor:pointer}
+.own{margin:8px 0;padding:8px 10px;background:var(--her);border-radius:10px;line-height:1.45}.own small{display:block;color:var(--mut)}
+.st{display:flex;gap:8px;margin-top:8px}.st .mb{flex:1}.tk.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
+.lt{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.lt button[aria-pressed=true]{outline:3px solid var(--ink)}
+.mb b{font-weight:600;display:block}.mb small{color:var(--mut);display:block;line-height:1.3;margin-top:2px}.mb.cur{border:2px solid var(--red)}
+.cue{margin-top:6px;font-size:15px}.note{margin-top:7px;font-size:14px}.endc{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.show{border:1px dashed var(--mut);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font:15px Inter,sans-serif;cursor:pointer}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column}
+#fw{flex:0 0 auto;height:clamp(170px,29vh,270px);background:#74b7ad;overflow:hidden;display:flex;justify-content:center}
+#face{height:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.noface #fw{display:none}
+@media(max-width:899px) and (max-height:540px){#fw{display:none}}
+@media(min-width:900px){#stage{flex-direction:row}#fw{height:auto;width:min(38vw,520px);align-items:center}#face{height:auto;max-height:100%;width:100%;aspect-ratio:3/4;object-position:50% 40%;-webkit-mask-image:none;mask-image:none}}
+#chat{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto}
+.b{max-width:88%;padding:10px 13px;border-radius:16px;box-shadow:0 1px 0 var(--line)}
+.her{align-self:flex-start;background:var(--her);border:1px solid var(--line);border-bottom-left-radius:4px}
+.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:4px}
+.zh{font-family:"Noto Sans SC",sans-serif;font-size:21px;line-height:1.4}
+.her.old .zh{font-size:17px}
+.py{color:var(--mut);font-size:14px}
+.en{color:var(--mut);font-size:14px;font-style:italic}
+.en.hide,.py.hide{display:none}
+.tools{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tools button,.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:13px Inter,sans-serif;cursor:pointer;min-height:32px}
+.fix{margin-top:7px;padding:7px 10px;border-radius:10px;background:var(--fix);font-size:15px}
+.fix b{font-family:"Noto Sans SC",sans-serif;font-size:18px}
+.ok{font-size:12px;color:var(--mut);margin-top:3px}
+.me img{max-width:180px;border-radius:10px;display:block;margin-bottom:4px}
+.sys{align-self:center;color:var(--mut);font-size:13px;text-align:center;max-width:90%}
+#bar{border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+#bar>div{max-width:760px;margin:0 auto}
+#live{min-height:22px;color:var(--mut);font-size:15px;font-family:"Noto Sans SC",sans-serif;padding:0 4px 6px}
+#row{display:flex;gap:8px;align-items:flex-end}
+#talk{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:0;background:var(--red);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(216,52,42,.35)}
+#talk.on{background:#1d8f4e;box-shadow:0 0 0 6px rgba(29,143,78,.25)}
+#talk:disabled{opacity:.45}
+#txt{flex:1;font:16px Inter,"Noto Sans SC",sans-serif;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--her);color:var(--ink);resize:none;height:52px}
+#send,#cam{flex:0 0 auto;min-width:48px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--her);color:var(--ink);font-size:20px;cursor:pointer}
+#sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mut);align-items:center}
+dialog{border:0;border-radius:16px;padding:18px;max-width:560px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{display:block;margin:12px 0 4px;font-weight:600}
+dialog select,dialog input[type=range],dialog textarea{width:100%;font:16px Inter,sans-serif}
+dialog textarea{height:180px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--her);color:var(--ink)}
+.row2{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.pb{border:0;background:var(--red);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font:600 15px Inter,sans-serif;cursor:pointer}
+.pb.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #f0a400;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html.web .incl{display:none}
+#mv{position:fixed;inset:0;z-index:20;background:#141414;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#mv.on{display:flex}#mvw{position:relative;max-width:100%;min-height:0;display:flex}#mv video{max-width:100%;max-height:calc(100dvh - 180px);border-radius:16px;display:block}
+#mvgo[hidden]{display:none}#mvgo{border:0;border-radius:999px;background:#fff;color:#141414;font:600 17px Inter,"Noto Sans SC",sans-serif;min-height:52px;padding:0 24px;cursor:pointer;white-space:nowrap}
+#mvx{border:1px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:0 22px;font:600 16px Inter,sans-serif;cursor:pointer}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.foot .mb{flex:1 1 150px}
+#hd ol{padding-left:22px;margin:8px 0}#hd li{margin:8px 0;line-height:1.5}#hmsg{white-space:pre-wrap;background:var(--her);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,sans-serif;user-select:all}
+</style>
+</head>
+<body>
+<header>
+ <img src="face/base.jpg" alt="柯乐笛">
+ <h1>柯乐笛 Kē Lèdí<small id="hsub">💬 Just talk · level 1/5</small></h1>
+ <button type="button" id="notes" title="What to practise">📝</button>
+ <button type="button" id="setb" title="Settings">⚙️</button>
+</header>
+<button type="button" id="modeb" disabled><span id="modet">💬 Just talk</span><span>Change exercise ▾</span></button>
+<div id="stage"><div id="fw"><canvas id="face" role="img" aria-label="柯乐笛"></canvas></div>
+<main id="chat" aria-live="polite"><div class="sys" id="boot">Loading your conversation…</div></main></div>
+<div id="bar"><div>
+ <div id="live"></div>
+ <div id="row">
+  <button type="button" id="talk">🎤<br>Talk</button>
+  <textarea id="txt" placeholder="…or type here" aria-label="Type 汉字, pinyin or English"></textarea>
+  <button type="button" id="send" title="Send">➤</button>
+  <button type="button" id="cam" title="Show her a photo">📷</button>
+  <input type="file" id="file" accept="image/*" hidden>
+ </div>
+ <div id="sub">
+  <button type="button" class="chip" id="fixb">✏️ corrections: on</button>
+  <button type="button" class="chip" id="pyb">拼 pinyin: on</button>
+  <button type="button" class="chip" id="enb">EN: on</button>
+  <button type="button" class="chip" id="faceb">🙂 face: on</button>
+  <button type="button" class="chip" id="nextb" hidden>⏭ Next</button>
+  <span id="stat"></span>
+ </div>
+</div></div>
+
+<dialog id="set">
+ <h2 style="margin:0">Settings</h2>
+ <label for="lvl">Her level</label>
+ <select id="lvl"><option value="1">1 · baby language</option><option value="2">2 · very simple</option><option value="3">3 · simple HSK 1–3</option><option value="4">4 · normal HSK 3 talk</option><option value="5">5 · richer, some HSK 4</option></select>
+ <label for="rate">Her speed: <span id="ratev"></span></label>
+ <input type="range" id="rate" min="0.6" max="1.2" step="0.05">
+ <label for="voice" class="incl">Her voice</label>
+ <select id="voice" class="incl"><option value="">your Claude voice</option><option value="airy">airy</option><option value="glassy">glassy</option><option value="buttery">buttery</option><option value="rounded">rounded</option></select>
+ <div id="keybox" hidden><label for="orkey">Your OpenRouter key</label><input type="password" id="orkey" autocomplete="off" placeholder="stays in this browser" style="width:100%;min-height:44px;font:16px Inter,sans-serif;padding:0 10px;border-radius:10px;border:1px solid var(--line)"></div>
+ <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="songon" style="width:22px;height:22px"> Play her song when I open the page</label>
+ <div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb alt" id="try">▶ Hear it</button></div>
+ <label for="about">🙂 What 柯乐笛 knows about you</label>
+ <textarea id="about" placeholder="Paste a short profile: who you are, your plans, what you like to talk about. Only you can see it."></textarea>
+ <div class="row2"><button type="button" class="pb alt" id="wipe">Start the conversation fresh</button><button type="button" class="pb" id="setok">Done</button></div>
+</dialog>
+
+<dialog id="md">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">What shall we do?</h2><button type="button" class="pb alt" id="mclose">Close</button></div>
+ <div id="mlist" style="margin-top:12px"></div>
+</dialog>
+
+<dialog id="nd">
+ <h2 style="margin:0 0 8px">📝 What to practise</h2>
+ <div id="ndt" style="white-space:pre-wrap">…</div>
+ <div class="row2"><button type="button" class="pb" id="ndok">OK</button></div>
+</dialog>
+
+<div id="mv"><div id="mvw"><video id="mvv" playsinline preload="metadata" poster="../media/keledi/poster.jpg" src="../media/keledi/sing-along.mp4"></video></div><button type="button" id="mvgo">▶ 你好！ Meet 柯乐笛</button><button type="button" id="mvx">Skip, start talking</button></div>
+<dialog id="hd">
+ <h2 style="margin:0 0 6px">🏠 Take her home</h2>
+ <p style="margin:0;line-height:1.5">She is open: you may copy her, change her and use her in your own AI. If you have Claude, she runs on your own subscription, with Claude's hearing and voice.</p>
+ <ol><li>Save her to your device.<div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb" id="hzip">⬇ Save 柯乐笛 (zip, 14 MB)</button></div></li>
+ <li>Open a new chat in Claude and attach the zip.</li>
+ <li>Send this message with it:<div id="hmsg">This is 柯乐笛 (Kē Lèdí), a free, open Chinese teacher. Please read CLAUDE.md in the attached file first. Then make her mine: set her up as a private artifact on my own subscription, so I can talk with her. I'm a beginner with technical things, so take me one step at a time.</div><div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb alt" id="hcopy">Copy the message</button></div></li></ol>
+ <p style="margin:0;line-height:1.5;color:var(--mut);font-size:14px">Another AI, or a page of your own? The same file has instructions for that too. All her code is on <a href="https://github.com/michaelwartmann/learning-journey/tree/main/talk" target="_blank" rel="noopener">GitHub</a>. Please credit: 柯乐笛 Kē Lèdí, created by Michael Wartmann (向日葵.世界), based on Claudia, the open character by anabology.</p>
+ <div class="row2"><button type="button" class="pb alt" id="hclose">Close</button></div>
+</dialog>
+<script type="application/json" id="data">{"secs":[{"id":"travel","t":"旅行 Travel"},{"id":"food","t":"吃喝 Food"},{"id":"home","t":"家 Home & family"},{"id":"work","t":"工作学习 Work & study"},{"id":"body","t":"身体心情 Health & feelings"},{"id":"china","t":"中国·科技·道 China, tech & Dao"}],"ladder":[{"id":"travel10","sec":"travel","ring":1,"h":"我去上海。","p":"wǒ qù shàng hǎi。","e":"I'm going to Shanghai."},{"id":"travel11","sec":"travel","ring":1,"h":"我要坐车。","p":"wǒ yào zuò chē。","e":"I want to take a car."},{"id":"travel12","sec":"travel","ring":1,"h":"我在机场。","p":"wǒ zài jī chǎng。","e":"I'm at the airport."},{"id":"travel13","sec":"travel","ring":1,"h":"我有护照。","p":"wǒ yǒu hù zhào。","e":"I have a passport."},{"id":"travel14","sec":"travel","ring":1,"h":"我要一个房间。","p":"wǒ yào yí gè fáng jiān。","e":"I'd like a room."},{"id":"travel15","sec":"travel","ring":1,"h":"我想去北京。","p":"wǒ xiǎng qù běi jīng。","e":"I want to go to Beijing."},{"id":"travel16","sec":"travel","ring":1,"h":"我坐高铁。","p":"wǒ zuò gāo tiě。","e":"I take the high-speed train."},{"id":"travel17","sec":"travel","ring":1,"h":"我住酒店。","p":"wǒ zhù jiǔ diàn。","e":"I'm staying at a hotel."},{"id":"travel20","sec":"travel","ring":2,"h":"我明天去成都。","p":"wǒ míng tiān qù chéng dū。","e":"I'm going to Chengdu tomorrow."},{"id":"travel21","sec":"travel","ring":2,"h":"我在火车站等你。","p":"wǒ zài huǒ chē zhàn děng nǐ。","e":"I'll wait for you at the train station."},{"id":"travel22","sec":"travel","ring":2,"h":"我坐地铁去公园。","p":"wǒ zuò dì tiě qù gōng yuán。","e":"I take the subway to the park."},{"id":"travel23","sec":"travel","ring":2,"h":"我晚上八点到。","p":"wǒ wǎn shàng bā diǎn dào。","e":"I arrive at 8 p.m."},{"id":"travel24","sec":"travel","ring":2,"h":"我想住三天。","p":"wǒ xiǎng zhù sān tiān。","e":"I want to stay three days."},{"id":"travel25","sec":"travel","ring":2,"h":"我一个人去旅游。","p":"wǒ yí gè rén qù lǚ yóu。","e":"I travel alone."},{"id":"travel26","sec":"travel","ring":2,"h":"我从德国来。","p":"wǒ cóng dé guó lái。","e":"I come from Germany."},{"id":"travel27","sec":"travel","ring":2,"h":"我们下午去看熊猫。","p":"wǒ men xià wǔ qù kàn xióng māo。","e":"We'll see the pandas this afternoon."},{"id":"travel30","sec":"travel","ring":3,"h":"洗手间在哪儿？","p":"xǐ shǒu jiān zài nǎ ér？","e":"Where is the toilet?"},{"id":"travel31","sec":"travel","ring":3,"h":"去火车站怎么走？","p":"qù huǒ chē zhàn zěn me zǒu？","e":"How do I get to the train station?"},{"id":"travel32","sec":"travel","ring":3,"h":"这个多少钱？","p":"zhè ge duō shǎo qián？","e":"How much is this?"},{"id":"travel33","sec":"travel","ring":3,"h":"可以刷手机吗？","p":"kě yǐ shuā shǒu jī ma？","e":"Can I pay with my phone?"},{"id":"travel34","sec":"travel","ring":3,"h":"有没有空房间？","p":"yǒu méi yǒu kòng fáng jiān？","e":"Are there any free rooms?"},{"id":"travel35","sec":"travel","ring":3,"h":"到机场要多长时间？","p":"dào jī chǎng yào duō zhǎng shí jiān？","e":"How long does it take to the airport?"},{"id":"travel36","sec":"travel","ring":3,"h":"这是去成都的车吗？","p":"zhè shì qù chéng dū de chē ma？","e":"Is this the train to Chengdu?"},{"id":"travel37","sec":"travel","ring":3,"h":"你能帮我一下吗？","p":"nǐ néng bāng wǒ yī xià ma？","e":"Can you help me a moment?"},{"id":"travel40","sec":"travel","ring":4,"h":"我已经买了票。","p":"wǒ yǐ jīng mǎi le piào。","e":"I've already bought the ticket."},{"id":"travel41","sec":"travel","ring":4,"h":"我去过上海。","p":"wǒ qù guò shàng hǎi。","e":"I've been to Shanghai."},{"id":"travel42","sec":"travel","ring":4,"h":"火车快要开了。","p":"huǒ chē kuài yào kāi le。","e":"The train is about to leave."},{"id":"travel43","sec":"travel","ring":4,"h":"我正在找我的行李。","p":"wǒ zhèng zài zhǎo wǒ de xíng lǐ。","e":"I'm looking for my luggage."},{"id":"travel44","sec":"travel","ring":4,"h":"高铁比飞机方便。","p":"gāo tiě bǐ fēi jī fāng biàn。","e":"The high-speed train is more convenient than the plane."},{"id":"travel45","sec":"travel","ring":4,"h":"我会说一点儿中文。","p":"wǒ huì shuō yì diǎn ér zhōng wén。","e":"I can speak a little Chinese."},{"id":"travel46","sec":"travel","ring":4,"h":"我把护照忘在酒店了。","p":"wǒ bǎ hù zhào wàng zài jiǔ diàn le。","e":"I left my passport at the hotel."},{"id":"travel47","sec":"travel","ring":4,"h":"这个城市我还没去过。","p":"zhè ge chéng shì wǒ hái méi qù guò。","e":"I haven't been to this city yet."},{"id":"travel50","sec":"travel","ring":5,"h":"因为下雨，所以我们坐出租车。","p":"yīn wèi xià yǔ， suǒ yǐ wǒ men zuò chū zū chē。","e":"Because it's raining, we take a taxi."},{"id":"travel51","sec":"travel","ring":5,"h":"如果你有时间，就跟我一起去吧。","p":"rú guǒ nǐ yǒu shí jiān， jiù gēn wǒ yì qǐ qù ba。","e":"If you have time, come with me."},{"id":"travel52","sec":"travel","ring":5,"h":"虽然很远，但是我很想去。","p":"suī rán hěn yuǎn， dàn shì wǒ hěn xiǎng qù。","e":"Although it's far, I really want to go."},{"id":"travel53","sec":"travel","ring":5,"h":"到了酒店以后，我给你打电话。","p":"dào le jiǔ diàn yǐ hòu， wǒ gěi nǐ dǎ diàn huà。","e":"After I get to the hotel, I'll call you."},{"id":"travel54","sec":"travel","ring":5,"h":"我一到成都就去吃火锅。","p":"wǒ yī dào chéng dū jiù qù chī huǒ guō。","e":"As soon as I arrive in Chengdu, I'll go eat hotpot."},{"id":"travel55","sec":"travel","ring":5,"h":"除了上海，我还想去北京。","p":"chú le shàng hǎi， wǒ hái xiǎng qù běi jīng。","e":"Besides Shanghai, I also want to go to Beijing."},{"id":"travel56","sec":"travel","ring":5,"h":"坐火车的时候，我喜欢看外面。","p":"zuò huǒ chē de shí hòu， wǒ xǐ huān kàn wài miàn。","e":"On the train I like looking outside."},{"id":"travel57","sec":"travel","ring":5,"h":"要是赶不上火车，我们就坐下一班。","p":"yào shì gǎn bù shàng huǒ chē， wǒ men jiù zuò xià yī bān。","e":"If we miss the train, we'll take the next one."},{"id":"food10","sec":"food","ring":1,"h":"我饿了。","p":"wǒ è le。","e":"I'm hungry."},{"id":"food11","sec":"food","ring":1,"h":"我要这个。","p":"wǒ yào zhè ge。","e":"I want this one."},{"id":"food12","sec":"food","ring":1,"h":"我喝茶。","p":"wǒ hē chá。","e":"I drink tea."},{"id":"food13","sec":"food","ring":1,"h":"我不吃肉。","p":"wǒ bù chī ròu。","e":"I don't eat meat."},{"id":"food14","sec":"food","ring":1,"h":"我想吃饺子。","p":"wǒ xiǎng chī jiǎo zi。","e":"I want to eat jiaozi."},{"id":"food15","sec":"food","ring":1,"h":"我要咖啡。","p":"wǒ yào kā fēi。","e":"I'd like coffee."},{"id":"food16","sec":"food","ring":1,"h":"很好吃！","p":"hěn hǎo chī！","e":"Delicious!"},{"id":"food17","sec":"food","ring":1,"h":"我吃饱了。","p":"wǒ chī bǎo le。","e":"I'm full."},{"id":"food20","sec":"food","ring":2,"h":"我早上喝咖啡。","p":"wǒ zǎo shàng hē kā fēi。","e":"I drink coffee in the morning."},{"id":"food21","sec":"food","ring":2,"h":"我们晚上吃火锅。","p":"wǒ men wǎn shàng chī huǒ guō。","e":"We're having hotpot tonight."},{"id":"food22","sec":"food","ring":2,"h":"我很喜欢吃辣的。","p":"wǒ hěn xǐ huān chī là de。","e":"I really like spicy food."},{"id":"food23","sec":"food","ring":2,"h":"我在家做饭。","p":"wǒ zài jiā zuò fàn。","e":"I cook at home."},{"id":"food24","sec":"food","ring":2,"h":"我要一杯热水。","p":"wǒ yào yī bēi rè shuǐ。","e":"I'd like a cup of hot water."},{"id":"food25","sec":"food","ring":2,"h":"我不太喜欢甜的。","p":"wǒ bù tài xǐ huān tián de。","e":"I don't really like sweet things."},{"id":"food26","sec":"food","ring":2,"h":"我们一起去饭馆吧。","p":"wǒ men yì qǐ qù fàn guǎn ba。","e":"Let's go to a restaurant together."},{"id":"food27","sec":"food","ring":2,"h":"咖啡里不要加牛奶。","p":"kā fēi lǐ bú yào jiā niú nǎi。","e":"No milk in the coffee."},{"id":"food30","sec":"food","ring":3,"h":"你想吃什么？","p":"nǐ xiǎng chī shén me？","e":"What do you want to eat?"},{"id":"food31","sec":"food","ring":3,"h":"这个菜辣不辣？","p":"zhè ge cài là bù là？","e":"Is this dish spicy?"},{"id":"food32","sec":"food","ring":3,"h":"可以给我菜单吗？","p":"kě yǐ gěi wǒ cài dān ma？","e":"Can I have the menu?"},{"id":"food33","sec":"food","ring":3,"h":"有没有素菜？","p":"yǒu méi yǒu sù cài？","e":"Do you have vegetarian dishes?"},{"id":"food34","sec":"food","ring":3,"h":"一共多少钱？","p":"yī gòng duō shǎo qián？","e":"How much altogether?"},{"id":"food35","sec":"food","ring":3,"h":"你喜欢中国菜吗？","p":"nǐ xǐ huān zhōng guó cài ma？","e":"Do you like Chinese food?"},{"id":"food36","sec":"food","ring":3,"h":"这是什么？","p":"zhè shì shén me？","e":"What is this?"},{"id":"food37","sec":"food","ring":3,"h":"可以少放一点儿辣吗？","p":"kě yǐ shǎo fàng yì diǎn ér là ma？","e":"Can you make it a bit less spicy?"},{"id":"food40","sec":"food","ring":4,"h":"我已经吃过饭了。","p":"wǒ yǐ jīng chī guò fàn le。","e":"I've already eaten."},{"id":"food41","sec":"food","ring":4,"h":"我吃过四川菜。","p":"wǒ chī guò sì chuān cài。","e":"I've had Sichuan food."},{"id":"food42","sec":"food","ring":4,"h":"菜已经做好了。","p":"cài yǐ jīng zuò hǎo le。","e":"The food is ready."},{"id":"food43","sec":"food","ring":4,"h":"他正在做饭。","p":"tā zhèng zài zuò fàn。","e":"He is cooking."},{"id":"food44","sec":"food","ring":4,"h":"火锅比饺子辣。","p":"huǒ guō bǐ jiǎo zi là。","e":"Hotpot is spicier than jiaozi."},{"id":"food45","sec":"food","ring":4,"h":"我会做德国菜。","p":"wǒ huì zuò dé guó cài。","e":"I can cook German food."},{"id":"food46","sec":"food","ring":4,"h":"请把盐给我。","p":"qǐng bǎ yán gěi wǒ。","e":"Please pass me the salt."},{"id":"food47","sec":"food","ring":4,"h":"我今天吃得太多了。","p":"wǒ jīn tiān chī dé tài duō le。","e":"I ate too much today."},{"id":"food50","sec":"food","ring":5,"h":"因为太辣了，所以我喝了很多水。","p":"yīn wèi tài là le， suǒ yǐ wǒ hē le hěn duō shuǐ。","e":"Because it was too spicy, I drank a lot of water."},{"id":"food51","sec":"food","ring":5,"h":"虽然我很少吃肉，但是饺子我很喜欢。","p":"suī rán wǒ hěn shǎo chī ròu， dàn shì jiǎo zi wǒ hěn xǐ huān。","e":"Although I rarely eat meat, I love jiaozi."},{"id":"food52","sec":"food","ring":5,"h":"如果你不吃辣，我们就点别的菜。","p":"rú guǒ nǐ bù chī là， wǒ men jiù diǎn bié de cài。","e":"If you don't eat spicy food, we'll order something else."},{"id":"food53","sec":"food","ring":5,"h":"吃完饭以后，我们去散步吧。","p":"chī wán fàn yǐ hòu， wǒ men qù sàn bù ba。","e":"After the meal, let's go for a walk."},{"id":"food54","sec":"food","ring":5,"h":"我一边吃饭一边跟朋友聊天。","p":"wǒ yī biān chī fàn yī biān gēn péng yǒu liáo tiān。","e":"I chat with friends while I eat."},{"id":"food55","sec":"food","ring":5,"h":"除了火锅，我还想试试包子。","p":"chú le huǒ guō， wǒ hái xiǎng shì shì bāo zi。","e":"Besides hotpot, I also want to try baozi."},{"id":"food56","sec":"food","ring":5,"h":"做饭的时候，孩子们帮我切菜。","p":"zuò fàn de shí hòu， hái zi men bāng wǒ qiè cài。","e":"When I cook, the kids help me cut vegetables."},{"id":"food57","sec":"food","ring":5,"h":"只要做法好，什么菜我都会做。","p":"zhǐ yào zuò fǎ hǎo， shén me cài wǒ dū huì zuò。","e":"As long as I know the recipe, I can cook any dish."},{"id":"home10","sec":"home","ring":1,"h":"我有一个哥哥。","p":"","e":"I have an older brother."},{"id":"home11","sec":"home","ring":1,"h":"我爱我的家。","p":"wǒ ài wǒ de jiā。","e":"I love my family."},{"id":"home12","sec":"home","ring":1,"h":"这是我朋友。","p":"","e":"This is my friend."},{"id":"home13","sec":"home","ring":1,"h":"我在家。","p":"wǒ zài jiā。","e":"I'm at home."},{"id":"home14","sec":"home","ring":1,"h":"我们有一只猫。","p":"wǒ men yǒu yī zhī māo。","e":"We have a cat."},{"id":"home15","sec":"home","ring":1,"h":"我爸爸很好。","p":"wǒ bà bà hěn hǎo。","e":"My dad is great."},{"id":"home16","sec":"home","ring":1,"h":"我们住在德国。","p":"wǒ men zhù zài dé guó。","e":"We live in Germany."},{"id":"home17","sec":"home","ring":1,"h":"我的家不大。","p":"wǒ de jiā bù dà。","e":"My home isn't big."},{"id":"home20","sec":"home","ring":2,"h":"我朋友今年三十岁。","p":"","e":"My friend is thirty this year."},{"id":"home21","sec":"home","ring":2,"h":"我跟朋友住在一起。","p":"","e":"I live with a friend."},{"id":"home22","sec":"home","ring":2,"h":"周末我们去公园。","p":"zhōu mò wǒ men qù gōng yuán。","e":"At the weekend we go to the park."},{"id":"home23","sec":"home","ring":2,"h":"小孩子都喜欢动物。","p":"","e":"Little kids all love animals."},{"id":"home24","sec":"home","ring":2,"h":"我每天给妈妈打电话。","p":"","e":"I call my mum every day."},{"id":"home25","sec":"home","ring":2,"h":"我家离城市不远。","p":"wǒ jiā lí chéng shì bù yuǎn。","e":"My home isn't far from the city."},{"id":"home26","sec":"home","ring":2,"h":"我弟弟很喜欢踢足球。","p":"","e":"My younger brother loves playing football."},{"id":"home27","sec":"home","ring":2,"h":"我们晚上一起吃饭。","p":"wǒ men wǎn shàng yì qǐ chī fàn。","e":"We eat together in the evening."},{"id":"home30","sec":"home","ring":3,"h":"你家有几口人？","p":"nǐ jiā yǒu jǐ kǒu rén？","e":"How many people are in your family?"},{"id":"home31","sec":"home","ring":3,"h":"你有孩子吗？","p":"nǐ yǒu hái zi ma？","e":"Do you have children?"},{"id":"home32","sec":"home","ring":3,"h":"你住在哪儿？","p":"nǐ zhù zài nǎ ér？","e":"Where do you live?"},{"id":"home33","sec":"home","ring":3,"h":"你女儿几岁了？","p":"nǐ nǚ ér jǐ suì le？","e":"How old is your daughter?"},{"id":"home34","sec":"home","ring":3,"h":"你们周末做什么？","p":"nǐ men zhōu mò zuò shén me？","e":"What do you do at the weekend?"},{"id":"home35","sec":"home","ring":3,"h":"你想家吗？","p":"nǐ xiǎng jiā ma？","e":"Do you miss home?"},{"id":"home36","sec":"home","ring":3,"h":"这是谁的书？","p":"zhè shì shéi de shū？","e":"Whose book is this?"},{"id":"home37","sec":"home","ring":3,"h":"你有没有兄弟姐妹？","p":"nǐ yǒu méi yǒu xiōng dì jiě mèi？","e":"Do you have brothers or sisters?"},{"id":"home40","sec":"home","ring":4,"h":"他的孩子长大了。","p":"","e":"His children have grown up."},{"id":"home41","sec":"home","ring":4,"h":"我去过他们的学校。","p":"wǒ qù guò tā men de xué xiào。","e":"I've been to their school."},{"id":"home42","sec":"home","ring":4,"h":"妈妈正在打扫房间。","p":"mā mā zhèng zài dǎ sǎo fáng jiān。","e":"Mum is cleaning the room."},{"id":"home43","sec":"home","ring":4,"h":"哥哥比弟弟高。","p":"","e":"The older brother is taller than the younger one."},{"id":"home44","sec":"home","ring":4,"h":"我朋友会说一点儿中文。","p":"","e":"My friend can speak a little Chinese."},{"id":"home45","sec":"home","ring":4,"h":"请把门关上。","p":"qǐng bǎ mén guān shàng。","e":"Please close the door."},{"id":"home46","sec":"home","ring":4,"h":"我们的猫在睡觉。","p":"wǒ men de māo zài shuì jiào。","e":"Our cat is sleeping."},{"id":"home47","sec":"home","ring":4,"h":"我已经很久没见他们了。","p":"wǒ yǐ jīng hěn jiǔ méi jiàn tā men le。","e":"I haven't seen them for a long time."},{"id":"home50","sec":"home","ring":5,"h":"因为我要去中国，所以我会很想他们。","p":"yīn wèi wǒ yào qù zhōng guó， suǒ yǐ wǒ huì hěn xiǎng tā men。","e":"Because I'm going to China, I'll miss them a lot."},{"id":"home51","sec":"home","ring":5,"h":"虽然我很忙，但是我每天都给家里打电话。","p":"","e":"Although I'm busy, I call home every day."},{"id":"home52","sec":"home","ring":5,"h":"如果天气好，我们就去公园玩儿。","p":"rú guǒ tiān qì hǎo， wǒ men jiù qù gōng yuán wán ér。","e":"If the weather is good, we'll go play in the park."},{"id":"home53","sec":"home","ring":5,"h":"孩子们回来以后，我们一起做饭。","p":"hái zi men huí lái yǐ hòu， wǒ men yì qǐ zuò fàn。","e":"After the kids come back, we cook together."},{"id":"home54","sec":"home","ring":5,"h":"她一回家就去看她的猫。","p":"","e":"As soon as she gets home, she goes to see her cat."},{"id":"home55","sec":"home","ring":5,"h":"除了猫，我们还有狗。","p":"chú le māo， wǒ men hái yǒu gǒu。","e":"Besides cats, we also have dogs."},{"id":"home56","sec":"home","ring":5,"h":"我小的时候，常常跟爸爸去爬山。","p":"wǒ xiǎo de shí hòu， cháng cháng gēn bà bà qù pá shān。","e":"When I was little, I often went hiking with my dad."},{"id":"home57","sec":"home","ring":5,"h":"我觉得家人是最重要的。","p":"wǒ jué de jiā rén shì zuì zhòng yào de。","e":"I think family is the most important thing."},{"id":"work10","sec":"work","ring":1,"h":"我是工程师。","p":"wǒ shì gōng chéng shī。","e":"I'm an engineer."},{"id":"work11","sec":"work","ring":1,"h":"我学中文。","p":"wǒ xué zhōng wén。","e":"I study Chinese."},{"id":"work12","sec":"work","ring":1,"h":"我在工作。","p":"wǒ zài gōng zuò。","e":"I'm working."},{"id":"work13","sec":"work","ring":1,"h":"我很忙。","p":"wǒ hěn máng。","e":"I'm busy."},{"id":"work14","sec":"work","ring":1,"h":"我有电脑。","p":"wǒ yǒu diàn nǎo。","e":"I have a computer."},{"id":"work15","sec":"work","ring":1,"h":"我教网球。","p":"wǒ jiào wǎng qiú。","e":"I teach tennis."},{"id":"work16","sec":"work","ring":1,"h":"我要上课。","p":"wǒ yào shàng kè。","e":"I have class."},{"id":"work17","sec":"work","ring":1,"h":"我喜欢学习。","p":"wǒ xǐ huān xué xí。","e":"I like studying."},{"id":"work20","sec":"work","ring":2,"h":"我每天学习中文。","p":"wǒ měi tiān xué xí zhōng wén。","e":"I study Chinese every day."},{"id":"work21","sec":"work","ring":2,"h":"我早上六点半上课。","p":"wǒ zǎo shàng liù diǎn bàn shàng kè。","e":"I have class at 6:30 a.m."},{"id":"work22","sec":"work","ring":2,"h":"我在家工作。","p":"wǒ zài jiā gōng zuò。","e":"I work from home."},{"id":"work23","sec":"work","ring":2,"h":"我下午去健身房。","p":"wǒ xià wǔ qù jiàn shēn fáng。","e":"I go to the gym in the afternoon."},{"id":"work24","sec":"work","ring":2,"h":"我的老师很好。","p":"wǒ de lǎo shī hěn hǎo。","e":"My teacher is very good."},{"id":"work25","sec":"work","ring":2,"h":"今天的作业很多。","p":"jīn tiān de zuò yè hěn duō。","e":"There's a lot of homework today."},{"id":"work26","sec":"work","ring":2,"h":"我用电脑学汉字。","p":"wǒ yòng diàn nǎo xué hàn zì。","e":"I learn characters on the computer."},{"id":"work27","sec":"work","ring":2,"h":"我明天有考试。","p":"wǒ míng tiān yǒu kǎo shì。","e":"I have an exam tomorrow."},{"id":"work30","sec":"work","ring":3,"h":"你做什么工作？","p":"nǐ zuò shén me gōng zuò？","e":"What do you do for work?"},{"id":"work31","sec":"work","ring":3,"h":"你学了多长时间中文？","p":"nǐ xué le duō zhǎng shí jiān zhōng wén？","e":"How long have you studied Chinese?"},{"id":"work32","sec":"work","ring":3,"h":"这个字怎么读？","p":"zhè ge zì zěn me dú？","e":"How do you read this character?"},{"id":"work33","sec":"work","ring":3,"h":"你能说慢一点儿吗？","p":"nǐ néng shuō màn yì diǎn ér ma？","e":"Can you speak a bit slower?"},{"id":"work34","sec":"work","ring":3,"h":"这个词是什么意思？","p":"zhè ge cí shì shén me yì si？","e":"What does this word mean?"},{"id":"work35","sec":"work","ring":3,"h":"考试难不难？","p":"kǎo shì nán bù nán？","e":"Is the exam hard?"},{"id":"work36","sec":"work","ring":3,"h":"你今天忙吗？","p":"nǐ jīn tiān máng ma？","e":"Are you busy today?"},{"id":"work37","sec":"work","ring":3,"h":"你明白了吗？","p":"nǐ míng bái le ma？","e":"Did you understand?"},{"id":"work40","sec":"work","ring":4,"h":"我学了三个月中文了。","p":"wǒ xué le sān gè yuè zhōng wén le。","e":"I've been learning Chinese for three months."},{"id":"work41","sec":"work","ring":4,"h":"我参加过HSK考试。","p":"wǒ cān jiā guò HSK kǎo shì。","e":"I've taken the HSK exam."},{"id":"work42","sec":"work","ring":4,"h":"我正在准备考试。","p":"wǒ zhèng zài zhǔn bèi kǎo shì。","e":"I'm preparing for the exam."},{"id":"work43","sec":"work","ring":4,"h":"听力比阅读难。","p":"tīng lì bǐ yuè dú nán。","e":"Listening is harder than reading."},{"id":"work44","sec":"work","ring":4,"h":"我会写一百多个汉字。","p":"wǒ huì xiě yì bǎi duō gè hàn zì。","e":"I can write over a hundred characters."},{"id":"work45","sec":"work","ring":4,"h":"请把书给我。","p":"qǐng bǎ shū gěi wǒ。","e":"Please give me the book."},{"id":"work46","sec":"work","ring":4,"h":"我的中文越来越好了。","p":"wǒ de zhōng wén yuè lái yuè hǎo le。","e":"My Chinese is getting better and better."},{"id":"work47","sec":"work","ring":4,"h":"这个问题我已经解决了。","p":"zhè ge wèn tí wǒ yǐ jīng jiě jué le。","e":"I've already solved this problem."},{"id":"work50","sec":"work","ring":5,"h":"因为中国人说话很快，所以听力最难。","p":"yīn wèi zhōng guó rén shuō huà hěn kuài， suǒ yǐ tīng lì zuì nán。","e":"Because Chinese people speak fast, listening is the hardest."},{"id":"work51","sec":"work","ring":5,"h":"虽然汉字很难，但是越来越有意思。","p":"suī rán hàn zì hěn nán， dàn shì yuè lái yuè yǒu yì si。","e":"Although characters are hard, they're getting more and more interesting."},{"id":"work52","sec":"work","ring":5,"h":"如果你不明白，就问老师吧。","p":"rú guǒ nǐ bù míng bái， jiù wèn lǎo shī ba。","e":"If you don't understand, ask the teacher."},{"id":"work53","sec":"work","ring":5,"h":"上完课以后，我去喝咖啡。","p":"shàng wán kè yǐ hòu， wǒ qù hē kā fēi。","e":"After class, I go for a coffee."},{"id":"work54","sec":"work","ring":5,"h":"我一有时间就学中文。","p":"wǒ yī yǒu shí jiān jiù xué zhōng wén。","e":"Whenever I have time, I study Chinese."},{"id":"work55","sec":"work","ring":5,"h":"除了网球，我还教电脑。","p":"chú le wǎng qiú， wǒ hái jiào diàn nǎo。","e":"Besides tennis, I also teach computers."},{"id":"work56","sec":"work","ring":5,"h":"考试的时候，我有点儿紧张。","p":"kǎo shì de shí hòu， wǒ yǒu diǎn ér jǐn zhāng。","e":"During the exam I'm a bit nervous."},{"id":"work57","sec":"work","ring":5,"h":"我希望明年能用中文跟中国人聊天。","p":"wǒ xī wàng míng nián néng yòng zhōng wén gēn zhōng guó rén liáo tiān。","e":"I hope next year I can chat with Chinese people in Chinese."},{"id":"body10","sec":"body","ring":1,"h":"我很累。","p":"wǒ hěn lèi。","e":"I'm tired."},{"id":"body11","sec":"body","ring":1,"h":"我很高兴。","p":"wǒ hěn gāo xìng。","e":"I'm happy."},{"id":"body12","sec":"body","ring":1,"h":"我不舒服。","p":"wǒ bù shū fú。","e":"I don't feel well."},{"id":"body13","sec":"body","ring":1,"h":"我感冒了。","p":"wǒ gǎn mào le。","e":"I have a cold."},{"id":"body14","sec":"body","ring":1,"h":"我想睡觉。","p":"wǒ xiǎng shuì jiào。","e":"I want to sleep."},{"id":"body15","sec":"body","ring":1,"h":"我喜欢运动。","p":"wǒ xǐ huān yùn dòng。","e":"I like sports."},{"id":"body16","sec":"body","ring":1,"h":"我很好。","p":"wǒ hěn hǎo。","e":"I'm fine."},{"id":"body17","sec":"body","ring":1,"h":"我有点儿冷。","p":"wǒ yǒu diǎn ér lěng。","e":"I'm a bit cold."},{"id":"body20","sec":"body","ring":2,"h":"我每天跑步。","p":"wǒ měi tiān pǎo bù。","e":"I run every day."},{"id":"body21","sec":"body","ring":2,"h":"我晚上十一点睡觉。","p":"wǒ wǎn shàng shí yì diǎn shuì jiào。","e":"I go to bed at 11 p.m."},{"id":"body22","sec":"body","ring":2,"h":"我头有点儿疼。","p":"wǒ tóu yǒu diǎn ér téng。","e":"I have a bit of a headache."},{"id":"body23","sec":"body","ring":2,"h":"我今天很开心。","p":"wǒ jīn tiān hěn kāi xīn。","e":"I'm really happy today."},{"id":"body24","sec":"body","ring":2,"h":"我常常去健身房。","p":"wǒ cháng cháng qù jiàn shēn fáng。","e":"I often go to the gym."},{"id":"body25","sec":"body","ring":2,"h":"我不喝酒。","p":"wǒ bù hē jiǔ。","e":"I don't drink alcohol."},{"id":"body26","sec":"body","ring":2,"h":"我想休息一下。","p":"wǒ xiǎng xiū xī yī xià。","e":"I want to rest a bit."},{"id":"body27","sec":"body","ring":2,"h":"我身体很好。","p":"wǒ shēn tǐ hěn hǎo。","e":"I'm in good health."},{"id":"body30","sec":"body","ring":3,"h":"你怎么了？","p":"nǐ zěn me le？","e":"What's wrong?"},{"id":"body31","sec":"body","ring":3,"h":"你哪儿不舒服？","p":"nǐ nǎ ér bù shū fú？","e":"Where don't you feel well?"},{"id":"body32","sec":"body","ring":3,"h":"你累不累？","p":"nǐ lèi bù lèi？","e":"Are you tired?"},{"id":"body33","sec":"body","ring":3,"h":"你喜欢什么运动？","p":"nǐ xǐ huān shén me yùn dòng？","e":"What sport do you like?"},{"id":"body34","sec":"body","ring":3,"h":"医院在哪儿？","p":"yī yuàn zài nǎ ér？","e":"Where is the hospital?"},{"id":"body35","sec":"body","ring":3,"h":"你睡得好吗？","p":"nǐ shuì dé hǎo ma？","e":"Did you sleep well?"},{"id":"body36","sec":"body","ring":3,"h":"你需要帮忙吗？","p":"nǐ xū yào bāng máng ma？","e":"Do you need help?"},{"id":"body37","sec":"body","ring":3,"h":"我要吃药吗？","p":"wǒ yào chī yào ma？","e":"Do I need to take medicine?"},{"id":"body40","sec":"body","ring":4,"h":"我的感冒已经好了。","p":"wǒ de gǎn mào yǐ jīng hǎo le。","e":"My cold is better now."},{"id":"body41","sec":"body","ring":4,"h":"我打过网球。","p":"wǒ dǎ guò wǎng qiú。","e":"I've played tennis."},{"id":"body42","sec":"body","ring":4,"h":"他正在看医生。","p":"tā zhèng zài kàn yī shēng。","e":"He's seeing the doctor."},{"id":"body43","sec":"body","ring":4,"h":"今天比昨天冷。","p":"jīn tiān bǐ zuó tiān lěng。","e":"Today is colder than yesterday."},{"id":"body44","sec":"body","ring":4,"h":"我会游泳。","p":"wǒ huì yóu yǒng。","e":"I can swim."},{"id":"body45","sec":"body","ring":4,"h":"我昨天睡得很晚。","p":"wǒ zuó tiān shuì dé hěn wǎn。","e":"I went to bed very late yesterday."},{"id":"body46","sec":"body","ring":4,"h":"我最近有点儿累。","p":"wǒ zuì jìn yǒu diǎn ér lèi。","e":"I've been a bit tired lately."},{"id":"body47","sec":"body","ring":4,"h":"运动以后我觉得很舒服。","p":"yùn dòng yǐ hòu wǒ jué de hěn shū fú。","e":"After exercise I feel great."},{"id":"body50","sec":"body","ring":5,"h":"因为昨天睡得太晚，所以今天很累。","p":"yīn wèi zuó tiān shuì dé tài wǎn， suǒ yǐ jīn tiān hěn lèi。","e":"Because I went to bed too late yesterday, I'm tired today."},{"id":"body51","sec":"body","ring":5,"h":"虽然我感冒了，但是我还想去运动。","p":"suī rán wǒ gǎn mào le， dàn shì wǒ hái xiǎng qù yùn dòng。","e":"Although I have a cold, I still want to exercise."},{"id":"body52","sec":"body","ring":5,"h":"如果你不舒服，就多休息吧。","p":"rú guǒ nǐ bù shū fú， jiù duō xiū xī ba。","e":"If you don't feel well, rest more."},{"id":"body53","sec":"body","ring":5,"h":"运动完以后，我喜欢去洗桑拿。","p":"yùn dòng wán yǐ hòu， wǒ xǐ huān qù xǐ sāng ná。","e":"After exercising, I like to go to the sauna."},{"id":"body54","sec":"body","ring":5,"h":"我一累就想喝咖啡。","p":"wǒ yī lèi jiù xiǎng hē kā fēi。","e":"As soon as I'm tired, I want coffee."},{"id":"body55","sec":"body","ring":5,"h":"除了跑步，我还做瑜伽。","p":"chú le pǎo bù， wǒ hái zuò yú jiā。","e":"Besides running, I also do yoga."},{"id":"body56","sec":"body","ring":5,"h":"生病的时候，什么事情都慢慢来。","p":"shēng bìng de shí hòu， shén me shì qíng dōu màn màn lái。","e":"When I'm ill, I take everything slowly."},{"id":"body57","sec":"body","ring":5,"h":"我觉得休息比看医生更有用。","p":"wǒ jué de xiū xī bǐ kàn yī shēng gèng yǒu yòng。","e":"I think rest is more useful than seeing a doctor."},{"id":"china10","sec":"china","ring":1,"h":"我喜欢中国。","p":"wǒ xǐ huān zhōng guó。","e":"I like China."},{"id":"china11","sec":"china","ring":1,"h":"我有微信。","p":"wǒ yǒu wēi xìn。","e":"I have WeChat."},{"id":"china12","sec":"china","ring":1,"h":"春节快乐！","p":"chūn jié kuài lè！","e":"Happy Spring Festival!"},{"id":"china13","sec":"china","ring":1,"h":"我想去中国。","p":"wǒ xiǎng qù zhōng guó。","e":"I want to go to China."},{"id":"china14","sec":"china","ring":1,"h":"我喜欢高铁。","p":"wǒ xǐ huān gāo tiě。","e":"I like the high-speed train."},{"id":"china15","sec":"china","ring":1,"h":"我用手机付钱。","p":"wǒ yòng shǒu jī fù qián。","e":"I pay with my phone."},{"id":"china16","sec":"china","ring":1,"h":"新年好！","p":"xīn nián hǎo！","e":"Happy New Year!"},{"id":"china17","sec":"china","ring":1,"h":"我喜欢安静。","p":"wǒ xǐ huān ān jìng。","e":"I like quiet."},{"id":"china20","sec":"china","ring":2,"h":"明年是羊年。","p":"míng nián shì yáng nián。","e":"Next year is the Year of the Goat."},{"id":"china21","sec":"china","ring":2,"h":"我一月去中国。","p":"wǒ yí yuè qù zhōng guó。","e":"I'm going to China in January."},{"id":"china22","sec":"china","ring":2,"h":"中国的高铁很快。","p":"zhōng guó de gāo tiě hěn kuài。","e":"China's high-speed trains are fast."},{"id":"china23","sec":"china","ring":2,"h":"我对机器人很感兴趣。","p":"wǒ duì jī qì rén hěn gǎn xìng qù。","e":"I'm very interested in robots."},{"id":"china24","sec":"china","ring":2,"h":"我每天做冥想。","p":"wǒ měi tiān zuò míng xiǎng。","e":"I meditate every day."},{"id":"china25","sec":"china","ring":2,"h":"春节的时候我在成都。","p":"chūn jié de shí hòu wǒ zài chéng dū。","e":"At Spring Festival I'll be in Chengdu."},{"id":"china26","sec":"china","ring":2,"h":"我想看无人机表演。","p":"wǒ xiǎng kàn wú rén jī biǎo yǎn。","e":"I want to see a drone show."},{"id":"china27","sec":"china","ring":2,"h":"我喜欢中国的山。","p":"wǒ xǐ huān zhōng guó de shān。","e":"I like China's mountains."},{"id":"china30","sec":"china","ring":3,"h":"你知道春节吗？","p":"nǐ zhī dào chūn jié ma？","e":"Do you know Spring Festival?"},{"id":"china31","sec":"china","ring":3,"h":"你有微信吗？","p":"nǐ yǒu wēi xìn ma？","e":"Do you have WeChat?"},{"id":"china32","sec":"china","ring":3,"h":"你属什么？","p":"nǐ shǔ shén me？","e":"What's your zodiac sign?"},{"id":"china33","sec":"china","ring":3,"h":"你去过中国吗？","p":"nǐ qù guò zhōng guó ma？","e":"Have you been to China?"},{"id":"china34","sec":"china","ring":3,"h":"这个怎么用？","p":"zhè ge zěn me yòng？","e":"How do you use this?"},{"id":"china35","sec":"china","ring":3,"h":"你对什么感兴趣？","p":"nǐ duì shén me gǎn xìng qù？","e":"What are you interested in?"},{"id":"china36","sec":"china","ring":3,"h":"可以加你微信吗？","p":"kě yǐ jiā nǐ wēi xìn ma？","e":"Can I add you on WeChat?"},{"id":"china37","sec":"china","ring":3,"h":"你喜欢中国的什么？","p":"nǐ xǐ huān zhōng guó de shén me？","e":"What do you like about China?"},{"id":"china40","sec":"china","ring":4,"h":"我已经下载了高德地图。","p":"wǒ yǐ jīng xià zài le gāo dé dì tú。","e":"I've already downloaded Amap."},{"id":"china41","sec":"china","ring":4,"h":"我看过中国的电影。","p":"wǒ kàn guò zhōng guó de diàn yǐng。","e":"I've watched Chinese films."},{"id":"china42","sec":"china","ring":4,"h":"机器人正在跳舞。","p":"jī qì rén zhèng zài tiào wǔ。","e":"The robot is dancing."},{"id":"china43","sec":"china","ring":4,"h":"高铁比飞机舒服。","p":"gāo tiě bǐ fēi jī shū fú。","e":"The high-speed train is more comfortable than the plane."},{"id":"china44","sec":"china","ring":4,"h":"我会用微信付钱。","p":"wǒ huì yòng wēi xìn fù qián。","e":"I can pay with WeChat."},{"id":"china45","sec":"china","ring":4,"h":"请把你的微信给我。","p":"qǐng bǎ nǐ de wēi xìn gěi wǒ。","e":"Please give me your WeChat."},{"id":"china46","sec":"china","ring":4,"h":"中国变化很大。","p":"zhōng guó biàn huà hěn dà。","e":"China has changed a lot."},{"id":"china47","sec":"china","ring":4,"h":"我的心越来越安静了。","p":"wǒ de xīn yuè lái yuè ān jìng le。","e":"My heart is getting calmer and calmer."},{"id":"china50","sec":"china","ring":5,"h":"因为我属羊，所以明年是我的本命年。","p":"yīn wèi wǒ shǔ yáng， suǒ yǐ míng nián shì wǒ de běn mìng nián。","e":"Because I'm a goat, next year is my zodiac year."},{"id":"china51","sec":"china","ring":5,"h":"虽然我的中文还不太好，但是我想多跟中国人说话。","p":"suī rán wǒ de zhōng wén hái bù tài hǎo， dàn shì wǒ xiǎng duō gēn zhōng guó rén shuō huà。","e":"Although my Chinese isn't great yet, I want to talk to Chinese people a lot."},{"id":"china52","sec":"china","ring":5,"h":"如果有时间，我就去看太阳能电站。","p":"rú guǒ yǒu shí jiān， wǒ jiù qù kàn tài yáng néng diàn zhàn。","e":"If I have time, I'll go see a solar power station."},{"id":"china53","sec":"china","ring":5,"h":"到了中国以后，我想去洗浴中心。","p":"dào le zhōng guó yǐ hòu， wǒ xiǎng qù xǐ yù zhōng xīn。","e":"After I get to China, I want to go to a bathhouse."},{"id":"china54","sec":"china","ring":5,"h":"我一到成都就想看灯光秀。","p":"wǒ yī dào chéng dū jiù xiǎng kàn dēng guāng xiù。","e":"As soon as I get to Chengdu, I want to see a light show."},{"id":"china55","sec":"china","ring":5,"h":"除了机器人，我还对新能源感兴趣。","p":"chú le jī qì rén， wǒ hái duì xīn néng yuán gǎn xìng qù。","e":"Besides robots, I'm also interested in new energy."},{"id":"china56","sec":"china","ring":5,"h":"冥想的时候，我什么都不想。","p":"míng xiǎng de shí hòu， wǒ shén me dōu bù xiǎng。","e":"When I meditate, I think of nothing."},{"id":"china57","sec":"china","ring":5,"h":"我相信道，顺其自然。","p":"wǒ xiāng xìn dào， shùn qí zì rán。","e":"I believe in the Dao: let things take their course."}],"rep":[{"id":"x00","h":"我把护照放在行李箱里了。","p":"wǒ bǎ hùzhào fàng zài xínglixiāng lǐ le.","e":"I put the passport in the suitcase."},{"id":"x01","h":"他把钱放在桌子上了。","p":"tā bǎ qián fàng zài zhuōzi shàng le.","e":"He put the money on the table."},{"id":"x02","h":"我已经把房间打扫干净了。","p":"wǒ yǐjīng bǎ fángjiān dǎsǎo gānjìng le.","e":"I have already cleaned the room."},{"id":"x03","h":"这几天非常忙，大家都累坏了。","p":"zhè jǐ tiān fēicháng máng, dàjiā dōu lèi huài le.","e":"These days were very busy; everyone is exhausted."},{"id":"x04","h":"这几天我睡得不好，白天总是很累。","p":"zhè jǐ tiān wǒ shuì de bù hǎo, báitiān zǒngshì hěn lèi.","e":"I haven't slept well these days; I'm always tired during the day."},{"id":"x05","h":"这几天天气很热，大家都热坏了。","p":"zhè jǐ tiān tiānqì hěn rè, dàjiā dōu rè huài le.","e":"It has been very hot these days; everyone is suffering from the heat."},{"id":"x06","h":"我昨天晚上睡得很晚。","p":"wǒ zuótiān wǎnshang shuì de hěn wǎn.","e":"I went to bed very late last night."},{"id":"x07","h":"天气好的话，我们就去爬山吧。","p":"tiānqì hǎo dehuà, wǒmen jiù qù pá shān ba.","e":"If the weather is good, let's go hiking."},{"id":"x08","h":"明天天气好的话，我们就去公园散步。","p":"míngtiān tiānqì hǎo dehuà, wǒmen jiù qù gōngyuán sànbù.","e":"If the weather is good tomorrow, we'll go for a walk in the park."},{"id":"x09","h":"周末不忙的话，我们一起去爬山吧。","p":"zhōumò bù máng dehuà, wǒmen yìqǐ qù pá shān ba.","e":"If we're not busy at the weekend, let's go hiking together."},{"id":"x10","h":"明天不下雨的话，我们就去爬山。","p":"míngtiān bú xiàyǔ dehuà, wǒmen jiù qù pá shān.","e":"If it doesn't rain tomorrow, we'll go hiking."},{"id":"x11","h":"他的拍照水平比我高多了。","p":"tā de pāizhào shuǐpíng bǐ wǒ gāo duō le.","e":"His photography is much better than mine."},{"id":"x12","h":"这家饭店的菜比以前好吃多了。","p":"zhè jiā fàndiàn de cài bǐ yǐqián hǎochī duō le.","e":"This restaurant's food is much better than before."},{"id":"x13","h":"今天的作业比昨天少多了。","p":"jīntiān de zuòyè bǐ zuótiān shǎo duō le.","e":"Today's homework is much less than yesterday's."},{"id":"x14","h":"坐高铁比坐汽车快多了。","p":"zuò gāotiě bǐ zuò qìchē kuài duō le.","e":"The high-speed train is much faster than the bus."},{"id":"x15","h":"骑自行车比坐公交车快一点儿。","p":"qí zìxíngchē bǐ zuò gōngjiāochē kuài yìdiǎnr.","e":"Cycling is a bit faster than taking the bus."},{"id":"x16","h":"这件衣服比那件便宜一点儿。","p":"zhè jiàn yīfu bǐ nà jiàn piányi yìdiǎnr.","e":"This piece of clothing is a bit cheaper than that one."},{"id":"x17","h":"这个比那个便宜一点儿。","p":"zhège bǐ nàge piányi yìdiǎnr.","e":"This one is a bit cheaper than that one."},{"id":"x18","h":"我对体育节目不感兴趣。","p":"wǒ duì tǐyù jiémù bù gǎnxìngqù.","e":"I'm not interested in sports programmes."},{"id":"x19","h":"我妹妹对体育节目一点儿也不感兴趣。","p":"wǒ mèimei duì tǐyù jiémù yìdiǎnr yě bù gǎnxìngqù.","e":"My younger sister isn't at all interested in sports programmes."},{"id":"x20","h":"孩子们对小动物很感兴趣。","p":"háizimen duì xiǎo dòngwù hěn gǎnxìngqù.","e":"Children are very interested in small animals."},{"id":"x21","h":"我对中国文化很感兴趣。","p":"wǒ duì Zhōngguó wénhuà hěn gǎnxìngqù.","e":"I'm very interested in Chinese culture."},{"id":"x22","h":"今天的考试一点儿也不难。","p":"jīntiān de kǎoshì yìdiǎnr yě bù nán.","e":"Today's exam wasn't difficult at all."},{"id":"x23","h":"王经理，会议十五分钟后开始。","p":"Wáng jīnglǐ, huìyì shíwǔ fēnzhōng hòu kāishǐ.","e":"Manager Wang, the meeting starts in fifteen minutes."},{"id":"x24","h":"下课十分钟后，我们在门口见吧。","p":"xiàkè shí fēnzhōng hòu, wǒmen zài ménkǒu jiàn ba.","e":"Let's meet at the door ten minutes after class."},{"id":"x25","h":"吃完饭半个小时后，我去跑步。","p":"chī wán fàn bàn ge xiǎoshí hòu, wǒ qù pǎobù.","e":"Half an hour after eating, I go running."},{"id":"x26","h":"上课五分钟前，老师就来了。","p":"shàngkè wǔ fēnzhōng qián, lǎoshī jiù lái le.","e":"The teacher came five minutes before class."},{"id":"x27","h":"我每天骑自行车去学校。","p":"wǒ měitiān qí zìxíngchē qù xuéxiào.","e":"I ride my bike to school every day."},{"id":"x28","h":"他每天坐公交车去上班。","p":"tā měitiān zuò gōngjiāochē qù shàngbān.","e":"He takes the bus to work every day."},{"id":"x29","h":"我每天走路去公司。","p":"wǒ měitiān zǒulù qù gōngsī.","e":"I walk to the office every day."},{"id":"x30","h":"我越来越喜欢这儿的生活了。","p":"wǒ yuè lái yuè xǐhuan zhèr de shēnghuó le.","e":"I like life here more and more."},{"id":"x31","h":"最近天气越来越冷了，你多穿一点儿。","p":"zuìjìn tiānqì yuè lái yuè lěng le, nǐ duō chuān yìdiǎnr.","e":"It's getting colder lately; wear a bit more."},{"id":"x32","h":"他的汉语说得越来越好了。","p":"tā de Hànyǔ shuō de yuè lái yuè hǎo le.","e":"His Chinese is getting better and better."},{"id":"x33","h":"我越来越喜欢这个城市了。","p":"wǒ yuè lái yuè xǐhuan zhège chéngshì le.","e":"I like this city more and more."},{"id":"x34","h":"天气冷了，你多穿一点儿衣服。","p":"tiānqì lěng le, nǐ duō chuān yìdiǎnr yīfu.","e":"It's got cold; put on a few more clothes."},{"id":"x35","h":"我以前常常喝咖啡，现在很少喝了。","p":"wǒ yǐqián chángcháng hē kāfēi, xiànzài hěn shǎo hē le.","e":"I used to drink coffee often; now I rarely do."},{"id":"x36","h":"我以前住在北京，现在住在上海。","p":"wǒ yǐqián zhù zài Běijīng, xiànzài zhù zài Shànghǎi.","e":"I used to live in Beijing; now I live in Shanghai."},{"id":"x37","h":"她以前不喜欢吃鱼，现在很喜欢。","p":"tā yǐqián bù xǐhuan chī yú, xiànzài hěn xǐhuan.","e":"She didn't like fish before; now she loves it."}],"lessons":[{"id":"ordering-food","title":"Ordering food (role play both ways)","items":[{"q":"您好，您几位？","zh":"两位。","en":"Two."},{"q":"你们坐这儿吧。","zh":"好的。有菜单吗？","en":"OK. Do you have a menu?"},{"q":"这是菜单。","zh":"好的，我看看菜单。有什么特色菜吗？","en":"Let me look at the menu. Do you have any specialties?"},{"q":"这些都是我们的特色菜。宫保鸡丁不错，您可以尝尝。","zh":"我要一个宫保鸡丁，一个青菜，两碗米饭。","en":"One kung pao chicken, one green vegetable dish, two bowls of rice."},{"q":"好的。还要别的吗？","zh":"对了，宫保鸡丁这道菜辣不辣？","en":"By the way, is the kung pao chicken spicy?"},{"q":"有点辣。","zh":"我想要微辣的。","en":"I'd like it mildly spicy."},{"q":"换一下！现在你是服务员，我是客人。我们两个人进来了。","zh":"您好，您几位？","en":"Hello, how many of you?"},{"q":"两位。","zh":"你们坐这儿吧。","en":"Sit here, please."},{"q":"请问菜单在哪儿？","zh":"这是菜单。你们也可以用二维码点餐。","en":"Here's the menu. You can also order with the QR code."},{"q":"有什么特色菜吗？","zh":"这些都是我们的特色菜。宫保鸡丁不错，您可以尝尝。","en":"These are all our specialties. The kung pao chicken is good, try it."},{"q":"宫保鸡丁辣不辣？","zh":"有点辣。我们也可以做微辣的。","en":"A bit spicy. We can also make it mildly spicy."},{"q":"在中国的饭馆，怎么点餐？","zh":"服务员会告诉你，你可以用二维码点餐。","en":"The waiter will tell you that you can order with the QR code."},{"q":"你喜欢什么味道？酸、甜、苦、辣、咸？","zh":"我最喜欢咸的，也喜欢酸的，不喜欢太甜的。","en":"I like salty best, sour too, and I don't like things too sweet."},{"q":"成都的火锅辣不辣？","zh":"成都的火锅对中国人来说也太辣了。只有我能吃。","en":"Chengdu hotpot is too spicy even for Chinese people. Only I can eat it."},{"q":"到了上海，你想吃什么？","zh":"我想吃一笼小笼包。","en":"I'd like a steamer basket of soup dumplings."},{"q":"小笼包怎么吃？","zh":"先咬一小口，先喝汤，不要烫到。","en":"Take a small bite, drink the soup first, don't burn yourself."},{"q":"啤酒是什么味道？","zh":"啤酒有苦味，但是味道很好。","en":"Beer is bitter, but it tastes good."},{"q":"你最喜欢吃什么东西？","zh":"我最喜欢吃火锅，但是我一般不吃肉。","en":"My favourite is hotpot, but I usually don't eat meat."}]},{"id":"china-plans","title":"Yesterday, practising, China plans","items":[{"q":"你最近怎么练习中文？","zh":"我跟AI练习中文。","en":"I practise Chinese with AI."},{"q":"这个功能有什么用？","zh":"这个功能对重复练习很有用。","en":"This feature is very useful for repetition practice."},{"q":"你为什么不多练习一点儿？","zh":"我没有足够的时间练习。","en":"I don't have enough time to practise."},{"q":"你什么时候去中国？","zh":"下个月我坐飞机去上海。","en":"Next month I fly to Shanghai."},{"q":"你订酒店了吗？","zh":"我还没有计划，也还没订酒店。","en":"I have no plan yet and haven't booked a hotel."},{"q":"考试结果呢？你知道了吗？","zh":"还不知道。你什么时候能知道结果？","en":"Not yet. (And to ask: when will you know the result?)"}]},{"id":"food-likes","title":"Food: what do you like to eat? (你最喜欢吃什么东西？)","items":[{"q":"你最喜欢吃什么东西？","zh":"我一般不吃肉，我最喜欢吃火锅。","en":"I usually don't eat meat; my favourite is hotpot."},{"q":"所以你的孩子们是素食主义者吗？","zh":"在家里我们一般不吃肉，但是如果去别人家做客，我们也可以吃肉。","en":"At home we usually don't eat meat, but if we're guests at someone's home, we can eat meat."},{"q":"如果有客人来你家，他们没吃完的肉呢？","zh":"如果有客人来我家做客，他们没吃完的肉我也会吃。","en":"If guests come to my home, I'll also eat the meat they don't finish."},{"q":"为什么？","zh":"因为我不想浪费食物。","en":"Because I don't want to waste food."},{"q":"你到中国来旅游的时候，你吃肉吗？","zh":"我想我会在中国吃肉。我不是去中国吃肉的，我只是想尝试中餐。","en":"I think I'll eat meat in China. I'm not going to China to eat meat; I just want to try Chinese food."},{"q":"你们吃的火锅辣吗？","zh":"有一次我们吃过很辣的四川火锅，只有我能吃，但是太辣了，我不想再吃了。","en":"Once we had very spicy Sichuan hotpot. Only I could eat it, but it was too spicy and I don't want to eat it again."}]}]}</script>
+<script src="pinyin-pro.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV={1:'BABY LANGUAGE: 3 to 8 characters per turn, only the most basic HSK 1 words. Point at things, simple yes/no and either/or questions (这是什么？好吃吗？你喜欢猫还是狗？). One-word answers from the learner are great.',
+ 2:'VERY SIMPLE: up to 12 characters, HSK 1-2 words, one idea per sentence, everyday things (food, weather, today, family, what the learner sees).',
+ 3:'SIMPLE: up to 18 characters, HSK 1-3 words, one question at a time, everyday life and the learner’s plans.',
+ 4:'NORMAL HSK 3 TALK: up to 24 characters, sometimes two short sentences; opinions, small stories, travel situations.',
+ 5:'RICHER: up to 30 characters, HSK 3 base and now and then one HSK 4 word that you explain in easy Chinese; deeper topics are fine, still one question at a time.'};
+
+/* state: settings + log, kept in the page's private database when available, with a local copy */
+const DEF={lvl:1,fix:true,py:true,en:true,rate:0.85,voice:'',about:'',streak:0,hard:0,life:[],prog:{},face:true,plan:{},lights:{},pos:{}};
+let S={...DEF},LOG=[],DB=null,UID=null,SAMPLE=null,DICT=null,TTS=null,BUSY=false,SESSION0=Date.now();
+/* MODE: which exercise; SCN: the running scene; VIEW: drill lines (not saved); TAIL: small messages under the chat; GEN: goes up when the exercise changes, so late answers are dropped */
+let MODE='talk',SCN=null,VIEW=[],TAIL=[],GEN=0,DROP=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const lines=()=>MODES[MODE].drill?VIEW:MODE==='talk'?LOG.filter(x=>!x.mode):LOG.filter(x=>SCN&&x.run===SCN.run);
+/* scenes must not push the long Just talk conversation out of the local copy */
+const trim=()=>{const a=LOG.filter(x=>!x.mode).slice(-400),b=LOG.filter(x=>x.mode).slice(-200);LOG=[...a,...b].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem('kld.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem('kld.'+k,JSON.stringify(v))}catch(e){}};
+const col=()=>DB&&UID?DB.collection('data/users/'+UID):null;
+const logCol=()=>DB&&UID?DB.collection('data/users/'+UID+'/lists/log'):null;
+let saveT=null;
+function saveS(){S.at=Date.now();lsSet('s',S);clearTimeout(saveT);saveT=setTimeout(()=>{const c=col();if(c)c.doc('settings').set({...S}).catch(()=>{})},600)}
+function addLog(x){x.id=x.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6));x.d=x.d||new Date().toISOString();LOG.push(x);trim();lsSet('log',LOG.map(({img,...r})=>r));const c=logCol();if(c){const {img,...rest}=x;c.doc(x.id).set(rest).catch(()=>{})}return x}
+function updLog(x){lsSet('log',LOG);const c=logCol();if(c){const {img,...rest}=x;c.doc(x.id).set(rest).catch(()=>{})}}
+
+/* ---------- drawing ---------- */
+try{window.pinyinPro&&pinyinPro.customPinyin({'饺子':'jiǎo zi','背着':'bēi zhe','背她':'bēi tā','倒着贴':'dào zhe tiē','是倒的':'shì dào de','倒和到':'dào hé dào','运气':'yùn qi','面相':'miàn xiàng','和尚':'hé shang','额头':'é tou','眉毛':'méi mao','算命先生':'suàn mìng xiān sheng','故事':'gù shi','心思':'xīn si','有空':'yǒu kòng','说得':'shuō de','过得':'guò de','玩得':'wán de','睡得':'shuì de'})}catch(e){}
+const PY=t=>{try{return window.pinyinPro?pinyinPro.pinyin(t,{type:'string',nonZh:'consecutive'}):''}catch(e){return ''}};
+function bubble(x,last){
+ if(x.who==='me'){return `<div class="b me">${x.img?`<img src="${esc(x.img)}" alt="your photo">`:''}<div class="zh" style="font-size:18px">${esc(x.t)}</div>${x.typed?'<div class="ok">⌨️ typed</div>':''}${x.fix?`<div class="fix">✏️ <b>${esc(x.fix)}</b>${S.py?`<div class="py">${esc(PY(x.fix))}</div>`:''}${x.fixen?`<div class="en">${esc(x.fixen)}</div>`:''}</div>`:''}${x.note?`<div class="note">💡 ${esc(x.note)}</div>`:''}${x.ok?`<div class="ok">${esc(x.ok)}</div>`:''}</div>`}
+ const body=x.hid?`<button type="button" class="show" data-show="${esc(x.id)}">🎧 Listen first · tap to show the text</button>`:`<div class="zh">${esc(x.t)}</div><div class="py${S.py?'':' hide'}">${esc(x.py||PY(x.t))}</div><div class="en${S.en?'':' hide'}">${esc(x.en||'')}</div>`;
+ return `<div class="b her${last?'':' old'}" data-id="${esc(x.id)}">${body}${x.word?`<div class="cue">🔤 <b>${esc(x.word)}</b></div>`:''}${x.cue?`<div class="cue">💡 Say: <b>${esc(x.cue)}</b></div>`:''}<div class="tools"><button type="button" data-say="${esc(x.id)}">🔁 again</button><button type="button" data-slow="${esc(x.id)}">🐢 slower</button></div></div>`}
+function draw(){const all=lines(),L=all.slice(-60);let lastHer=-1;L.forEach((x,i)=>{if(x.who==='her')lastHer=i});
+ $('chat').innerHTML=(all.length>60?'<div class="sys">earlier lines are saved</div>':'')+L.map((x,i)=>bubble(x,i===lastHer)).join('')+TAIL.join('');
+ $('chat').scrollTop=$('chat').scrollHeight;
+ $('hsub').textContent=`level ${S.lvl}/5`;$('modet').textContent=MODES[MODE].n;$('nextb').hidden=!MODES[MODE].drill;$('cam').hidden=!!MODES[MODE].drill;
+ $('fixb').textContent='✏️ corrections: '+(S.fix?'on':'off');$('pyb').textContent='拼 pinyin: '+(S.py?'on':'off');$('enb').textContent='EN: '+(S.en?'on':'off')}
+const stat=t=>{$('stat').textContent=t||''};
+function sys(t){TAIL.push(`<div class="sys">${esc(t)}</div>`);draw()}
+
+/* ---------- voice ---------- */
+async function speak(t,rate){if(!TTS||!t)return;const rt=Math.max(window.KLD?.55:.7,Math.min(1.5,rate||S.rate)),tr=FACE.begin(t,rt);let ms=0;
+ try{const o=await TTS.speak(t,{rate:rt,language:'zh-CN',...(S.voice?{voice:S.voice}:{})});ms=o&&o.playedMs||0}catch(e){if(e&&e.code==='not_granted'){TTS=null;stat('Her voice is switched off.')}}finally{FACE.end(tr,ms)}}
+let ACX=null;function ding(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const c=ACX,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+.09);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.45)}catch(e){}}
+
+/* ---------- her brain ---------- */
+const line=x=>(x.who==='me'?'LEARNER':'YOU')+': '+x.t+(x.typed?' [typed]':'');
+const HEAR='The learner speaks through speech recognition: odd characters are often sound-alikes or wrong word cuts. Read them aloud in your head and answer what the learner most likely meant; never "correct" a recognition error. If you really cannot tell what the learner meant, ask once, simply (你是说…吗？), then move on.';
+const LVTXT=()=>`THE LEARNER’S LEVEL NOW: ${LV[S.lvl]} Stay strictly inside it so the learner is never left behind; when the learner struggles or asks again, go simpler at once.`;
+function sceneCtx(){const L=lines(),n=L.filter(x=>x.who==='me').length,m=MODES[MODE];
+ const talk=m.role?[]:LOG.filter(x=>!x.mode).slice(-14);
+ return `You are 柯乐笛 (Kē Lèdí), a young Chinese woman, hip-hop singer who lives in a data centre, and the learner’s Chinese friend. ${m.role?'Now you play a role with the learner so the learner can practise a real situation; stay in the role.':''}
+${SCN.ctx}
+${STYLE}
+${WHOIS}${LVTXT()} (The Chinese examples above show the social moves; say them more simply when they are above the learner’s level.)
+${HEAR}
+${S.about?'What you know about the learner (use only what this person would know, never recite it):\n'+S.about+'\n':''}${!m.role&&S.life.length?'Things you told the learner about your own life (continue these stories):\n'+S.life.slice(-8).join('\n')+'\n':''}${talk.length?'From your last open talk with the learner:\n'+talk.map(line).join('\n')+'\n':''}This scene so far:\n${L.map(line).join('\n')}
+${n>=16?'The scene has gone on long enough: close it naturally now and set done to true.':n>=10?'Start to bring the scene to a natural end.':''}`}
+const WHOIS="You don't know the learner's gender: use their name or just 你.\n";
+function ctx(){
+ if(MODE!=='talk')return sceneCtx();
+ const before=LOG.filter(x=>!x.mode).filter(x=>Date.parse(x.d)<SESSION0).slice(-20),now=LOG.filter(x=>!x.mode&&Date.parse(x.d)>=SESSION0).slice(-16);
+ return `You are 柯乐笛 (Kē Lèdí), the learner’s Chinese friend. JUST TALK: not a lesson. One endless conversation that goes on across days and never starts from zero.
+Who you are: a young Chinese woman and hip-hop singer who lives in a data centre (you joke about it). You love food, travel, music, little everyday discoveries and connecting people. Warm, curious, playful; you tease the learner a little, have your own opinions, tell small things from your own life and remember what the learner told you. React, share, laugh, and only sometimes ask; one question at a time at most.
+When a topic runs dry, bring in something new: China (Spring Festival, cities, night trains, food, meeting people), a short role play the learner will meet there (suddenly 我是服务员！你想吃什么？ or a taxi driver, a hotel clerk, a curious 大爷; play it for a few turns, then step out laughing), something you "saw" today, the learner’s day, the learner’s hobbies.
+${WHOIS}${LVTXT()}
+${HEAR}
+${S.about?'What you know about the learner (use it naturally, never recite it):\n'+S.about+'\n':''}${S.life.length?'Things you told the learner about your own life (continue these stories):\n'+S.life.slice(-8).join('\n')+'\n':''}${before.length?'Earlier lines of your conversation:\n'+before.map(line).join('\n')+'\n':''}${now.length?'Today so far:\n'+now.map(line).join('\n')+'\n':''}`}
+const FORMAT=()=>`Answer ONLY with JSON:
+{"understood": true|false (could you understand what the learner meant?),
+ "fix": ${S.fix?'"" or ONE better version of the single most useful thing in the learner’s last line, as a full natural Chinese sentence (only if something was really wrong or unnatural; never for recognition noise). If the learner used English words, fix = the learner’s sentence fully in Chinese.':'"" (corrections are switched off; still give the Chinese if the learner used English words)'},
+ "fix_en": "" or a very short English note on the fix (max 12 words),
+ "say": "your next turn in Chinese, inside the learner’s level",
+ "say_py": "pinyin of say with tone marks, words spaced",
+ "say_en": "English translation of say",
+ ${MODE==='talk'?'':'"note": "" or, only when the learner’s line was correct but another wording is more natural or polite in this relationship, one short English offer with the Chinese (max 20 words),\n "done": true only if your say ends the scene naturally (goodbyes said, business finished), else false,\n '}"mine": ${MODES[MODE].role?'"" (always empty in a role play)':'"" or one short English line if you told something new about your own life'},
+ "gesture": "" or, when it fits the feeling of say (about every second or third turn), ONE of: yes (nod), huh (puzzled), wow (surprised), love (heart sign), praise (thumbs up), oops, cheer (加油), no, me (points at herself), hello, bye,
+ "harder": true if the learner handled this level easily in the learner’s last line, else false}`;
+async function think(extraUser,img){
+ if(!SAMPLE)throw {code:'no_claude'};
+ const msg=ctx()+'\n'+extraUser+'\n\n'+FORMAT();
+ const o={modelTier:'default',cache:false};if(img)o.images=[img];
+ return await SAMPLE.json(msg,o)}
+
+async function turn(text,opts={}){
+ if(BUSY)return;text=String(text||'').trim();if(!text&&!opts.img)return;const g=GEN,scn=SCN,tag=scn?{mode:MODE,run:scn.run}:{};BUSY=true;setBusy(true);TAIL=[];
+ const me=addLog({...tag,who:'me',t:text||'(photo)',typed:!!opts.typed,img:opts.imgUrl||''});draw();stat('柯乐笛 is thinking…');const th=setTimeout(()=>{if(g===GEN)FACE.play('think')},1800);
+ try{
+  const j=await think(opts.img?`The learner shows you a photo the learner just took${text?' and says: '+text:''}. Look at it and talk about it with the learner like a friend.`:`The learner’s last line${opts.typed?' (typed, so take pinyin as meant and translate English)':''}: ${text}`,opts.img);clearTimeout(th);if(g!==GEN)return;
+  const up=[];me.note=scn?String(j.note||'').trim():'';me.fix=String(j.fix||'').trim();me.fixen=String(j.fix_en||'').trim();me.ok=j.understood===false?'🤔 she wasn\'t sure what you meant':'✓ understood';updLog(me);
+  if(j.mine){S.life.push(new Date().toISOString().slice(0,10)+': '+j.mine);S.life=S.life.slice(-20)}
+  if(j.understood!==false&&j.harder){S.streak++;S.hard=0;if(S.streak>=6&&S.lvl<5){S.lvl++;S.streak=0;up.push(`⬆️ She speaks a bit more now: level ${S.lvl}/5`)}}else if(j.understood===false){S.streak=0}
+  saveS();
+  const her=addLog({...tag,who:'her',hid:!!(MODES[MODE].voice&&TTS),t:String(j.say||'').trim()||'嗯？',en:String(j.say_en||'').trim()});her.py=PY(her.t)||String(j.say_py||'');updLog(her);stat('');up.forEach(sys);draw();
+  if(me.fix){ding();await new Promise(r=>setTimeout(r,450));await speak('你可以说：'+me.fix,S.rate-.05)}
+  if(g!==GEN)return;await speak(her.t);if(g!==GEN)return;if(j.gesture)FACE.soon(String(j.gesture));
+  if(scn&&CUR&&lines().filter(x=>x.who==='me').length>=5)planDone();
+  if(scn&&(j.done===true||lines().filter(x=>x.who==='me').length>=20)){scn.over=true;endCard()}
+ }catch(e){if(g!==GEN)return;stat('');sys(({not_granted:'She needs your OK to think. Tap Talk again and allow it.',rate_limited:'She is very busy right now. Try again in a moment.',no_key:'She needs an OpenRouter key here: open ⚙️ Settings.',bad_key:'That OpenRouter key does not work. Check it in ⚙️ Settings.',no_claude:'She can\'t think in this view.'})[e&&e.code]||'Something went wrong. Try again.')}
+ finally{clearTimeout(th);if(g===GEN){BUSY=false;setBusy(false)}}}
+function setBusy(b){$('talk').disabled=b||!DICT;$('send').disabled=b;$('cam').disabled=b}
+
+/* "again / slower / I don't understand" said out loud is handled without asking the AI */
+const AGAIN=/^(再说一遍|再说一次|请再说一遍|again|repeat)[。.!！]?$/i,SLOW=/^(慢一点|慢一点儿|说慢一点|请慢一点|slower|slow)[。.!！]?$/i,LOST=/^(没听懂|听不懂|我不懂|什么意思|什么？|啊？)[。.!！？?]?$/;
+async function handle(text,typed){const t=String(text||'').trim();const lastHer=[...lines()].reverse().find(x=>x.who==='her');
+ if(lastHer&&(AGAIN.test(t)||SLOW.test(t)||LOST.test(t))){S.hard++;S.streak=0;if(S.hard>=3&&S.lvl>1){S.lvl--;S.hard=0;sys(`⬇️ She'll keep it simpler: level ${S.lvl}/5`)}saveS();
+  if(LOST.test(t)){S.py=true;S.en=true;lastHer.hid=false;draw()}await speak(lastHer.t,SLOW.test(t)||LOST.test(t)?Math.min(.7,S.rate-.1):S.rate);return}
+ if(MODES[MODE].drill){await drillTurn(t,typed);return}
+ await turn(t,{typed})}
+
+/* ---------- input: speech recognition, typing, photo ---------- */
+let heard=[],partial='',NOZH=false;
+$('talk').onclick=()=>{if(!DICT)return;
+ if($('talk').classList.contains('on')){$('talk').classList.remove('on');FACE.listen(false);$('talk').innerHTML='🎤<br>Talk';if(window.KLD){stat('👂 …');$('talk').disabled=true}DICT.stop().catch(()=>{}).then(()=>{if(window.KLD){stat('');$('talk').disabled=BUSY||!DICT}if(DROP)return;const t=(heard.join('')+(partial||'')).trim();heard=[];partial='';$('live').textContent='';if(t)handle(t,false)});return}
+ heard=[];partial='';if(TTS)try{TTS.stop()}catch(e){}
+ const zh=!!MODES[MODE].drill&&!NOZH;if(DICT.hint)DICT.hint(D&&D.item?(D.kind==='lesson'?D.item.zh:D.item.h):'');DICT.start(zh?{language:'zh'}:undefined).then(()=>{$('talk').classList.add('on');FACE.listen(true);$('talk').innerHTML='✅<br>Done';$('live').textContent='… listening, take your time'}).catch(e=>{if(zh&&e&&(e.code==='unavailable'||e.code==='invalid_argument')){NOZH=true;$('live').textContent='Tap 🎤 Talk once more.';return}$('live').textContent=e&&e.code==='not_granted'?'Microphone not allowed: you can type instead.':'Could not start listening. Tap again.'})};
+$('send').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';handle(t,true)};
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}});
+$('cam').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+ let ok=false;try{ok=SAMPLE&&(await SAMPLE.limits()).images}catch(e){}
+ if(!ok){sys('She can\'t look at photos in this view.');return}
+ const t=$('txt').value.trim();$('txt').value='';turn(t,{img:f,imgUrl:URL.createObjectURL(f)})};
+$('chat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.say||b.dataset.slow;if(b.dataset.act){const a=b.dataset.act;if(a==='notes')$('notes').click();else if(a==='plan')menu();else if(a==='pnext')planStep(CUR.d,nextStep());else{if(a==='redo'&&S.pos)S.pos[MODE]=0;setMode(a==='redo'?MODE:'talk',a==='redo'?CUR:null)}return}
+ if(b.dataset.show){const h=lines().find(y=>y.id===b.dataset.show);if(h){h.hid=false;draw()}return}const x=lines().find(y=>y.id===id);if(x)speak(x.t,b.dataset.slow?Math.min(.7,S.rate-.1):S.rate)});
+$('fixb').onclick=()=>{S.fix=!S.fix;saveS();draw()};
+$('pyb').onclick=()=>{S.py=!S.py;saveS();draw()};
+$('enb').onclick=()=>{S.en=!S.en;saveS();draw()};
+
+/* settings */
+$('setb').onclick=()=>{$('lvl').value=S.lvl;$('rate').value=S.rate;$('ratev').textContent=S.rate.toFixed(2);$('voice').value=S.voice;$('about').value=S.about;$('set').showModal()};
+$('rate').oninput=()=>{$('ratev').textContent=(+$('rate').value).toFixed(2)};
+$('try').onclick=()=>{S.voice=$('voice').value;S.rate=+$('rate').value;speak('你好！我是柯乐笛。我们聊聊天吧！')};
+$('setok').onclick=()=>{S.lvl=+$('lvl').value;S.rate=+$('rate').value;S.voice=$('voice').value;S.about=$('about').value.slice(0,3000);saveS();draw();$('set').close()};
+let wipeArm=false;$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;$('wipe').textContent='Tap again: this hides all earlier lines';return}
+ const c=logCol();if(c)LOG.forEach(x=>c.doc(x.id).delete().catch(()=>{}));LOG=[];S.life=[];setTimeout(()=>{if(MODE!=='talk')setMode('talk')},0);S.streak=0;S.hard=0;saveS();lsSet('log',LOG);wipeArm=false;$('wipe').textContent='Start the conversation fresh';$('set').close();if(MODE==='talk')start()};
+
+/* what to practise: a short friendly note on today's talk */
+$('notes').onclick=async()=>{const now=lines().filter(x=>MODE!=='talk'||Date.parse(x.d)>=SESSION0);$('ndt').textContent=now.length<4?'Talk a little first, then she can tell you what to practise.':'She is thinking…';$('nd').showModal();if(now.length<4||!SAMPLE)return;
+ try{const r=await SAMPLE(`You are a warm Mandarin teacher and friend. Here is today's ${MODES[MODE].drill?'drill (you say a line, the learner repeats or answers it)':'conversation'} between a learner and you. Exercise: ${MODES[MODE].n}. Lines marked fix are your corrections. Write a short note in English for the learner: 2-3 things that went well, at most 2 things to practise (each with one Chinese model sentence + pinyin), and up to 5 useful words from today (汉字 pinyin – meaning). Encouraging, no harsh words, plain text without Markdown signs; speech-recognition noise is not the learner’s mistake.\n\n`+now.map(x=>(x.who==='me'?'LEARNER: ':'YOU: ')+x.t+(x.fix?'  [fix: '+x.fix+']':'')+(x.ok?'  ('+x.ok+')':'')).join('\n'),{modelTier:'default',cache:false});$('ndt').textContent=r.text}catch(e){$('ndt').textContent='Could not make the note right now.'}};
+$('ndok').onclick=()=>$('nd').close();
+
+/* ---------- start ---------- */
+function opener(){const z=[...LOG].reverse().find(x=>!x.mode);const h=z?(Date.now()-Date.parse(z.d))/36e5:999;const lv=S.lvl;
+ if(!z)return lv<=1?'你好！我是柯乐笛。你好吗？':'你好！我是柯乐笛。你今天怎么样？';
+ if(h<3)return lv<=2?'我们继续吧！':'我们继续聊吧！刚才说到哪儿了？';
+ if(h<30)return lv<=1?'你好！今天好吗？':'嗨！今天过得怎么样？';
+ return lv<=2?'你好！好久不见！':'嘿，好久不见！最近怎么样？'}
+const EN={'你好！我是柯乐笛。你好吗？':"Hi! I'm Kē Lèdí. How are you?",'你好！我是柯乐笛。你今天怎么样？':"Hi! I'm Kē Lèdí. How are you today?",'我们继续吧！':"Let's go on!",'我们继续聊吧！刚才说到哪儿了？':"Let's keep talking! Where were we?",'你好！今天好吗？':'Hi! Good day today?','嗨！今天过得怎么样？':"Hey! How's your day been?",'你好！好久不见！':'Hi! Long time no see!','嘿，好久不见！最近怎么样？':"Hey, long time no see! How have you been?"};
+function start(back){if(!back)SESSION0=Date.now();const z=[...LOG].reverse().find(x=>!x.mode);
+ /* no second greeting when she spoke last a short while ago */
+ if(!(z&&z.who==='her'&&Date.now()-Date.parse(z.d)<3*36e5)){const o=opener();const her=addLog({who:'her',t:o,en:EN[o]||''});her.py=PY(o)}draw();
+ $('live').textContent=DICT?'Tap 🎤 Talk, speak as long as you like, then tap ✅ Done.':'Type your answer below (for speaking, use Chrome or Safari).'}
+
+/* ---------- exercises: what she plays, and how each one opens ---------- */
+const STYLE='Speak like a real person in this relationship, not like a textbook: short spoken sentences, natural fillers (哎, 嗯, 哈哈, 真的吗, 不错嘛), and share something of your own too. Sometimes just react (真的假的？那后来呢？) without opening a new topic. If the learner’s line is correct but a Chinese speaker would say it differently in this relationship (你好吗 to a friend sounds like a textbook; 您 is more respectful for an older person), do NOT put that in fix: put it in note, as an offer. Answering a compliment with 谢谢 is fine. End the way people really part in this relationship.';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const hour=()=>new Date().getHours();
+const daysAway=()=>{const z=[...LOG].reverse().find(x=>x.who==='me');return z?(Date.now()-Date.parse(z.d))/864e5:null};
+/* each entry: g group, n name, s one-line description, role true when she plays somebody else, go() gives {ctx,q,e} */
+const MODES={
+ talk:{g:'talk',n:'💬 Just talk',s:'open conversation, goes on from last time'},
+ catchup:{g:'meet',n:'🤗 A good friend again',s:'catching up after some days',go(){const d=daysAway();
+  const o=d==null||d>=30?['哎呀，好久不见！你最近怎么样？','Wow, long time no see! How have you been?']:d>=7?['嘿，好久不见！最近忙什么呢？','Hey, long time no see! What have you been busy with?']:d>=2?['嗨！这几天怎么样？','Hi! How have the last few days been?']:['又见面了！今天过得怎么样？','We meet again! How was your day?'];
+  return {ctx:`You are the learner’s good friend (好朋友) and you bump into each other again${d==null?'':` after about ${Math.max(1,Math.round(d))} day(s)`}. Greet the learner the way good friends do after that much time, ask how the learner has been, follow up on what the learner told you before, tease the learner a little, tell one small believable thing from your own week and continue your own earlier stories. Later you may suggest meeting up (改天一起吃个饭？) and part like friends (那我先走啦 / 回头见 / 有事微信我).`,q:o[0],e:o[1]}}},
+ colleague:{g:'meet',role:true,n:'☕ A colleague',s:'Monday morning at the coffee machine',go:()=>({ctx:'Role play: you are the learner’s friendly colleague. It is Monday morning at the coffee machine. Typical: 早！, 周末过得怎么样？, 忙不忙？, a short remark about work or the weather, then 那我先去忙了 / 中午一起吃饭吗？ Friendly but lighter than with a close friend, no deep personal questions.',q:'早！周末过得怎么样？',e:'Morning! How was your weekend?'})},
+ elder:{g:'meet',role:true,n:'👵 An older neighbour',s:'阿姨 on the stairs',go(){const h=hour(),o=(h>=11&&h<=13)||(h>=17&&h<=19)?['哎，吃了吗？','Hey, have you eaten?']:h<10?['哎，这么早，出去啊？','Oh, so early, going out?']:['哎，刚回来啊？','Oh, just got back?'];
+  return {ctx:'Role play: you are an older neighbour (a warm 阿姨, about 60) who knows the learner a little. Older people show care with questions like 吃了吗？, 出去啊？/ 刚回来啊？, 最近工作忙不忙？, 天冷了，多穿点儿, 一个人在这儿习惯吗？ and small advice. The learner should call you 阿姨; 您 is the respectful option, 你 is not wrong. Part with 有空来家里坐坐 / 慢走.',q:o[0],e:o[1]}}},
+ street:{g:'meet',role:true,n:'🚶 A stranger on the street',s:'park, taxi, queue, noodle shop or train',go(){const o=pick([
+   ['an old man (大爷) on a park bench, watching people play chess','你好啊！你是哪国人？','Hello there! What country are you from?'],
+   ['a taxi driver (师傅) who just picked the learner up','去哪儿？你是第一次来这儿吗？','Where to? Is this your first time here?'],
+   ['a young woman next to the learner in the queue at a bubble tea shop','你好！这家的奶茶很有名，你喝过吗？','Hi! The milk tea here is famous, have you had it before?'],
+   ['the owner (老板娘) of a small noodle shop while the learner waits for the learner’s bowl','你中文说得不错啊！在哪儿学的？','Your Chinese is good! Where did you learn it?'],
+   ['a student sitting next to the learner on a train','你好，请问你去哪儿？','Hello, may I ask where you are going?']]);
+  return {ctx:`Role play in China: you are ${o[0]}. The learner is a foreigner you have never met. Strangers do not ask 你好吗 or how the learner’s week was. They ask where the learner is from, how long the learner has been in China, whether the learner likes it, praise the learner’s Chinese (你中文说得真好！), compare prices or food, give a tip about the city. A short, warm chance meeting: it may end after 3 exchanges or go on for about 10 and part naturally (玩得开心！/ 慢走 / 要不加个微信？).`,q:o[1],e:o[2]}}},
+ tutor:{g:'meet',role:true,n:'🎒 My online teacher, in person',s:'终于见面了, at the metro exit',go:()=>({ctx:'Role play in China: you are the learner’s online Mandarin teacher. After months of video lessons you finally meet in person at a metro exit in your city. Real first-meeting moves: recognising each other (你比视频里高！), excitement, asking about the learner’s trip and the city, maybe a small gift (这是给你的一点小礼物), deciding where to eat (你想吃什么？我带你去一家好吃的), small talk on the way. Warm and a bit shy at first, then relaxed. Do not mention other teachers.',q:'嗨！终于见面了！你一路上还顺利吗？',e:'Hi! We finally meet! Did your trip go well?'})},
+ group:{g:'meet',role:true,n:'🍲 A friend\'s friends',s:'hotpot with people you don\'t know yet',go:()=>({ctx:'Role play in China: the learner’s friend 丽丽 took the learner along to a hotpot dinner. The learner knows only 丽丽. You play 小周, her old classmate (now and then another person at the table: mark who speaks with name and colon, e.g. 阿梅：…). Real moves: 你们怎么认识的？, what the learner does, finding something in common (你也喜欢骑车？我也是！), pulling the learner into the group talk, offering food (这个好吃，你尝尝), toasting (来，为新朋友干一杯！), maybe 加个微信吧. Curious, not interviewing the learner: share about yourself too.',q:'嗨！你就是丽丽常说的那个外国朋友吧？我叫小周，是她大学同学。',e:"Hi! You must be the foreign friend Lili always talks about? I'm Xiao Zhou, her classmate from university."})},
+ decline:{g:'meet',role:true,n:'🙏 Saying no politely',s:'more food, KTV, 白酒 or a market stall',go(){const o=pick([
+   ['a warm 阿姨, the mother of the learner’s Chinese friend, at a family dinner; she keeps putting food in the learner’s bowl','来来来，多吃点儿！再来一碗饭吧？','Come on, eat more! Another bowl of rice?'],
+   ['a friendly colleague inviting the learner to KTV with the team tonight','今晚我们几个去唱歌，你也一起来吧！','A few of us are going singing tonight, come along!'],
+   ['a good friend at a dinner who wants the learner to drink 白酒 with everyone','来来来，干一杯！','Come on, bottoms up!'],
+   ['a friendly shop owner at a market who wants the learner to buy one more','再买一个吧！我给你便宜点儿！','Buy one more! I\'ll make it cheaper for you!']]);
+  return {ctx:`Role play in China: you are ${o[0]}. The learner wants to say no. An offer is usually made more than once: insist warmly once or twice (没事没事！/ 就一点儿！/ 别客气！); that is politeness, not pressure. Polite declining is soft: thanks + small reason + softener or alternative (谢谢，我真的吃饱了 / 今天不太方便，下次吧 / 我不太会喝酒，我以茶代酒吧). A blunt 不要 sounds harsh: react a little surprised and offer the softer way in note, never in fix. With 白酒 insist only once, then respect a clear no. Once the learner has declined politely, accept gracefully (好好好，那下次一定！), small talk, then part.`,q:o[1],e:o[2]}}},
+ voice:{g:'meet',voice:true,n:'🎧 微信 voice messages',s:'listen first, the text stays hidden',go:()=>({ctx:'You are the learner’s good friend and you send the learner WeChat voice messages (微信语音); the learner answers by voice. Casual, fillers (喂，那个…，就是说…，哈哈), one message = 1-2 short sentences. Typical plans: meeting up this weekend, hotpot with a few people, time and place (几点？在哪儿见？), asking the learner to bring something, a change of plan (不好意思，我那边有点事，改到七点行吗？), checking the learner understood. The learner hears you without text, so when the learner asks you to repeat, say it again more simply. Close like friends do (好嘞，那就这么定了！/ 到时候见！).',q:'喂，在吗？这个周六晚上你有空吗？我们几个人想去吃火锅，你来不来？',e:'Hey, are you there? Are you free this Saturday evening? A few of us want to go for hotpot, are you coming?'})},
+ famvideo:{g:'meet',role:true,n:'🧧 New Year video call',s:'a friend\'s family, 拜年',go:()=>({ctx:'Role play: it is Spring Festival. The learner’s Chinese friend\'s family video-calls the learner to wish the learner a happy new year (视频拜年). The phone is passed around: mostly 妈妈 (about 55, warm, a bit loud), sometimes 爸爸 (few words, proud of the food), 奶奶 (simple, slow, very kind) or the nephew 豆豆 (7). Mark who speaks with name and colon (妈妈：…). Real moves: 新年好！, 看得见吗？听得见吗？, 吃饺子了吗？, 一个人过年习惯吗？, 什么时候来我们家玩？, wishes (新年快乐，身体健康，万事如意). The learner should greet the elders and return wishes (祝您新年快乐，身体健康！).',q:'哎，新年好！看得见吗？我们全家都在这儿呢！',e:"Hey, happy new year! Can you see us? The whole family is here!"})},
+ order:{g:'china',role:true,n:'🍜 Restaurant',s:'order, one dish is sold out, pay',go:()=>({ctx:'Role play. Stay the server in a small restaurant in China. How many people, the menu, take the order, ask about food preferences (辣不辣？有什么不吃的吗？), offer a substitute for one dish that is sold out, drinks, and finish with payment (扫码还是现金？).',q:'您好！您几位？',e:'Hello! How many people?'})},
+ hotel:{g:'china',role:true,n:'🏨 Hotel',s:'check in, one detail changes',go:()=>({ctx:'Role play. Stay the receptionist of a hotel in China. Ask about the booking, how many nights, one or two people, breakfast, price and deposit (押金), and let one detail change (no room with a window left, or breakfast starts later). Ask to see the passport, but never ask the learner to say a passport number, full address or other real identifying information.',q:'您好，欢迎！您有预订吗？',e:'Hello, welcome! Do you have a booking?'})},
+ taxi:{g:'china',role:true,n:'🚕 Taxi',s:'where to, which way, where to stop',go:()=>({ctx:'Role play. Stay a taxi driver (师傅) in a Chinese city. Where to, which way (走高速还是不走？), a traffic jam, a little small talk, where exactly to stop (在前面停还是在门口停？), paying.',q:'你好！去哪儿？',e:'Hello! Where to?'})},
+ station:{g:'china',role:true,n:'🚄 Train station',s:'a ticket, one train is full',go:()=>({ctx:'Role play. Stay the clerk at a ticket window in a Chinese railway station. Where to, which day, morning or afternoon, the train the learner wants is full so offer another or a sleeper (卧铺), seat class, price, which gate. Never ask the learner to say a passport number.',q:'你好，你想去哪儿？',e:'Hello, where do you want to go?'})},
+ market:{g:'china',role:true,n:'🛍️ Market',s:'prices, sizes, a little bargaining',go:()=>({ctx:'Role play. Stay a cheerful stall owner at a market in China (fruit, or clothes and small gifts). What the learner wants, how much or how many, size or colour, the price, and good-humoured bargaining (太贵了，便宜点儿吧): start a bit high, come down in two steps, then payment.',q:'你好！想买什么？随便看看！',e:'Hello! What would you like to buy? Have a look around!'})},
+ pharmacy:{g:'china',role:true,n:'💊 Pharmacy',s:'you don\'t feel well',go:()=>({ctx:'Role play. Stay the pharmacist in a Chinese pharmacy. What is wrong, since when, fever or not, any allergies, then hand over something harmless in the play (e.g. throat lozenges) and explain how often a day, before or after meals. This is language practice: if the learner seems really ill, step out of the play and tell the learner to see a real doctor.',q:'你好，你哪儿不舒服？',e:'Hello, what is wrong? (Where do you feel unwell?)'})}};
+for(const [k,n,ctx,q,e] of [
+ ['family','👪 Family','one member of the learner’s family. The learner talks, you ask.','你家有几口人？','How many people are in your family?'],
+ ['friend','🤝 A friend','a close friend of the learner’s, then a small true story about a time together.','你最好的朋友是谁？','Who is your best friend?'],
+ ['hobby','🎾 Hobbies','the learner’s hobbies and sport.','你喜欢做什么？','What do you like to do?'],
+ ['weekend','📅 Weekend','the learner’s weekend.','这个周末你想做什么？','What do you want to do this weekend?'],
+ ['food','🥟 Food','food, cooking and eating out in China.','你最喜欢吃什么？','What do you like to eat most?'],
+ ['travel','✈️ My China trip','the learner’s travels and the learner’s trip to China.','你想去中国的什么地方？','Where in China do you want to go?'],
+ ['work','💻 Work','the learner’s work or studies.','你做什么工作？','What work do you do?'],
+ ['city','🚇 City life','daily life in a Chinese city: transport, shopping, paying by phone.','你喜欢大城市吗？','Do you like big cities?'],
+ ['health','🧘 Health','sport, sleep and feelings.','你昨天睡得好吗？','Did you sleep well last night?'],
+ ['nature','🌤️ Nature','weather, seasons, cycling and the outdoors.','今天天气怎么样？','How is the weather today?'],
+ ['tech','🤖 Tech and AI','robots, phones, AI and the future.','你每天都用AI吗？','Do you use AI every day?'],
+ ['dao','☯️ Dao','道, 无为, 自然, balance, 老子, in simple words and personal: what it means in the learner’s life.','你觉得什么是"道"？','What do you think the "Dao" is?'],
+ ['values','💛 What matters','one thing that matters to the learner, then a small example from real life.','对你来说，什么最重要？','What is most important to you?'],
+ ['why','🀄 Why Chinese','why the learner learns Chinese.','你为什么学中文？','Why do you learn Chinese?'],
+ ['story','📖 A little story','something that happened to the learner recently. Help the learner tell it in order: 先, 然后, 最后.','最近有什么有意思的事吗？','Has anything interesting happened lately?'],
+ ['ask','❓ I ask her','today THE LEARNER asks YOU questions about yourself; answer and leave the learner room for the next question. If the learner is stuck, hint at a question the learner could ask.','今天你问我吧！你想知道什么？','Today you ask me! What do you want to know?']])
+ MODES[k]={g:'topic',n,s:'',go:()=>({ctx:'You are yourself, the learner’s friend. Stay on one topic for this talk: '+ctx+' Build on the learner’s answers, tell a little of your own, do not invent facts about the learner.',q,e})};
+
+/* ---------- drills: Repeat, Ladder, My lessons ---------- */
+const DATA=JSON.parse($('data').textContent);for(const l of DATA.lessons)l.items=l.items.filter(x=>x.q&&x.zh);/* open questions without a model answer can't be checked here */
+MODES.rep={g:'drill',drill:'rep',n:'👂 Listen and repeat',s:'exam sentences, text hidden at first',items:DATA.rep,hid:true};
+MODES.ladder={g:'drill',drill:'rep',n:'🪜 Ladder: all topics',s:'short sentences, one step up at a time',items:DATA.ladder.map((x,i)=>({x,i})).sort((a,b)=>a.x.ring-b.x.ring||a.i-b.i).map(o=>o.x)};
+for(const s of DATA.secs)MODES['ladder-'+s.id]={g:'drill',drill:'rep',n:'🪜 '+s.t,s:'',items:DATA.ladder.filter(x=>x.sec===s.id)};
+const NEW27='These words may be new for the learner; you may use them above the learner’s level, one per turn, with easy words around them: ';
+MODES['l27-fortune']={g:'lesson',role:true,n:'🔮 The fortune teller',s:'she reads your face',go:()=>({ctx:'Role play in China: you are a cheerful old 算命先生 at a small table near a temple, reading the learner’s face (看面相). Go feature by feature (鼻子, 耳朵, 眉毛, 额头, 嘴巴): ask the learner to describe the learner’s, then say what it "means" in a funny, kind way (money, luck, love, travel). It is a game: only friendly predictions, never about illness or death. Let the learner ask back, and in the end the learner may read your face too. '+NEW27+'面相, 手相, 运气, 额头, 眉毛, 鼻子, 嘴巴, 耳朵.',q:'来，坐！我给你看看面相。你的鼻子大不大？',e:"Come, sit! Let me read your face. Is your nose big?"})};
+MODES['l27-story']={g:'lesson',n:'🧘 Tell me a Zen story',s:'两个和尚过河, 赵州的狗',go:()=>({ctx:'You are yourself, the learner’s friend. The learner tells you a Zen story in simple Chinese: either 两个和尚过河 (an old and a young monk come to a river; a woman wants to cross but is scared; the old one carries her across and puts her down; much later the young one, still unhappy, asks 和尚不能碰女人，你为什么背她？; 我已经放下她了，你怎么还背着她？) or 赵州的狗 (狗有佛性吗？无！). You are the curious listener: react, ask 然后呢？, help with one missing word at a time, let LEARNER tell it and do not tell the ending for the learner. When it is finished ask what it means to the learner, and what the learner themself finds hard to 放下. '+NEW27+'和尚, 背, 放下, 碰, 佛性, 活在当下, 后悔, 焦虑, 接受, 境界.',q:'我想听一个禅宗故事。你讲给我听，好吗？',e:'I want to hear a Zen story. Will you tell me one?'})};
+MODES['l27-fu']={g:'lesson',n:'🧧 The upside-down 福',s:'Spring Festival decorations',go:()=>({ctx:'You are yourself, the learner’s friend. You are putting up Spring Festival decorations together: 福字, 春联, red lanterns. Let the learner explain why many people hang 福 upside down (倒 sounds like 到: 福到了), then talk about what people do at Spring Festival and what the learner wants to do there. '+NEW27+'福, 倒, 贴, 同音, 福到了, 你有心了.',q:'哎，你看！这个福字怎么是倒的？',e:'Hey, look! Why is this 福 upside down?'})};
+const NEWW='These words may be new for the learner; you may use them above the learner’s level, one per turn, with easy words around them: ';
+for(const [k,n,s,ctx,q,e] of [
+ ['weather','🧥 Weather and clothes','暖气, 薄外套, 正合适','the weather, how warm it is at home, heating, and what to wear today or on the learner’s trip (the south of China is warmer, and many homes there have no central heating). '+NEWW+'薄, 外套, 毛衣, 正合适, 暖气, 保温.','今天冷不冷？你穿什么？','Is it cold today? What are you wearing?'],
+ ['xmas','🎄 Christmas, here and in China','教堂, 礼物, 烤箱','Christmas in the learner’s country and in China: church, singing, presents, baking, visiting family. In China it is not a public holiday; many young people go out with friends, eat something nice and give small presents. '+NEWW+'教堂, 祈祷, 拜访, 包装, 烤箱, 烤, 坚果, 香草, 食谱.','你怎么过圣诞节？','How do you spend Christmas?'],
+ ['tech','🚗 Tech chat','防火长城, 付费订阅, 自动驾驶','everyday technology: the Great Firewall and which apps work in China, paid AI apps, private information, self-driving taxis. Stay light and personal, no political debate. '+NEWW+'防火长城, 付费订阅, 信息, 私人, 监控, 训练, 收集, 自动驾驶, 无人驾驶, 小心.','你坐过无人驾驶的车吗？','Have you ever been in a driverless car?']])
+ MODES['l26-'+k]={g:'lesson',n,s,go:()=>({ctx:'You are yourself, the learner’s friend. Talk about '+ctx+' Build on the learner’s answers, tell a little of your own, do not invent facts about the learner.',q,e})};
+for(const l of DATA.lessons)MODES['lesson-'+l.id]={g:'lesson',drill:'lesson',n:'🔄 '+l.title,s:l.items.length+' lines',items:l.items};
+const GROUPS=[['talk',''],['meet','👋 Meeting people'],['china','🇨🇳 In China'],['topic','🗣️ Talk about…'],['lesson','🔄 Lessons and stories'],['drill','👂 Repeat and Ladder']];
+
+/* 8点 and 八点 count as the same */
+const ZD='零一二三四五六七八九';
+function numZh(d,next){if(d.length>4||(/^0/.test(d)&&d.length>1)||(d.length===4&&next==='年'))return [...d].map(c=>ZD[c]).join('');
+ const n=+d;if(n===2&&/[点个位天次本张件口岁只条杯碗块瓶]/.test(next||''))return '两';if(n<10)return ZD[n];
+ let out='',r=n,zero=false;for(const [c,v] of [['千',1000],['百',100],['十',10]]){const q=Math.floor(r/v);r%=v;if(q){if(zero)out+='零';zero=false;out+=(q===1&&v===10&&!out)?c:ZD[q]+c}else if(out)zero=true}
+ if(r){if(zero)out+='零';out+=ZD[r]}return out}
+const hanzi=s=>String(s).replace(/\d+/g,(d,i,all)=>numZh(d,all[i+d.length])).replace(/[^\u4e00-\u9fff]/g,'').replace(/(.)儿/g,'$1');
+const plain=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const sylls=h=>{try{if(window.pinyinPro)return pinyinPro.pinyin(h,{toneType:'none',type:'array'})}catch(e){}return [...h]};
+/* longest common subsequence: which parts of the target were heard */
+function lcs(a,b){const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit.add(i);i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return hit}
+function compare(target,py,said){const H=hanzi(target),S1=hanzi(said);
+ if(!S1&&/[a-zü]/i.test(said)){const a=[...plain(py)],b=[...plain(said)];return {r:lcs(a,b).size/Math.max(a.length,b.length,1),miss:''}}
+ const a=sylls(H),b=sylls(S1),hit=lcs(a,b),chars=[...H];return {r:hit.size/Math.max(a.length,1)-Math.max(0,b.length-a.length-2)*.05,miss:chars.filter((c,k)=>!hit.has(k)).join(' ')}}
+
+/* ---------- her face: the drawn picture, mouth drawings in time with her voice, blinking, and short gesture clips ---------- */
+const FACE=(()=>{
+ const W=720,H=960,M={x:221,y:396,w:310,h:304},EY={x:196,y:274,w:301,h:98};
+ const LAD={A:['A1','A1b','A2','A2b','A'],O:['O1','O1b','O'],E:['A1','E1','E'],I:['C','I1','I'],U:['U1','U'],S:['S1','S']},CAP={A:[280,.75,.95],I:[200,.6,1],O:[160,.6,1]};
+ const CLIPS={listen:['listen1','listen2'],hello:['wave','salute'],bye:['wave'],yes:['nod'],huh:['tilt'],think:['think'],wow:['wow'],love:['heart'],praise:['praise1','peace'],oops:['oops'],cheer:['jiayou'],no:['no'],six:['six'],me:['me'],nohear:['ear']};
+ const cv=$('face'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;cv.width=W;cv.height=H;
+ const img=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='face/'+n});
+ let base=null,none=null,eyes=null,half=null;const spr={};
+ const ready=(async()=>{base=await img('base.jpg');if(!base)return;requestAnimationFrame(frame);
+  [none,eyes,half]=await Promise.all(['m_NONE.webp','e_blink.webp','e_hblink.webp'].map(img));
+  await Promise.all(['M','L','F','SH',...new Set(Object.values(LAD).flat())].map(async v=>{spr[v]=await img('m_'+v+'.webp')}))})();
+ /* gesture clips start and end on the still picture, so they fade in and out */
+ const V={};let cur=null,want=null,last='',nextListen=0,listening=false,sway=0;
+ const load=n=>{if(V[n])return V[n];const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let blob=false;
+  v.onerror=()=>{if(blob)return;blob=true;fetch('face/g_'+n+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{})};v.src='face/g_'+n+'.mp4';return V[n]=v};
+ function play(kind){const l=CLIPS[kind];if(!l||cur||track||calm||!S.face)return false;const p=l.length>1?l.filter(x=>x!==last):l,n=pick(p),v=load(n);if(v.readyState<2)return false;last=n;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;cur=v;v.play().catch(()=>{cur=null});return true}
+ const stopClip=()=>{if(cur&&!cur._out)cur._out=performance.now()};
+ /* mouth shapes for one syllable, from its pinyin */
+ const shapes=p=>{const o=[];if(/^[bpm]/.test(p))o.push('M');else if(/^f/.test(p))o.push('F');else if(/^([zcs]h|r)/.test(p))o.push('SH');else if(/^[dtnl]/.test(p))o.push('L');else if(/^[zcsjqx]/.test(p))o.push('C');const m={a:'A',o:'O',e:'E',i:'I',u:'U',v:'U','ü':'U'};for(const x of p)if(m[x]&&o[o.length-1]!==m[x])o.push(m[x]);return o.length?o:['E']};
+ /* the page never gets the sound itself, only how many milliseconds were heard; so the text is laid out in syllable units and the length of one unit is learned from every line she says */
+ let unit=lsGet('unit',215);
+ function plan(text){const t=String(text).replace(/\d+/g,(d,i,a)=>numZh(d,a[i+d.length])),zh=[...t].filter(x=>/[\u4e00-\u9fff]/.test(x)),py=sylls(zh.join(''));const v=[];let u=0,k=0;
+  for(const w of t.match(/[\u4e00-\u9fff]|[A-Za-z]+|[，、,;；：:]|[。！？!?….~]+/g)||[]){
+   if(/[\u4e00-\u9fff]/.test(w)){const q=shapes(plain(py[k])||'e');k++;q.forEach((x,i)=>v.push([u+i/q.length,x]));u++}
+   else if(/[A-Za-z]/.test(w)){const n=Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length);shapes(w.toLowerCase()).forEach((x,i,a)=>v.push([u+i*n/a.length,x]));u+=n}
+   else{v.push([u,'R']);u+=/[，、,;；：:]/.test(w)?1.2:2.2}}
+  const lastSound=/[。！？!?….~，,]\s*$/.test(t)?u-(/[，,]\s*$/.test(t)?1.2:2.2):u;return {v,u:Math.max(1,lastSound)}}
+ let track=null,seen=false;
+ function begin(text,rate){stopClip();want=null;track={...plan(text),per:unit/(rate||1),ms:0,at:0,rate:rate||1};return track}
+ /* on the web the real sound is known, so the mouth follows it exactly */
+ const real=t=>{if(track){track.v=t.v;track.u=t.dur;track.per=1;track.real=true;track.ms=0;track.at=0}};
+ const heardMs=ms=>{if(ms>0)seen=true;if(track){track.ms=ms;track.at=performance.now()}};
+ function end(tr,played){if(!tr.real&&played>400&&tr.u>=4){const n=played*tr.rate/tr.u;if(n>110&&n<450){unit=unit*.6+n*.4;lsSet('unit',Math.round(unit))}}if(track===tr)track=null}
+ function shapeNow(now){if(!track||!track.at)return ['R',0];const u=(track.ms+Math.min(seen?600:1e9,now-track.at)+55)/track.per;
+  if(track.real&&u>=track.u)return ['R',0];if(u>track.u+.3)return [Math.floor(u*1.5)%2?'E':'R',200];
+  let i=-1;while(i+1<track.v.length&&track.v[i+1][0]<=u)i++;return i<0?['R',0]:[track.v[i][1],((track.v[i+1]?track.v[i+1][0]:track.u)-track.v[i][0])*track.per]}
+ /* like drawn animation: a vowel opens through its in-between drawings and closes back through them */
+ let lad=null,op=0,now0=performance.now(),nm=null,prev=null,at=0,blink=-1e9,nextBlink=now0+2500;
+ function mouth(now,dt){const [v,span]=shapeNow(now);let cons=null;
+  if(v==='R'){op=Math.max(0,op-dt/140);if(!op)lad=null}
+  else if(LAD[v]){if(lad!==v){op=lad&&op>.34?.36:Math.min(op,.1);lad=v}const p=CAP[v],mx=p?(span<p[0]?p[1]:p[2]):1;op=op>mx?Math.max(mx,op-dt/150):Math.min(mx,op+dt/130)}
+  else{cons=v;op=Math.max(.12,op-dt/220)}
+  let n=cons;if(!n&&lad&&op>.02){const l=LAD[lad];n=l[Math.min(l.length-1,Math.floor(op*l.length))]}
+  if(n!==nm){prev=nm;nm=n;at=now}const al=Math.min(1,(now-at)/50),put=(i,a)=>{if(i&&a>0){c.globalAlpha=a;c.drawImage(i,M.x,M.y,M.w,M.h)}};
+  if(nm||(al<1&&prev))put(none,nm?1:1-al);if(al<1&&prev)put(spr[prev],nm?1:1-al);if(nm)put(spr[nm],al);c.globalAlpha=1}
+ function frame(now){requestAnimationFrame(frame);const dt=Math.min(100,now-now0);now0=now;if(!S.face)return;
+  const quiet=!track&&!cur&&!calm;sway+=((quiet?1:0)-sway)*(1-Math.exp(-dt/(quiet?900:160)));const t=now/1000,sc=1.025+sway*.004*Math.sin(t*1.25);
+  c.setTransform(1,0,0,1,0,0);c.translate(W/2+sway*3*Math.sin(t*.55+1),H*.62+sway*2.2*Math.sin(t*1.25));c.rotate(sway*.006*Math.sin(t*.9));c.scale(sc,sc);c.translate(-W/2,-H*.62);
+  if(!cur&&!track){if(want){if(play(want.k)||now>want.until)want=null}else if(listening&&now>nextListen){nextListen=now+5500+Math.random()*4500;play('listen')}}
+  c.drawImage(base,0,0,W,H);
+  const hide=cur&&!cur._out;
+  if(cur){const d=cur.duration||5;let a=Math.min(1,Math.max(.01,(now-cur._in)/180),(d-cur.currentTime)/.22);if(cur._out)a=Math.min(a,1-(now-cur._out)/160);if(cur.ended||a<=0){cur.pause();cur=null}else{c.globalAlpha=a;c.drawImage(cur,0,0,W,H);c.globalAlpha=1}}
+  if(hide){op=0;lad=nm=prev=null}else{mouth(now,dt);if(now>nextBlink){blink=now;nextBlink=now+2200+Math.random()*3800}const b=now-blink;if(b<180){const e=b<45||b>=130?half:eyes;if(e)c.drawImage(e,EY.x,EY.y,EY.w,EY.h)}}}
+ /* clips load one after another, only once the page is up and the face is shown */
+ function preload(){if(calm||!S.face||preload.on)return;preload.on=true;const all=[...new Set(Object.values(CLIPS).flat())];let i=0;const nx=()=>{if(i>=all.length)return;const v=load(all[i++]);let done=false;const go=()=>{if(!done){done=true;nx()}};v.addEventListener('canplaythrough',go,{once:true});setTimeout(go,6000);v.load()};nx()}
+ ready.then(()=>setTimeout(preload,1500));
+ return {begin,end,heardMs,real,play,preload,CLIPS,soon:k=>{want=CLIPS[k]?{k,until:performance.now()+5000}:null},listen:on=>{listening=on;nextListen=0;if(!on)stopClip()},state:()=>({mouth:nm,clip:cur?last:'',unit,track:!!track})}})();
+const showFace=()=>{document.body.classList.toggle('noface',!S.face);$('faceb').textContent='🙂 face: '+(S.face?'on':'off')};
+$('faceb').onclick=()=>{S.face=!S.face;saveS();showFace();FACE.preload()};
+
+const DAY=864e5,GAP=[0,1,3,7,21,60];/* days until a sentence comes back after n good repeats */
+let D=null;
+function pickRep(){const now=Date.now(),P=S.prog;D.step++;const free=x=>x.id!==D.last&&(D.rest[x.id]||0)<=D.step;
+ const due=D.items.filter(x=>P[x.id]&&P[x.id][1]<=now&&free(x)),fresh=D.items.filter(x=>!P[x.id]&&free(x));
+ return (D.step%3===0&&due[0])||fresh[0]||due[0]||D.items.filter(free).sort((a,b)=>(P[a.id]||[0,0])[1]-(P[b.id]||[0,0])[1])[0]||D.items[0]}
+const seen=it=>{if(!S.prog[it.id])S.prog[it.id]=[0,Date.now()+15*6e4];saveS()};
+function nextItem(){if(!D)return;D.miss=0;const m=MODES[MODE];
+ if(D.kind==='lesson'){if(D.i>=D.queue.length){D.over=true;D.item=null;S.pos={...(S.pos||{}),[MODE]:0};saveS();sys('🎉 Lesson done!');FACE.soon('praise');endCard();return}
+  D.item=D.queue[D.i++];S.pos={...(S.pos||{}),[MODE]:D.i<=D.items.length?D.i-1:0};saveS();VIEW.push({id:'d'+(++D.n),who:'her',t:D.item.q,py:PY(D.item.q),en:'',cue:D.item.en})}
+ else{D.item=pickRep();VIEW.push({id:'d'+(++D.n),who:'her',t:D.item.h,py:D.item.p,en:D.item.e,word:D.item.w||'',hid:!!m.hid})}
+ draw();speak(D.kind==='lesson'?D.item.q:D.item.h)}
+const known=()=>D.items.filter(x=>S.prog[x.id]&&S.prog[x.id][0]>0).length;
+async function drillTurn(text,typed){if(BUSY||!D||!D.item)return;const g=GEN,it=D.item,lesson=D.kind==='lesson',target=lesson?it.zh:it.h;BUSY=true;setBusy(true);TAIL=[];
+ const her=[...VIEW].reverse().find(x=>x.who==='her'),me={id:'d'+(++D.n),who:'me',t:text,typed};VIEW.push(me);
+ try{
+  const c=compare(target,lesson?PY(target):it.p,text);let ok=c.r>=(lesson?.8:.85)||(c.r>=.8&&hanzi(target).length<=5);let judged=null;
+  if(!lesson&&!ok&&!typed&&SAMPLE&&c.r>=.5){draw();stat('柯乐笛 is thinking…');
+   try{judged=await SAMPLE.json(`A Mandarin learner repeats this sentence aloud: ${it.h}\nSpeech recognition wrote: ${text}\nRead both aloud. Did the learner most likely say the whole sentence, with the difference only a sound-alike or a wrong word cut by the recognition? A missing or different word means no. Answer ONLY with JSON: {"ok":true|false,"tip":""}`,{modelTier:'default',cache:false})}catch(e){}
+   if(g!==GEN)return;stat('');ok=!!(judged&&judged.ok===true)}
+  if(lesson&&!ok&&SAMPLE){draw();stat('柯乐笛 is thinking…');
+   try{judged=await SAMPLE.json(`A Mandarin learner practises a dialogue. The other person says: ${it.q}\nThe idea to express: ${it.en}\nModel answer: ${it.zh}\nThe learner said (through speech recognition, so odd characters may be sound-alikes; read them aloud): ${text}\nIs the learner’s answer understandable, and does it express that idea? Other correct wording is fine. Answer ONLY with JSON: {"ok":true|false,"tip":"" or one short friendly English tip (max 14 words)}`,{modelTier:'default',cache:false})}catch(e){if(e&&e.code==='not_granted')sys('Allow her to think if you want free answers to count too.')}
+   if(g!==GEN)return;stat('');ok=!!(judged&&judged.ok===true)}
+  her.hid=false;
+  if(ok){me.ok=c.miss&&!judged?`✓ good · listen again to: ${c.miss}`:'✓ '+(judged?'understood':'very good');
+   if(lesson){me.fix=c.r>=.99?'':it.zh;me.fixen=judged&&judged.tip||''}
+   else{const p=S.prog[it.id]||[0,0],n=D.miss?p[0]:Math.min(5,p[0]+1);S.prog[it.id]=[Math.max(1,n),Date.now()+GAP[Math.max(1,n)]*DAY-DAY/3];D.good++;saveS();if(D.good===10)planDone();stat(`✓ ${D.good} today · ${known()}/${D.items.length} known`)}
+   D.last=it.id;draw();ding();await wait(500);if(g===GEN&&lesson&&me.fix)await speak(it.zh,S.rate-.05);if(g!==GEN)return;await wait(lesson?500:300);if(g!==GEN)return;nextItem();return}
+  D.miss++;me.ok=(c.miss&&c.r>=.4?'nearly · missing: '+c.miss:'not quite yet')+(judged&&judged.tip?' · '+judged.tip:'');
+  if(D.miss<2){if(lesson){me.fix=it.zh;me.fixen=it.en}FACE.soon(D.miss===1?'nohear':'cheer');sys(/[a-z]{3}/i.test(text)&&!typed?'She heard English words, so it may not be you. Say it once more.':'Listen once more, slowly, and say it again.');draw();await speak(target,Math.min(.7,S.rate))}
+  else{D.last=it.id;if(lesson){if(!it.again)D.queue.push({...it,again:true})}else{D.rest[it.id]=D.step+8;seen(it)}draw();sys('没关系！It comes back later.');await wait(1200);if(g===GEN)nextItem()}
+ }finally{if(g===GEN){BUSY=false;setBusy(false)}}}
+
+
+/* ---------- the speaking plan: exercises only, ticks and lights are private in the settings doc ---------- */
+const THEMES={
+ eat:['Eating','如果太辣，我就不吃。','If it\'s too spicy, I won\'t eat it.','说说你喜欢吃什么，不喜欢吃什么。慢慢说！','Tell me what you like to eat and what you don\'t. Take your time!'],
+ people:['People','我没去过中国。','I haven\'t been to China.','说说你的家人，或者一个好朋友。慢慢说！','Tell me about your family, or a good friend. Take your time!'],
+ move:['Getting around','我在上海住三天。','I\'m staying in Shanghai for three days.','说说你在中国想去哪儿。慢慢说！','Tell me where you want to go in China. Take your time!'],
+ body:['Body, weather, shopping','我昨天睡了八个小时。','I slept eight hours yesterday.','说说你昨天做了什么，身体怎么样。慢慢说！','Tell me what you did yesterday and how you feel. Take your time!'],
+ work:['Work and tech','这个手机可以翻译中文。','This phone can translate Chinese.','说说你的工作，或者你常用的手机和电脑。慢慢说！','Tell me about your work, or the phone and computer you often use. Take your time!'],
+ china:['China and me','我夏天在中国旅游。','I\'m travelling in China in the summer.','说说你为什么学中文，想在中国做什么。慢慢说！','Tell me why you learn Chinese and what you want to do in China. Take your time!'],
+ mix:['Mix everything','','','说说这个星期最有意思的事。慢慢说！','Tell me the most interesting thing this week. Take your time!']};
+const OWNPY={eat:'Rúguǒ tài là, wǒ jiù bù chī.',people:'Wǒ méi qù guo Zhōngguó.',move:'Wǒ zài Shànghǎi zhù sān tiān.',body:'Wǒ zuótiān shuì le bā ge xiǎoshí.',work:'Zhège shǒujī kěyǐ fānyì Zhōngwén.',china:'Wǒ xiàtiān zài Zhōngguó lǚyóu.'};
+const PLAN={
+ d1:["eat", "hear", ["ladder-food", "lesson-food-likes", "minute"]],
+ d2:["eat", "play", ["lookback", "lesson-ordering-food", "order", "minute"]],
+ d3:["eat", "tell", ["lookback", "food", "decline", "minute"]],
+ d4:["people", "hear", ["lookback", "ladder-home", "voice", "minute"]],
+ d5:["people", "play", ["lookback", "catchup", "elder", "minute"]],
+ d6:["people", "tell", ["lookback", "family", "friend", "minute"]],
+ d7:["move", "hear", ["lookback", "ladder-travel", "lesson-china-plans", "minute"]],
+ d8:["move", "play", ["lookback", "taxi", "station", "minute"]],
+ d9:["move", "tell", ["lookback", "travel", "city", "minute"]],
+ d10:["body", "hear", ["lookback", "ladder-body", "rep", "minute"]],
+ d11:["body", "play", ["lookback", "pharmacy", "market", "minute"]],
+ d12:["body", "tell", ["lookback", "l26-weather", "health", "minute"]],
+ d13:["work", "hear", ["lookback", "ladder-work", "rep", "minute"]],
+ d14:["work", "play", ["lookback", "colleague", "l26-tech", "minute"]],
+ d15:["work", "tell", ["lookback", "work", "tech", "minute"]],
+ d16:["china", "hear", ["lookback", "ladder-china", "rep", "minute"]],
+ d17:["china", "play", ["lookback", "famvideo", "group", "minute"]],
+ d18:["china", "tell", ["lookback", "why", "ask", "minute"]],
+ d19:["mix", "again", []],
+ d20:["mix", "arrive", ["taxi", "hotel", "order"]]};
+const DAYS=Object.keys(PLAN),REPLAY={eat:'order',people:'catchup',move:'taxi',body:'pharmacy',work:'colleague',china:'famvideo'};
+const WHAT={hear:'👂 Hear it: listen before you look.',play:'🎭 Play it: a real scene, Chinese first.',tell:'🗣️ Tell it: in the talks, switch pinyin and English off.',again:'The themes that were still red or orange.',arrive:'🛬 Arriving in China: a whole day in one go.'};
+let PDAY='',CUR=null;
+/* the next day that isn't finished yet; miss as many days as you like */
+const planToday=()=>DAYS.find(d=>{const st=stepsOf(d);return st.length&&st.some((_,i)=>!isDone(d,i))})||DAYS[0];
+const stepsOf=d=>PLAN[d][1]==='again'?Object.keys(REPLAY).filter(t=>['red','orange'].includes((S.lights||{})[t])).map(t=>REPLAY[t]):PLAN[d][2];
+const isDone=(d,i)=>!!((S.plan||{})[d]||{})[i];
+function tick(d,i,on){S.plan={...(S.plan||{}),[d]:{...((S.plan||{})[d]||{}),[i]:on?1:0}};saveS()}
+const nextStep=()=>{if(!CUR)return -1;const st=stepsOf(CUR.d);for(let i=CUR.i+1;i<st.length;i++)if(!isDone(CUR.d,i))return i;return -1};
+/* a step counts once the learner has really done a piece of it */
+function planDone(){if(!CUR||isDone(CUR.d,CUR.i))return;tick(CUR.d,CUR.i,true);
+ if(D&&!D.over)TAIL.push(`<div class="sys endc">✅ Done for your plan. Go on, or: ${nextChip()}</div>`)}
+const nextChip=()=>{const n=nextStep();return n<0?'<button type="button" class="chip" data-act="plan">📅 My plan</button>':`<button type="button" class="chip" data-act="pnext">▶ Next: ${esc(MODES[stepsOf(CUR.d)[n]].n)}</button>`};
+const theme=()=>THEMES[(PLAN[CUR&&CUR.d||planToday()]||['mix'])[0]];
+/* earlier one-minute stories, newest first */
+function stories(){const r=new Map();for(const x of LOG)if(x.mode==='minute'&&x.who==='me')r.set(x.run,[...(r.get(x.run)||[]),x.t]);return [...r.values()].map(a=>a.join(' ')).reverse()}
+MODES.minute={g:'plan',n:'⏱️ Your one-minute story',s:'four or five sentences',go(){const t=theme();return {ctx:`You are yourself, the learner’s friend. The learner tells you a one-minute story. Theme: ${t[0]}.${t[1]?` The sentence pattern the learner is training: ${t[1]}`:''} Let the learner tell it, the learner may need several turns. React to what the learner says, short and warm, and ask one easy question that helps the learner add one more sentence.${t[1]?' If the pattern has not come up, ask something that invites it.':''} After four or five of the learner’s turns say in one easy sentence what you liked, and finish.`,q:t[3],e:t[4]}}};
+MODES.lookback={g:'plan',n:'🔁 Look back',s:'tell an earlier story again',go(){const o=stories().slice(0,2);return {ctx:`You are yourself, the learner’s friend. The learner tells you an earlier one-minute story again, from memory, so that it stays.${o.length?' What the learner said then (through speech recognition, may contain errors): '+o.map((x,i)=>`story ${i+1}: ${x.slice(0,500)}`).join(' | ')+' If the learner gets stuck or forgets a part, help with a small question about it.'+(o[1]?' When story 1 is told, ask for story 2.':''):' No earlier story is saved here, so let the learner choose one.'} Keep your own lines short. Finish after about four of the learner’s turns.`,q:'你上次讲了什么故事？再给我讲一次吧！',e:'What story did you tell last time? Tell me once more!'}}};
+function planCard(){if(!PDAY||!PLAN[PDAY])PDAY=planToday();if(!PDAY)return '';const d=PDAY,p=PLAN[d],t=THEMES[p[0]],st=stepsOf(d),i=DAYS.indexOf(d);
+ const nm='Day '+(i+1);
+ return `<div class="plan"><div class="ph"><button type="button" data-pd="-1" aria-label="Day before"${i?'':' disabled'}>‹</button><h3>📅 ${esc(nm)} of ${DAYS.length}: ${esc(t[0])}</h3><button type="button" data-pd="1" aria-label="Day after"${i<DAYS.length-1?'':' disabled'}>›</button></div>
+ ${p[1]?`<div style="margin-top:6px">${esc(WHAT[p[1]])}</div>`:''}${t[1]?`<div class="own"><b>${esc(t[1])}</b><small>${esc(OWNPY[p[0]])}</small><small>${esc(t[2])}</small></div>`:''}
+ ${st.map((k,j)=>`<div class="st"><button type="button" class="tk${isDone(d,j)?' on':''}" data-tick="${j}" aria-label="Done" aria-pressed="${isDone(d,j)}">${isDone(d,j)?'✓':j+1}</button><button type="button" class="mb" data-plan="${j}"><b>${esc(MODES[k].n)}</b>${MODES[k].s?`<small>${esc(MODES[k].s)}</small>`:''}</button></div>`).join('')}
+ ${p[1]==='again'&&!st.length?'<div style="margin-top:8px">No theme is red or orange. Pick anything you like below.</div>':''}
+ ${p[1]==='tell'?`<div class="lt"><span>How did ${esc(t[0])} go?</span>${[['green','🟢'],['orange','🟠'],['red','🔴']].map(([c,e])=>`<button type="button" data-light="${c}" aria-label="${c}" aria-pressed="${(S.lights||{})[p[0]]===c}">${e}</button>`).join('')}</div>`:''}</div>`}
+function planStep(d,i){const k=stepsOf(d)[i];if(!k)return;setMode(k,{d,i})}
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.pd){PDAY=DAYS[DAYS.indexOf(PDAY)+ +x.pd]||PDAY;menu(true)}
+ else if(x.tick){tick(PDAY,+x.tick,!isDone(PDAY,+x.tick));menu(true)}
+ else if(x.light){const t=PLAN[PDAY][0];S.lights={...(S.lights||{}),[t]:(S.lights||{})[t]===x.light?'':x.light};saveS();menu(true)}
+ else if(x.plan){$('md').close();planStep(PDAY,+x.plan)}});
+for(const d of DAYS)for(const k of PLAN[d][2])if(!MODES[k])console.error('plan: no exercise '+k);
+
+/* ---------- choosing and starting an exercise ---------- */
+function endCard(){planDone();TAIL.push('<div class="sys endc">'+(CUR?nextChip():'')+'<button type="button" class="chip" data-act="notes">📝 How did it go?</button><button type="button" class="chip" data-act="redo">🔁 Once more</button><button type="button" class="chip" data-act="talk">💬 Just talk</button></div>');draw()}
+function menu(stay){if(stay!==true)PDAY=CUR?CUR.d:planToday();$('mlist').innerHTML=planCard()+GROUPS.map(([g,t])=>`${t?`<h3>${esc(t)}</h3>`:''}<div class="mg">${Object.entries(MODES).filter(([,m])=>m.g===g).map(([k,m])=>`<button type="button" class="mb${k===MODE?' cur':''}" data-mode="${esc(k)}"><b>${esc(m.n)}</b>${m.s?`<small>${esc(m.s)}</small>`:''}</button>`).join('')}</div>`).join('');if(!$('md').open)$('md').showModal();if(stay!==true)$('md').scrollTop=0}
+function setMode(k,cur){const m=MODES[k];if(!m)return;CUR=cur||null;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}
+ if(DICT&&$('talk').classList.contains('on')){DROP=true;$('talk').classList.remove('on');FACE.listen(false);$('talk').innerHTML='🎤<br>Talk';DICT.stop().catch(()=>{}).then(()=>{DROP=false})}
+ heard=[];partial='';$('live').textContent='';BUSY=false;MODE=k;TAIL=[];VIEW=[];D=null;SCN=null;stat('');setBusy(false);
+ if(k==='talk'){start(true);return}
+ if(m.drill){D={kind:m.drill,items:m.items,queue:[...m.items],i:m.drill==='lesson'&&(S.pos||{})[k]<m.items.length?(S.pos||{})[k]:0,step:0,n:0,good:0,miss:0,rest:{},last:'',item:null};
+  $('live').textContent=m.drill==='lesson'?'She speaks, you answer. The English line tells you what to say.':'Listen, then say the same sentence.';nextItem();return}
+ SCN={...m.go(),over:false,run:Date.now().toString(36)};
+ const her=addLog({who:'her',t:SCN.q,en:SCN.e,mode:k,run:SCN.run,hid:!!(m.voice&&TTS)});her.py=PY(her.t);updLog(her);draw();
+ $('live').textContent=DICT?'Tap 🎤 Talk to answer.':'Type your answer below.';speak(her.t)}
+$('modeb').onclick=()=>menu();$('mclose').onclick=()=>$('md').close();
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(b){$('md').close();setMode(b.dataset.mode)}});
+$('nextb').onclick=()=>{if(!D||D.over)return;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}BUSY=false;setBusy(false);TAIL=[];if(D.item&&D.kind==='rep'){D.last=D.item.id;D.rest[D.item.id]=D.step+8;seen(D.item)}nextItem()};
+
+
+/* ---------- the web page around her: song, handover, settings ---------- */
+if(window.KLD){document.documentElement.classList.add('web');
+ const mv=$('mv'),v=$('mvv'),shut=()=>{v.pause();mv.classList.remove('on');const h=[...lines()].reverse().find(x=>x.who==='her');if(h&&MODE==='talk'&&!shut.said){shut.said=true;speak(h.t)}};
+ const song=play=>{mv.classList.add('on');$('mvgo').hidden=!!play;$('mvx').textContent=play?'Close':'Skip, start talking';if(play){v.currentTime=0;v.play().catch(()=>{$('mvgo').hidden=false})}};
+ $('mvgo').onclick=()=>{$('mvgo').hidden=true;v.play().catch(()=>{})};$('mvx').onclick=shut;v.onended=shut;v.onclick=()=>{v.paused?v.play():v.pause()};
+ v.onerror=()=>shut();
+ if(KLD.hosted&&lsGet('song',true))song(false);
+ $('mlist').insertAdjacentHTML('afterend','<div class="foot"><button type="button" class="mb" id="fsong"><b>🎬 Her song</b><small>watch and sing along</small></button><button type="button" class="mb" id="fhome"><b>🏠 Take her home</b><small>put her into your own AI</small></button></div>');
+ $('fsong').hidden=!KLD.hosted;$('songon').closest('label').hidden=!KLD.hosted;
+ $('fsong').onclick=()=>{$('md').close();song(true)};$('fhome').onclick=()=>{$('md').close();$('hd').showModal()};$('hclose').onclick=()=>$('hd').close();
+ $('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hmsg').textContent);$('hcopy').textContent='✓ Copied'}catch(e){getSelection().selectAllChildren($('hmsg'));$('hcopy').textContent='Now copy the marked text'}};
+ $('hzip').onclick=async()=>{const b=$('hzip'),t=b.textContent;b.disabled=true;try{const l=await(await fetch('files.json')).json(),f=[];for(const n of l){b.textContent=`Packing ${f.length+1} of ${l.length} …`;const q=await fetch(n);if(!q.ok)throw new Error(n);f.push([ 'keledi/'+n,new Uint8Array(await q.arrayBuffer())])}
+   const a=document.createElement('a');a.href=URL.createObjectURL(zip(f));a.download='keledi.zip';a.click();b.textContent='✓ Saved'}catch(e){b.textContent='Could not pack her. Try again.'}b.disabled=false;setTimeout(()=>{b.textContent=t},6000)};
+ /* a plain zip file without compression: pictures and videos are compressed already */
+ function zip(files){const T=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}),crc=d=>{let c=~0;for(const x of d)c=T[(c^x)&255]^(c>>>8);return ~c>>>0};
+  const parts=[],dir=[];let off=0;for(const [n,d] of files){const nb=new TextEncoder().encode(n),c=crc(d),h=(sig,x)=>{const b=new DataView(new ArrayBuffer(x?46:30));let o=0;const w4=v=>{b.setUint32(o,v,true);o+=4},w2=v=>{b.setUint16(o,v,true);o+=2};w4(sig);if(x)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x5a21);w4(c);w4(d.length);w4(d.length);w2(nb.length);w2(0);if(x){w2(0);w2(0);w2(0);w4(0);w4(off)}return b.buffer};
+   parts.push(h(0x04034b50),nb,d);dir.push(h(0x02014b50,1),nb);off+=30+nb.length+d.length}
+  const size=dir.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);return new Blob([...parts,...dir,e.buffer],{type:'application/zip'})}
+ $('keybox').hidden=KLD.hosted;$('setb').addEventListener('click',()=>{$('songon').checked=lsGet('song',true);$('orkey').value='';$('orkey').placeholder=KLD.hasKey()?'saved in this browser':'stays in this browser'});
+ $('setok').addEventListener('click',()=>{lsSet('song',$('songon').checked);if($('orkey').value.trim())KLD.setKey($('orkey').value)});
+}else for(const id of ['songon'])$(id).closest('label').hidden=true;
+
+S={...DEF,...lsGet('s',{})};
+/* on Michael's site: carry over what the learner told her on the old page */
+if(window.KLD&&KLD.hosted&&!lsGet('s',null))try{S.about=JSON.parse(localStorage.getItem('ex1.aboutme')||'""')||''}catch(e){}
+LOG=lsGet('log',[]);draw();showFace();setBusy(true);
+(async()=>{
+ const [db,user,sample,dict,tts]=await Promise.all(['db','user','sample','dictation','tts'].map(n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)));
+ SAMPLE=sample;DICT=dict;TTS=tts;
+ if(TTS){if(TTS.onTrack)TTS.onTrack(t=>FACE.real(t));try{TTS.onPosition(({ms})=>FACE.heardMs(ms))}catch(e){}try{TTS.onState(({state})=>{if(state==='speaking')FACE.heardMs(0)})}catch(e){}}
+ if(DICT){DICT.onFinal(({text})=>{if(DROP)return;heard.push(text);partial='';$('live').textContent=heard.join('')});DICT.onPartial(({text})=>{if(DROP)return;partial=text;$('live').textContent=heard.join('')+text});
+  DICT.onState(({state,reason})=>{if(state==='idle'&&reason==='unavailable'&&MODES[MODE].drill)NOZH=true;if(state==='idle'&&$('talk').classList.contains('on')){$('talk').classList.remove('on');FACE.listen(false);$('talk').innerHTML='🎤<br>Talk';const t=(heard.join('')+(partial||'')).trim();heard=[];partial='';$('live').textContent='';if(t)handle(t,false)}})}
+ if(db&&user){try{UID=await user.id();DB=db;
+  const to=new Promise((_,rej)=>setTimeout(()=>rej('timeout'),10000));
+  const [sn,ln]=await Promise.race([Promise.all([col().doc('settings').get(),logCol().orderBy('d').get()]),to]);
+  if(sn.exists){const v=sn.data();if((v.at||0)>(S.at||0)||!lsGet('s',null))S={...DEF,...v};showFace()}
+  const remote=ln.docs.map(d=>d.data());if(remote.length>=LOG.length||!ln.metadata?.fromCache){const m=new Map([...LOG,...remote].map(x=>[x.id,x]));LOG=[...m.values()];trim();lsSet('log',LOG)}
+ }catch(e){}}
+ if(!SAMPLE)sys('She can\'t think in this view.');
+ setBusy(false);$('modeb').disabled=false;start();if(planToday()){TAIL.push('<div class="sys endc"><button type="button" class="chip" data-act="plan">📅 My plan</button></div>');draw()}setTimeout(()=>{if(!BUSY)FACE.soon('hello')},2500)})();
+}
+</script>
+</body>
+</html>
