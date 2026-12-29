@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>面相 手相 · Face and palm reading</title>
+<meta name="description" content="A playful Chinese face and palm reading from your own photo, in simple Chinese with pinyin and sound. Just for fun.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--y:#ffd23f;--pale:#fff3c4;--ink:#1c1410;--red:#b3180d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "DM Sans","Noto Sans SC",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.top{background:var(--y)}.pale{background:var(--pale)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font:700 clamp(32px,5vw,50px)/1.1 "Noto Sans SC","DM Sans",sans-serif;margin:0 0 4px}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+button,.file{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible,.file:focus-within{outline:3px solid #1446c8;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#langs button{padding:6px 12px;border-width:1px}
+#stage{position:relative;background:var(--pale);border-radius:12px;overflow:hidden}
+#stage svg,#stage img{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:1px 8px;font-size:15px;border-radius:99px}
+.pin.on{background:var(--red);border-color:var(--red);color:#fff}
+#msg{min-height:24px;font-weight:700}
+.card{background:#fff;border-radius:12px;padding:4px 14px 14px}
+#list{list-style:none;margin:0;padding:0}
+#list li{padding:14px 8px;border-bottom:1px solid #1c141033}#list li.on{background:var(--pale)}
+.head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:4px 12px;border-width:1px;font-weight:400}
+.zh{font-size:21px;font-weight:700;line-height:1.35}.py{color:var(--red);font-family:"Noto Sans",Arial,sans-serif}.say{margin-top:8px}
+.nopy .py,.nogl .gl{display:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.facts b{display:block;font-size:34px;line-height:1.1}
+a{color:#1446c8}.bar a{color:var(--ink);font-weight:700}small{font-size:14px;display:block}
+@media(max-width:760px){.two,.facts{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band top"><div class="bar"><a href="../resources.html">‹ 一步一步 Step by Step</a><div id="langs" class="chips" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="de">DE</button><button data-l="zh">中文</button></div></div>
+<div class="two"><div><h1 id="title" lang="zh-CN">面相</h1><p data-t="intro"></p>
+<div class="row"><button id="mface"></button><button id="mpalm"></button></div>
+<div id="stage"><div id="pic"></div><div id="pins"></div></div>
+<div class="row"><label class="file main"><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"><span data-t="choose"></span></label><button id="reset" data-t="drawn"></button></div>
+<div id="msg" role="status"></div><small data-t="privacy"></small></div>
+<div class="card"><div class="row"><button id="play" data-t="play"></button><button id="bpy" aria-pressed="true">Pīnyīn</button><button id="bgl" aria-pressed="true"></button></div><ul id="list"></ul></div></div></header>
+<section class="band"><h2 data-t="try"></h2><div id="talk" class="facts"></div></section>
+<section class="band pale"><h2 data-t="real"></h2><p data-t="realp"></p><div class="facts">
+<div><b>1 000 000+</b><span data-t="f1"></span> <a href="https://collaborate.princeton.edu/en/publications/fooled-by-first-impressions-reexamining-the-diagnostic-value-of-a/">Olivola &amp; Todorov, 2010</a></div>
+<div><b>137 163</b><span data-t="f2"></span> <a href="https://www.gsb.stanford.edu/faculty-research/publications/facial-width-height-ratio-does-not-predict-self-reported-behavioral">Kosinski, 2017</a></div>
+<div><b>58 %</b><span data-t="f3"></span> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7244587">Kachur et al., 2020</a></div>
+</div></section>
+<script src="../talk/engine.js"></script>
+<script>{
+/* every reading is fixed text below; the AI only picks which shape it sees */
+/* feature: key, hanzi, pinyin, {en,de,zh} topic, x, y, options: key, chip, [hanzi, pinyin, en, de] of the shape, same of the reading */
+const FACE=[
+['forehead','额头','étou',['forehead: work and luck','Stirn: Arbeit und Glück'],50,19,[
+ ['high','高',['额头很高。','Étou hěn gāo.','The forehead is high.','Die Stirn ist hoch.'],['你很聪明，学习很快。','Nǐ hěn cōngming, xuéxí hěn kuài.','You are clever and learn fast.','Du bist klug und lernst schnell.']],
+ ['wide','宽',['额头很宽。','Étou hěn kuān.','The forehead is wide.','Die Stirn ist breit.'],['你的工作会越来越好。','Nǐ de gōngzuò huì yuè lái yuè hǎo.','Your work will get better and better.','Deine Arbeit wird immer besser.']],
+ ['low','不高',['额头不高。','Étou bù gāo.','The forehead is not high.','Die Stirn ist nicht hoch.'],['你不怕累，工作很努力。','Nǐ bú pà lèi, gōngzuò hěn nǔlì.','You are not afraid of effort and work hard.','Du scheust keine Mühe und arbeitest fleißig.']]]],
+['eyebrows','眉毛','méimao',['eyebrows: friends and siblings','Augenbrauen: Freunde und Geschwister'],33,35,[
+ ['thick','浓',['眉毛很浓。','Méimao hěn nóng.','The eyebrows are thick.','Die Augenbrauen sind dicht.'],['你对朋友很好。','Nǐ duì péngyou hěn hǎo.','You are good to your friends.','Du bist gut zu deinen Freunden.']],
+ ['thin','细',['眉毛很细。','Méimao hěn xì.','The eyebrows are thin.','Die Augenbrauen sind fein.'],['你做事很认真。','Nǐ zuò shì hěn rènzhēn.','You do things with care.','Du machst alles sorgfältig.']],
+ ['long','长',['眉毛很长。','Méimao hěn cháng.','The eyebrows are long.','Die Augenbrauen sind lang.'],['你有很多老朋友。','Nǐ yǒu hěn duō lǎo péngyou.','You have many old friends.','Du hast viele alte Freunde.']]]],
+['eyes','眼睛','yǎnjing',['eyes: heart and mind','Augen: Herz und Geist'],66,44,[
+ ['big','大',['眼睛很大。','Yǎnjing hěn dà.','The eyes are big.','Die Augen sind groß.'],['你对什么都感兴趣。','Nǐ duì shénme dōu gǎn xìngqù.','You are interested in everything.','Du interessierst dich für alles.']],
+ ['small','小',['眼睛不大。','Yǎnjing bú dà.','The eyes are not big.','Die Augen sind nicht groß.'],['你什么都看得很清楚。','Nǐ shénme dōu kàn de hěn qīngchu.','You see everything clearly.','Du siehst alles ganz klar.']],
+ ['smiling','在笑',['眼睛在笑。','Yǎnjing zài xiào.','The eyes are smiling.','Die Augen lachen.'],['大家都喜欢你。','Dàjiā dōu xǐhuan nǐ.','Everybody likes you.','Alle mögen dich.']]]],
+['nose','鼻子','bízi',['nose: money','Nase: Geld'],50,58,[
+ ['high','高',['鼻子很高。','Bízi hěn gāo.','The nose is high.','Die Nase ist hoch.'],['你会有很多钱。','Nǐ huì yǒu hěn duō qián.','You will have a lot of money.','Du wirst viel Geld haben.']],
+ ['big','大',['鼻子很大。','Bízi hěn dà.','The nose is big.','Die Nase ist groß.'],['钱会来的，别着急！','Qián huì lái de, bié zháojí!','The money will come, no hurry!','Das Geld kommt schon, keine Eile!']],
+ ['small','小',['鼻子很小。','Bízi hěn xiǎo.','The nose is small.','Die Nase ist klein.'],['你花钱很小心。','Nǐ huā qián hěn xiǎoxīn.','You are careful with money.','Du gehst vorsichtig mit Geld um.']]]],
+['mouth','嘴巴','zuǐba',['mouth: talking and eating','Mund: Reden und Essen'],50,73,[
+ ['big','大',['嘴巴很大。','Zuǐba hěn dà.','The mouth is big.','Der Mund ist groß.'],['你爱说话，也爱吃。','Nǐ ài shuōhuà, yě ài chī.','You love talking, and eating too.','Du redest gern und isst gern.']],
+ ['small','小',['嘴巴很小。','Zuǐba hěn xiǎo.','The mouth is small.','Der Mund ist klein.'],['你说得少，听得多。','Nǐ shuō de shǎo, tīng de duō.','You say little and listen a lot.','Du sagst wenig und hörst viel zu.']],
+ ['smiling','在笑',['嘴巴在笑。','Zuǐba zài xiào.','The mouth is smiling.','Der Mund lächelt.'],['你常常让别人高兴。','Nǐ chángcháng ràng biérén gāoxìng.','You often make others happy.','Du machst andere oft froh.']]]],
+['ears','耳朵','ěrduo',['ears: a long life','Ohren: langes Leben'],13,52,[
+ ['big','大',['耳朵很大。','Ěrduo hěn dà.','The ears are big.','Die Ohren sind groß.'],['你会活到一百岁！','Nǐ huì huó dào yìbǎi suì!','You will live to a hundred!','Du wirst hundert Jahre alt!']],
+ ['small','小',['耳朵很小。','Ěrduo hěn xiǎo.','The ears are small.','Die Ohren sind klein.'],['你喜欢自己做决定。','Nǐ xǐhuan zìjǐ zuò juédìng.','You like to make your own decisions.','Du entscheidest gern selbst.']],
+ ['hidden','看不见',['耳朵看不见。','Ěrduo kàn bu jiàn.',"The ears can't be seen.",'Die Ohren sieht man nicht.'],['你有一个秘密！','Nǐ yǒu yí ge mìmì!','You have a secret!','Du hast ein Geheimnis!']]]],
+['chin','下巴','xiàba',['chin: later years','Kinn: spätere Jahre'],50,89,[
+ ['round','圆',['下巴很圆。','Xiàba hěn yuán.','The chin is round.','Das Kinn ist rund.'],['你老了以后会很快乐。','Nǐ lǎo le yǐhòu huì hěn kuàilè.','You will be happy when you are old.','Im Alter wirst du sehr froh sein.']],
+ ['square','方',['下巴很方。','Xiàba hěn fāng.','The chin is square.','Das Kinn ist eckig.'],['你不会放弃。','Nǐ bú huì fàngqì.',"You don't give up.",'Du gibst nicht auf.']],
+ ['pointed','尖',['下巴很尖。','Xiàba hěn jiān.','The chin is pointed.','Das Kinn ist spitz.'],['你有很多新的想法。','Nǐ yǒu hěn duō xīn de xiǎngfa.','You have many new ideas.','Du hast viele neue Ideen.']]]]];
+const PALM=[
+['fingers','手指','shǒuzhǐ',['fingers: how you do things','Finger: wie du Dinge angehst'],50,14,[
+ ['long','长',['手指很长。','Shǒuzhǐ hěn cháng.','The fingers are long.','Die Finger sind lang.'],['你想得很多，也想得很好。','Nǐ xiǎng de hěn duō, yě xiǎng de hěn hǎo.','You think a lot, and you think well.','Du denkst viel, und du denkst gut.']],
+ ['short','不长',['手指不长。','Shǒuzhǐ bù cháng.','The fingers are not long.','Die Finger sind nicht lang.'],['你不等，你马上就做。','Nǐ bù děng, nǐ mǎshàng jiù zuò.',"You don't wait, you do it right away.",'Du wartest nicht, du machst es sofort.']]]],
+['heart line','感情线','gǎnqíngxiàn',['heart line: love','Herzlinie: Liebe'],56,49,[
+ ['long','长',['感情线很长。','Gǎnqíngxiàn hěn cháng.','The heart line is long.','Die Herzlinie ist lang.'],['你爱家人，也爱朋友。','Nǐ ài jiārén, yě ài péngyou.','You love your family, and your friends too.','Du liebst deine Familie und auch deine Freunde.']],
+ ['curved','弯',['感情线很弯。','Gǎnqíngxiàn hěn wān.','The heart line is curved.','Die Herzlinie ist gebogen.'],['你很热情。','Nǐ hěn rèqíng.','You are warm-hearted.','Du bist herzlich.']],
+ ['straight','直',['感情线很直。','Gǎnqíngxiàn hěn zhí.','The heart line is straight.','Die Herzlinie ist gerade.'],['你说得少，爱得多。','Nǐ shuō de shǎo, ài de duō.','You say little and love a lot.','Du sagst wenig und liebst viel.']]]],
+['head line','智慧线','zhìhuìxiàn',['head line: thinking','Kopflinie: Denken'],47,62,[
+ ['long','长',['智慧线很长。','Zhìhuìxiàn hěn cháng.','The head line is long.','Die Kopflinie ist lang.'],['你很聪明。','Nǐ hěn cōngming.','You are clever.','Du bist klug.']],
+ ['curved','弯',['智慧线很弯。','Zhìhuìxiàn hěn wān.','The head line is curved.','Die Kopflinie ist gebogen.'],['你有很多有意思的想法。','Nǐ yǒu hěn duō yǒu yìsi de xiǎngfa.','You have many interesting ideas.','Du hast viele interessante Ideen.']],
+ ['straight','直',['智慧线很直。','Zhìhuìxiàn hěn zhí.','The head line is straight.','Die Kopflinie ist gerade.'],['你做事很认真。','Nǐ zuò shì hěn rènzhēn.','You do things with care.','Du machst alles sorgfältig.']]]],
+['life line','生命线','shēngmìngxiàn',['life line: energy','Lebenslinie: Energie'],38,79,[
+ ['long','长',['生命线很长。','Shēngmìngxiàn hěn cháng.','The life line is long.','Die Lebenslinie ist lang.'],['你的身体很好。','Nǐ de shēntǐ hěn hǎo.','You are in good shape.','Du bist gut in Form.']],
+ ['clear','清楚',['生命线很清楚。','Shēngmìngxiàn hěn qīngchu.','The life line is clear.','Die Lebenslinie ist deutlich.'],['你八十岁还会跳舞！','Nǐ bāshí suì hái huì tiàowǔ!','You will still dance at eighty!','Du tanzt noch mit achtzig!']],
+ ['short','短',['生命线很短。','Shēngmìngxiàn hěn duǎn.','The life line is short.','Die Lebenslinie ist kurz.'],['别担心，你会活很久！','Bié dānxīn, nǐ huì huó hěn jiǔ!',"Don't worry, you will live long!",'Keine Sorge, du wirst lange leben!']]]],
+['career line','事业线','shìyèxiàn',['career line: work','Schicksalslinie: Beruf'],62,79,[
+ ['clear','清楚',['事业线很清楚。','Shìyèxiàn hěn qīngchu.','The career line is clear.','Die Schicksalslinie ist deutlich.'],['你知道自己要什么。','Nǐ zhīdào zìjǐ yào shénme.','You know what you want.','Du weißt, was du willst.']],
+ ['short','短',['事业线很短。','Shìyèxiàn hěn duǎn.','The career line is short.','Die Schicksalslinie ist kurz.'],['最好的工作还没开始。','Zuì hǎo de gōngzuò hái méi kāishǐ.','Your best work has not started yet.','Die beste Arbeit kommt erst noch.']],
+ ['hidden','看不见',['事业线看不见。','Shìyèxiàn kàn bu jiàn.',"The career line can't be seen.",'Die Schicksalslinie sieht man nicht.'],['你的路，你自己走。','Nǐ de lù, nǐ zìjǐ zǒu.','You walk your own road.','Du gehst deinen eigenen Weg.']]]]];
+const FACE_ART=`<svg viewBox="0 0 400 440" role="img" aria-label="Drawn face"><path d="M40 440Q60 372 150 366H250Q340 372 360 440Z" fill="#b3180d"/><path d="M155 330H245V380Q200 410 155 380Z" fill="#dc9a6c"/><ellipse cx="66" cy="222" rx="22" ry="40" fill="#e8ab7d"/><ellipse cx="334" cy="222" rx="22" ry="40" fill="#e8ab7d"/><path d="M200 36C300 36 332 110 328 210C325 310 262 392 200 392C138 392 75 310 72 210C68 110 100 36 200 36Z" fill="#f4c199"/><path d="M200 392C262 392 325 310 328 210C330 160 322 110 300 78C312 200 290 330 200 392Z" fill="#e8ab7d"/><path d="M70 190C50 60 130 8 205 10C290 10 350 70 330 190C322 130 300 88 262 66C200 84 130 70 104 92C84 116 74 150 70 190Z" fill="#1c1410"/><path d="M108 158Q138 138 172 156M228 156Q262 138 292 158" fill="none" stroke="#1c1410" stroke-width="11" stroke-linecap="round"/><path d="M112 194Q140 172 168 194Q140 208 112 194ZM232 194Q260 172 288 194Q260 208 232 194Z" fill="#fff"/><circle cx="140" cy="191" r="10"/><circle cx="260" cy="191" r="10"/><path d="M196 190Q192 240 178 262Q200 280 222 262" fill="none" stroke="#a65f35" stroke-width="5" stroke-linecap="round"/><path d="M152 312Q200 350 248 312Q200 326 152 312Z" fill="#b3180d"/></svg>`;
+const PALM_ART=`<svg viewBox="0 0 400 440" role="img" aria-label="Drawn palm"><g stroke="#f4c199" stroke-linecap="round" fill="none"><path d="M142 210L118 78" stroke-width="42"/><path d="M186 200L180 42" stroke-width="44"/><path d="M232 200L242 56" stroke-width="42"/><path d="M276 216L304 106" stroke-width="36"/><path d="M130 330Q80 300 48 222" stroke-width="46"/></g><path d="M118 190Q200 160 296 200Q306 300 268 380L262 440H146L138 388Q104 330 118 190Z" fill="#f4c199"/><path d="M296 200Q306 300 268 380L262 440H232Q280 330 270 188Z" fill="#e8ab7d"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M288 240Q220 236 168 190" stroke="#b3180d"/><path d="M122 236Q190 250 262 306" stroke="#1446c8"/><path d="M124 244Q190 280 172 392" stroke="#1c1410"/><path d="M216 396Q226 320 204 224" stroke="#7a4a00"/></g></svg>`;
+const M={
+ face:{f:FACE,art:FACE_ART,zh:'面相',py:'miànxiàng',pick:{forehead:'high',eyebrows:'thick',eyes:'smiling',nose:'big',mouth:'smiling',ears:'big',chin:'round'},
+  talk:[['我会看面相！','Wǒ huì kàn miànxiàng!','I can read faces!','Ich kann Gesichter lesen!'],['我可以看看你的脸吗？','Wǒ kěyǐ kànkan nǐ de liǎn ma?','May I look at your face?','Darf ich mir dein Gesicht ansehen?']],
+  what:'the largest human face',whole:'the whole head from hair to chin',where:'For eyebrows, eyes and ears point at one visible one.'},
+ palm:{f:PALM,art:PALM_ART,zh:'手相',py:'shǒuxiàng',pick:{fingers:'long','heart line':'curved','head line':'long','life line':'clear','career line':'short'},
+  talk:[['我会看手相！','Wǒ huì kàn shǒuxiàng!','I can read palms!','Ich kann aus der Hand lesen!'],['我可以看看你的手吗？','Wǒ kěyǐ kànkan nǐ de shǒu ma?','May I look at your hand?','Darf ich mir deine Hand ansehen?']],
+  what:'the open palm of the largest human hand',whole:'the whole hand from fingertips to wrist',where:'The heart line is the upper crease under the fingers, the head line the middle crease, the life line the curve around the thumb, the career line the vertical crease up the middle of the palm. For fingers point at the middle finger, for a line at its middle.'}};
+const JOKE=['我是开玩笑的！','Wǒ shì kāi wánxiào de!',"I'm only joking!",'Das war nur ein Scherz!'];
+const U={
+en:{intro:'A Chinese face and palm reading from your own photo, in simple Chinese. Just for fun.',mface:'Face',mpalm:'Palm',choose:'Choose a photo',dface:'Drawn face',dpalm:'Drawn hand',play:'Read aloud',gl:'English',try:'Try it on a real person',listen:'Listen',
+ privacy:"Your photo is sent to an AI model on the internet (through OpenRouter) for the reading. This page doesn't save it. Ask first before you use someone else's photo.",
+ ex:'Example reading. Tap a shape to change it.',tipface:'',tippalm:'Photo tip: open hand, palm to the camera, good light.',look:'Looking closely…',done:'Done. If you disagree with a shape, change it.',bad:'This photo could not be opened. Try a JPG or PNG.',noface:'I could not find a face. Try a photo from the front.',nopalm:'I could not find an open palm. Try again with good light.',off:'The AI is not available here. Pick the shapes yourself.',busy:'The AI needs a short break. Try again in a few minutes.',err:'The reading did not work. Try again, or pick the shapes yourself.',vbusy:'The voice did not work. Try again in a minute.',
+ real:'Is there something behind it?',realp:"面相 and 手相 are real, old Chinese traditions. As a way to know someone's character or future, face reading does not hold up, and here palm reading is a game too. The lines above are a kind, simplified version, written for beginners.",f1:'judgements of strangers from their looks were analysed. People were generally less accurate than if they had ignored the face and gone by averages.',f2:'people were tested on whether a wide or narrow face goes with the behaviour they report. There was no substantial link.',f3:'is how often an AI ranked two people correctly on a personality trait from their photos. A coin gets 50 %. Smile, hairstyle and choice of photo may explain it.'},
+de:{intro:'Gesicht und Hand lesen auf chinesische Art, mit deinem eigenen Foto und in einfachem Chinesisch. Nur zum Spaß.',mface:'Gesicht',mpalm:'Hand',choose:'Foto auswählen',dface:'Gezeichnetes Gesicht',dpalm:'Gezeichnete Hand',play:'Vorlesen',gl:'Deutsch',try:'Probier es an echten Menschen',listen:'Anhören',
+ privacy:'Dein Foto geht für die Deutung an ein KI-Modell im Internet (über OpenRouter). Diese Seite speichert es nicht. Frag erst, bevor du ein Foto von jemand anderem nimmst.',
+ ex:'Beispiel. Tippe auf eine Form, um sie zu ändern.',tippalm:'Foto-Tipp: Hand offen, Handfläche zur Kamera, gutes Licht.',look:'Ich schaue genau hin…',done:'Fertig. Wenn eine Form nicht passt, ändere sie.',bad:'Dieses Foto ließ sich nicht öffnen. Nimm ein JPG oder PNG.',noface:'Ich finde kein Gesicht. Nimm ein Foto von vorn.',nopalm:'Ich finde keine offene Handfläche. Versuch es mit gutem Licht noch einmal.',off:'Die KI ist hier nicht erreichbar. Wähle die Formen selbst.',busy:'Die KI braucht eine kurze Pause. Versuch es in ein paar Minuten noch einmal.',err:'Das hat nicht geklappt. Versuch es noch einmal oder wähle die Formen selbst.',vbusy:'Die Stimme hat nicht geklappt. Versuch es gleich noch einmal.',
+ real:'Ist da etwas dran?',realp:'面相 und 手相 sind echte, alte chinesische Traditionen. Charakter oder Zukunft verrät das Gesicht aber nicht, und auch das Handlesen ist hier nur ein Spiel. Die Sätze oben sind eine freundliche, vereinfachte Fassung für Anfänger.',f1:'Urteile über Fremde nach dem Aussehen wurden ausgewertet. Meist lagen die Leute schlechter, als wenn sie das Gesicht ignoriert und auf Durchschnittswerte gesetzt hätten.',f2:'Menschen wurden darauf getestet, ob ein breites oder schmales Gesicht zu ihrem selbst berichteten Verhalten passt. Es gab keinen nennenswerten Zusammenhang.',f3:'So oft ordnete eine KI zwei Menschen nach Fotos bei einer Eigenschaft richtig ein. Eine Münze schafft 50 %. Lächeln, Frisur und Fotoauswahl könnten es erklären.'},
+zh:{intro:'用你自己的照片看面相、看手相，说的是简单的中文。只是好玩！',mface:'面相',mpalm:'手相',choose:'选一张照片',dface:'看画的脸',dpalm:'看画的手',play:'读给我听',gl:'English',try:'跟朋友试一试',listen:'听一听',
+ privacy:'照片会通过网络（OpenRouter）发给一个人工智能模型。这个网页不保存照片。用别人的照片以前，请先问一问。',
+ ex:'这是一个例子。点一下可以换。',tippalm:'拍照时请打开手，手心对着镜头，光线要好。',look:'正在看……',done:'看好了。觉得不对，可以自己换。',bad:'这张照片打不开，请用 JPG 或 PNG。',noface:'没有找到脸，请用正面的照片。',nopalm:'没有找到手心，请在光线好的地方再拍一张。',off:'这里不能用人工智能，请自己选。',busy:'人工智能要休息一下，请过几分钟再试。',err:'没有成功，请再试一次，或者自己选。',vbusy:'声音没有成功，请等一会儿再试。',
+ real:'面相是真的吗？',realp:'面相和手相是中国很老的传统，但是看脸不能真的知道一个人的性格和将来，手相在这里也只是一个游戏。上面的话是写给初学者的简单、友好的版本。',f1:'次“看外表猜陌生人”的判断。研究发现，人们一般猜得不准，还不如不看脸、只看平均情况。',f2:'人参加了研究：脸宽还是脸窄，跟他们自己说的行为没有明显的关系。',f3:'这是人工智能看照片比较两个人的性格时猜对的比例。扔硬币是 50 %。笑容、发型和选哪张照片都可能有影响。'}};
+const $=i=>document.getElementById(i);let store={};try{store=localStorage}catch(e){}
+let lang=new URLSearchParams(location.search).get('lang');try{lang=lang||store.getItem('lj-lang')}catch(e){}
+if(!U[lang]){const n=(navigator.language||'en').toLowerCase();lang=n.startsWith('de')?'de':n.startsWith('zh')?'zh':'en'}
+let mode=location.hash==='#palm'?'palm':'face',cur='',url='',pts={},job=0,ctl=null,tts=null,msgKey='ex';
+const m=()=>M[mode],opt=f=>f[6].find(o=>o[0]===m().pick[f[0]]),g=()=>lang==='de'?3:2;
+const tri=a=>`<div class="zh" lang="zh-CN">${a[0]}</div><div class="py">${a[1]}</div><div class="gl">${a[g()]}</div>`;
+const say=k=>{msgKey=k;$('msg').textContent=k==='ex'&&mode==='palm'?U[lang].ex+' '+U[lang].tippalm:U[lang][k]};
+function draw(){
+ const F=m().f;
+ $('pins').innerHTML=F.map(f=>{const p=pts[f[0]]||(url?null:[f[4],f[5]]);return p?`<button class="pin${cur===f[0]?' on':''}" data-f="${f[0]}" style="left:${p[0]}%;top:${p[1]}%" lang="zh-CN">${f[1]}</button>`:''}).join('');
+ $('list').innerHTML=F.map((f,i)=>{const o=opt(f);return `<li id="li${i}" class="${cur===f[0]?'on':''}"><div class="head"><div><b lang="zh-CN">${f[1]}</b> <span class="py">${f[2]}</span> <span class="gl">${f[3][g()-2]}</span></div><div class="chips">${f[6].map(c=>`<button id="c${i}-${c[0]}" data-f="${f[0]}" data-o="${c[0]}" aria-pressed="${c===o}" title="${c[0]}" lang="zh-CN">${c[1]}</button>`).join('')}</div></div>${tri(o[2].map((x,j)=>x+(j?' ':'')+o[3][j]))}</li>`}).join('')}
+function ui(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;const t=U[lang];
+ document.querySelectorAll('[data-t]').forEach(e=>{if(t[e.dataset.t])e.textContent=t[e.dataset.t]});
+ $('title').innerHTML=`${m().zh} <span class="py" style="font-size:.6em;color:inherit;font-weight:400">${m().py}</span>`;
+ $('mface').textContent=t.mface;$('mpalm').textContent=t.mpalm;$('reset').textContent=t['d'+mode];$('bgl').textContent=t.gl;
+ $('mface').setAttribute('aria-pressed',mode==='face');$('mpalm').setAttribute('aria-pressed',mode==='palm');
+ document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+ $('talk').innerHTML=[...m().talk,JOKE].map(x=>`<div>${tri(x)}<button class="say" data-z="${x[0]}">${t.listen}</button></div>`).join('');
+ document.querySelectorAll('#play,.say').forEach(b=>b.hidden=!tts);say(msgKey);draw()}
+function home(){job++;ctl?.abort();if(url)URL.revokeObjectURL(url);url='';pts={};cur='';$('pic').innerHTML=m().art;msgKey='ex';ui()}
+const speak=async x=>{try{await tts?.speak(x,{language:'zh-CN',rate:.8})}catch(e){say('vbusy')}};
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{store.setItem('lj-lang',lang)}catch(x){}ui()};
+for(const k of ['face','palm'])$('m'+k).onclick=()=>{if(mode===k)return;tts?.stop?.();mode=k;history.replaceState(null,'','#'+k);home()};
+$('list').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;m().pick[b.dataset.f]=b.dataset.o;cur=b.dataset.f;const id=b.id;draw();$(id).focus({preventScroll:true})};
+$('pins').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cur=b.dataset.f;draw();const i=m().f.findIndex(f=>f[0]===cur),o=opt(m().f[i]);$('li'+i).scrollIntoView({block:'nearest'});speak(o[2][0]+o[3][0])};
+$('talk').onclick=e=>{const b=e.target.closest('[data-z]');if(b)speak(b.dataset.z)};
+$('play').onclick=()=>speak(m().f.map(f=>{const o=opt(f);return o[2][0]+o[3][0]}).join(''));
+$('reset').onclick=home;
+for(const [b,c] of [['bpy','nopy'],['bgl','nogl']])$(b).onclick=()=>{const off=document.body.classList.toggle(c);$(b).setAttribute('aria-pressed',!off)};
+const toBlob=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('image')),'image/jpeg',.88));
+const show=b=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);const i=new Image;i.alt='';i.src=url;$('pic').replaceChildren(i)};
+async function read(file){
+ const me=++job,mm=m(),F=mm.f,kind=mode;ctl?.abort();ctl=new AbortController;const tell=k=>{if(me===job)say(k)};
+ let c;try{const bm=await createImageBitmap(file),s=Math.min(1,1200/Math.max(bm.width,bm.height));c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height)}catch(e){return tell('bad')}
+ const blob=await toBlob(c);if(me!==job)return;pts={};cur='';show(blob);draw();tell('look');
+ const sample=await window.claude?.use?.('sample');if(me!==job)return;if(!sample)return tell('off');
+ try{
+  const r=await sample.json(`For a playful language game, describe the visible shape of ${mm.what} in this photo. Do not identify the person or judge character, age, origin, health or looks. For each feature choose the one option that fits best:\n${F.map(f=>f[0]+': '+f[6].map(o=>o[0]).join(' | ')).join('\n')}\nAlso give the centre of each feature as x and y, and the box of ${mm.whole}. All coordinates are whole numbers from 0 to 1000, relative to the image width and height, from the top left. ${mm.where} Leave out x and y if hidden.\nAnswer only JSON: {"found":true,"box":{"x0":0,"y0":0,"x1":0,"y1":0},"features":{"${F[0][0]}":{"option":"${F[0][6][0][0]}","x":0,"y":0}, ...}}. If the photo does not show ${mm.what}: {"found":false}.`,{images:[blob],signal:ctl.signal});
+  if(me!==job)return;if(!r?.found||!r.features)return tell('no'+kind);
+  const ok=n=>typeof n==='number'&&n>=0&&n<=1000;let x0=0,y0=0,w=1000,h=1000;const b=r.box;
+  if(b&&[b.x0,b.y0,b.x1,b.y1].every(ok)&&b.x1-b.x0>50&&b.y1-b.y0>50){const mx=(b.x1-b.x0)*.25,my=(b.y1-b.y0)*.18;x0=Math.max(0,b.x0-mx);y0=Math.max(0,b.y0-my);w=Math.min(1000,b.x1+mx)-x0;h=Math.min(1000,b.y1+my)-y0;
+   const k=document.createElement('canvas');k.width=Math.round(c.width*w/1000);k.height=Math.round(c.height*h/1000);k.getContext('2d').drawImage(c,-c.width*x0/1000,-c.height*y0/1000);const kb=await toBlob(k);if(me!==job)return;show(kb)}
+  for(const f of F){const v=r.features[f[0]];if(!v)continue;if(f[6].some(o=>o[0]===v.option))mm.pick[f[0]]=v.option;if(v.option!=='hidden'&&ok(v.x)&&ok(v.y)){const X=(v.x-x0)/w*100,Y=(v.y-y0)/h*100;if(X>=0&&X<=100&&Y>=0&&Y<=100)pts[f[0]]=[Math.min(90,Math.max(10,X)),Math.min(96,Math.max(4,Y))]}}
+  draw();tell('done');
+ }catch(x){tell(x?.code==='rate_limited'?'busy':x?.code==='no_key'?'off':'err')}}
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)read(f)};
+home();
+window.claude?.use?.('tts').then(t=>{tts=t;ui()}).catch(()=>{});
+}</script></body></html>
