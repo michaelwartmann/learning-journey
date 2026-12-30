@@ -8,7 +8,7 @@ You are helping someone make 柯乐笛 (Kē Lèdí), an open Chinese teacher, th
 |---|---|
 | `index.html` | The whole app: look, exercises, her prompts, her face |
 | `engine.js` | Brain, ears and voice for an ordinary web page, through OpenRouter. Inside Claude it does nothing |
-| `face/` | Her drawn picture, mouth shapes (`m_*.webp`) and 17 short movement clips (`g_*.mp4`) |
+| `face/` | Her drawn picture, mouth shapes (`m_*.webp`) and 17 short movement clips (`g_*.mp4`); `face/s/` has the same clips smaller, for phones |
 | `pinyin-pro.js` | Pinyin, MIT |
 | `files.json` | The list of files for the "Take her home" zip. Keep it complete |
 

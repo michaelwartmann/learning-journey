@@ -123,6 +123,8 @@ html.web .incl{display:none}
  <div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb alt" id="try">▶ Hear it</button></div>
  <label for="about">🙂 What 柯乐笛 knows about you</label>
  <textarea id="about" placeholder="Paste a short profile: who you are, your plans, what you like to talk about. Only you can see it."></textarea>
+ <div class="row2" style="justify-content:flex-start"><button type="button" class="pb alt" id="diag">🩺 Is she slow? Copy a report</button></div>
+ <textarea id="diagt" readonly hidden aria-label="Report" style="width:100%;height:110px;font:12px/1.4 monospace"></textarea>
  <div class="row2"><button type="button" class="pb alt" id="wipe">Start the conversation fresh</button><button type="button" class="pb" id="setok">Done</button></div>
 </dialog>
 
@@ -141,7 +143,7 @@ html.web .incl{display:none}
 <dialog id="hd">
  <h2 style="margin:0 0 6px">🏠 Take her home</h2>
  <p style="margin:0;line-height:1.5">She is open: you may copy her, change her and use her in your own AI. If you have Claude, she runs on your own subscription, with Claude's hearing and voice.</p>
- <ol><li>Save her to your device.<div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb" id="hzip">⬇ Save 柯乐笛 (zip, 14 MB)</button></div></li>
+ <ol><li>Save her to your device.<div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb" id="hzip">⬇ Save 柯乐笛 (zip, 20 MB)</button></div></li>
  <li>Open a new chat in Claude and attach the zip.</li>
  <li>Send this message with it:<div id="hmsg">This is 柯乐笛 (Kē Lèdí), a free, open Chinese teacher. Please read CLAUDE.md in the attached file first. Then make her mine: set her up as a private artifact on my own subscription, so I can talk with her. I'm a beginner with technical things, so take me one step at a time.</div><div class="row2" style="justify-content:flex-start;margin-top:8px"><button type="button" class="pb alt" id="hcopy">Copy the message</button></div></li></ol>
  <p style="margin:0;line-height:1.5;color:var(--mut);font-size:14px">Another AI, or a page of your own? The same file has instructions for that too. All her code is on <a href="https://github.com/michaelwartmann/learning-journey/tree/main/talk" target="_blank" rel="noopener">GitHub</a>. Please credit: 柯乐笛 Kē Lèdí, created by Michael Wartmann (向日葵.世界), based on Claudia, the open character by anabology.</p>
@@ -302,6 +304,13 @@ $('setok').onclick=()=>{S.lvl=+$('lvl').value;S.rate=+$('rate').value;S.voice=$(
 let wipeArm=false;$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;$('wipe').textContent='Tap again: this hides all earlier lines';return}
  const c=logCol();if(c)LOG.forEach(x=>c.doc(x.id).delete().catch(()=>{}));LOG=[];S.life=[];setTimeout(()=>{if(MODE!=='talk')setMode('talk')},0);S.streak=0;S.hard=0;saveS();lsSet('log',LOG);wipeArm=false;$('wipe').textContent='Start the conversation fresh';$('set').close();if(MODE==='talk')start()};
 
+/* a report about speed, never about what was said */
+const ERRS=[];addEventListener('error',e=>ERRS.push(String(e.message||'').slice(0,120)));addEventListener('unhandledrejection',e=>ERRS.push(String(e.reason&&(e.reason.code||e.reason.message)||e.reason).slice(0,120)));
+$('diag').onclick=async()=>{const n=navigator,m=performance.memory,p=FACE.perf(),L=[];L.push('柯乐笛 speed report '+new Date().toISOString().slice(0,16),'page: '+(window.KLD?'web':'Claude')+', open for '+Math.round(performance.now()/1000)+' s','device: '+n.userAgent,'cores '+(n.hardwareConcurrency||'?')+', memory '+(n.deviceMemory||'?')+' GB, screen '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+(n.connection?', network '+n.connection.effectiveType+' '+n.connection.downlink+' Mbit/s':''),
+  'smoothness: '+p.fps+' pictures/s, face mode '+p.power+'/2'+(p.lite?' (phone)':'')+(m?', page memory '+Math.round(m.usedJSHeapSize/1e6)+' MB':''),'pauses over 0.4 s: '+(p.stalls.map(x=>x[0]+'s:'+x[1]+'ms '+x[2]).join('; ')||'none'),'calmed down: '+(p.calmed.map(x=>x[0]+'s to '+x[1]+' ('+x[2]+')').join('; ')||'no')+', hanging videos: '+p.hungVideos);
+ if(window.KLD&&KLD.calls)L.push('server (ms): '+(KLD.calls.map(x=>x.join(' ')).join('; ')||'none'));L.push('errors: '+(ERRS.slice(-8).join(' | ')||'none'));
+ const t=L.join('\n');$('diagt').value=t;$('diagt').hidden=false;try{await n.clipboard.writeText(t);$('diag').textContent='✓ Copied. Paste it to Claude'}catch(e){$('diagt').select();$('diag').textContent='Copy the text below'}setTimeout(()=>{$('diag').textContent='🩺 Is she slow? Copy a report'},6000)};
+
 /* what to practise: a short friendly note on today's talk */
 $('notes').onclick=async()=>{const now=lines().filter(x=>MODE!=='talk'||Date.parse(x.d)>=SESSION0);$('ndt').textContent=now.length<4?'Talk a little first, then she can tell you what to practise.':'She is thinking…';$('nd').showModal();if(now.length<4||!SAMPLE)return;
  try{const r=await SAMPLE(`You are a warm Mandarin teacher and friend. Here is today's ${MODES[MODE].drill?'drill (you say a line, the learner repeats or answers it)':'conversation'} between a learner and you. Exercise: ${MODES[MODE].n}. Lines marked fix are your corrections. Write a short note in English for the learner: 2-3 things that went well, at most 2 things to practise (each with one Chinese model sentence + pinyin), and up to 5 useful words from today (汉字 pinyin – meaning). Encouraging, no harsh words, plain text without Markdown signs; speech-recognition noise is not the learner’s mistake.\n\n`+now.map(x=>(x.who==='me'?'LEARNER: ':'YOU: ')+x.t+(x.fix?'  [fix: '+x.fix+']':'')+(x.ok?'  ('+x.ok+')':'')).join('\n'),{modelTier:'default',cache:false});$('ndt').textContent=r.text}catch(e){$('ndt').textContent='Could not make the note right now.'}};
@@ -414,17 +423,22 @@ const FACE=(()=>{
  const W=720,H=960,M={x:221,y:396,w:310,h:304},EY={x:196,y:274,w:301,h:98};
  const LAD={A:['A1','A1b','A2','A2b','A'],O:['O1','O1b','O'],E:['A1','E1','E'],I:['C','I1','I'],U:['U1','U'],S:['S1','S']},CAP={A:[280,.75,.95],I:[200,.6,1],O:[160,.6,1]};
  const CLIPS={listen:['listen1','listen2'],hello:['wave','salute'],bye:['wave'],yes:['nod'],huh:['tilt'],think:['think'],wow:['wow'],love:['heart'],praise:['praise1','peace'],oops:['oops'],cheer:['jiayou'],no:['no'],six:['six'],me:['me'],nohear:['ear']};
- const cv=$('face'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;cv.width=W;cv.height=H;
+ const cv=$('face'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* phones get a smaller picture, smaller clips, one video at a time and fewer drawings per second; if it still stutters she calms down by herself:
+    2 = everything, 1 = no movement clips, 0 = face and mouth only, drawn slowly */
+ const LITE=matchMedia('(pointer:coarse)').matches,R=LITE?.75:1;cv.width=W*R;cv.height=H*R;
+ const kept=lsGet('calm',null);let power=kept&&Date.now()-kept.t<864e5?kept.p:2;
  const img=n=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='face/'+n});
  let base=null,none=null,eyes=null,half=null;const spr={};
  const ready=(async()=>{base=await img('base.jpg');if(!base)return;requestAnimationFrame(frame);
   [none,eyes,half]=await Promise.all(['m_NONE.webp','e_blink.webp','e_hblink.webp'].map(img));
   await Promise.all(['M','L','F','SH',...new Set(Object.values(LAD).flat())].map(async v=>{spr[v]=await img('m_'+v+'.webp')}))})();
  /* gesture clips start and end on the still picture, so they fade in and out */
- const V={};let cur=null,want=null,last='',nextListen=0,listening=false,sway=0;
- const load=n=>{if(V[n])return V[n];const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let blob=false;
-  v.onerror=()=>{if(blob)return;blob=true;fetch('face/g_'+n+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{})};v.src='face/g_'+n+'.mp4';return V[n]=v};
- function play(kind){const l=CLIPS[kind];if(!l||cur||track||calm||!S.face)return false;const p=l.length>1?l.filter(x=>x!==last):l,n=pick(p),v=load(n);if(v.readyState<2)return false;last=n;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;cur=v;v.play().catch(()=>{cur=null});return true}
+ const SRC=n=>'face/'+(LITE?'s/':'')+'g_'+n+'.mp4',V={};let pend=null,stuckT=0,stuckAt=0,cur=null,want=null,last='',nextListen=0,listening=false,sway=0;
+ const drop=v=>{try{v.onerror=null;v.pause();v.removeAttribute('src');v.load()}catch(e){}};
+ const load=n=>{if(V[n])return V[n];if(LITE)for(const k in V){if(cur===V[k])continue;drop(V[k]);delete V[k]}const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let blob=false;
+  v.onerror=()=>{if(blob)return;blob=true;fetch(SRC(n)).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{})};v.src=SRC(n);return V[n]=v};
+ function play(kind){const l=CLIPS[kind];if(!l||cur||track||calm||!S.face||power<2)return false;const p=l.length>1?l.filter(x=>x!==last):l,n=pend&&pend.k===kind?pend.n:pick(p),v=load(n);if(v.readyState<2){pend={k:kind,n};return false}pend=null;last=n;stuckT=performance.now();stuckAt=-1;try{v.currentTime=0}catch(e){}v._in=performance.now();v._out=0;cur=v;v.play().catch(()=>{cur=null});return true}
  const stopClip=()=>{if(cur&&!cur._out)cur._out=performance.now()};
  /* mouth shapes for one syllable, from its pinyin */
  const shapes=p=>{const o=[];if(/^[bpm]/.test(p))o.push('M');else if(/^f/.test(p))o.push('F');else if(/^([zcs]h|r)/.test(p))o.push('SH');else if(/^[dtnl]/.test(p))o.push('L');else if(/^[zcsjqx]/.test(p))o.push('C');const m={a:'A',o:'O',e:'E',i:'I',u:'U',v:'U','ü':'U'};for(const x of p)if(m[x]&&o[o.length-1]!==m[x])o.push(m[x]);return o.length?o:['E']};
@@ -454,20 +468,30 @@ const FACE=(()=>{
   let n=cons;if(!n&&lad&&op>.02){const l=LAD[lad];n=l[Math.min(l.length-1,Math.floor(op*l.length))]}
   if(n!==nm){prev=nm;nm=n;at=now}const al=Math.min(1,(now-at)/50),put=(i,a)=>{if(i&&a>0){c.globalAlpha=a;c.drawImage(i,M.x,M.y,M.w,M.h)}};
   if(nm||(al<1&&prev))put(none,nm?1:1-al);if(al<1&&prev)put(spr[prev],nm?1:1-al);if(nm)put(spr[nm],al);c.globalAlpha=1}
- function frame(now){requestAnimationFrame(frame);const dt=Math.min(100,now-now0);now0=now;if(!S.face)return;
-  const quiet=!track&&!cur&&!calm;sway+=((quiet?1:0)-sway)*(1-Math.exp(-dt/(quiet?900:160)));const t=now/1000,sc=1.025+sway*.004*Math.sin(t*1.25);
-  c.setTransform(1,0,0,1,0,0);c.translate(W/2+sway*3*Math.sin(t*.55+1),H*.62+sway*2.2*Math.sin(t*1.25));c.rotate(sway*.006*Math.sin(t*.9));c.scale(sc,sc);c.translate(-W/2,-H*.62);
-  if(!cur&&!track){if(want){if(play(want.k)||now>want.until)want=null}else if(listening&&now>nextListen){nextListen=now+5500+Math.random()*4500;play('listen')}}
+ const PERF={f:0,ms:0,slow:0,stalls:[],drops:[],stuck:0};let since=0,wins=0,pw=now0,pn=0,raw=now0;
+ const during=()=>track?'speaking':cur?'clip '+last:listening?'listening':'idle';
+ function calmer(why){if(power<=0)return;power--;wins=0;since=performance.now()/1000;PERF.drops.push([Math.round(performance.now()/1000),power,why]);lsSet('calm',{p:power,t:Date.now()});stopClip();want=null}
+ /* counts how smoothly the page runs; looks at the page's own beat, not at how often she is drawn */
+ function watch(now){const gap=now-raw;raw=now;if(document.hidden||gap>8000){pw=now;pn=0;wins=0;return}PERF.f++;PERF.ms+=gap;pn++;
+  if(gap>400){PERF.slow++;PERF.stalls.push([Math.round(now/1000),Math.round(gap),during()]);if(PERF.stalls.length>40)PERF.stalls.shift();if(now>15000&&PERF.stalls.filter(x=>x[0]>Math.max(now/1000-60,since)).length>=4)calmer('stalls')}
+  if(now-pw>3000){const fps=pn/(now-pw)*1000;wins=fps<14?wins+1:0;pw=now;pn=0;if(wins>=2&&now>12000){calmer(Math.round(fps)+' fps');wins=0}}}
+ function frame(now){requestAnimationFrame(frame);watch(now);if(!S.face||document.hidden)return;const step=power<1?(track?66:200):LITE?(track||cur?33:50):15;if(now-now0<step-5)return;const dt=Math.min(100,now-now0);now0=now;
+  /* a clip whose video hangs must never hold her face still */
+  if(cur&&!cur._out){if(cur.currentTime!==stuckAt){stuckAt=cur.currentTime;stuckT=now}else if(now-stuckT>700){PERF.stuck++;const k=cur;cur=null;if(LITE){drop(k);for(const n in V)if(V[n]===k)delete V[n]}if(PERF.stuck>=3&&power>1)calmer('video hangs')}}
+  const quiet=!track&&!cur&&!calm&&power>0;sway+=((quiet?1:0)-sway)*(1-Math.exp(-dt/(quiet?900:160)));const t=now/1000,sc=1.025+sway*.004*Math.sin(t*1.25);
+  c.setTransform(R,0,0,R,0,0);c.translate(W/2+sway*3*Math.sin(t*.55+1),H*.62+sway*2.2*Math.sin(t*1.25));c.rotate(sway*.006*Math.sin(t*.9));c.scale(sc,sc);c.translate(-W/2,-H*.62);
+  if(!cur&&!track){if(want){if(play(want.k)||now>want.until)want=null}else if(listening&&now>nextListen){nextListen=now+5500+Math.random()*4500;want={k:'listen',until:now+4000}}}
   c.drawImage(base,0,0,W,H);
   const hide=cur&&!cur._out;
   if(cur){const d=cur.duration||5;let a=Math.min(1,Math.max(.01,(now-cur._in)/180),(d-cur.currentTime)/.22);if(cur._out)a=Math.min(a,1-(now-cur._out)/160);if(cur.ended||a<=0){cur.pause();cur=null}else{c.globalAlpha=a;c.drawImage(cur,0,0,W,H);c.globalAlpha=1}}
   if(hide){op=0;lad=nm=prev=null}else{mouth(now,dt);if(now>nextBlink){blink=now;nextBlink=now+2200+Math.random()*3800}const b=now-blink;if(b<180){const e=b<45||b>=130?half:eyes;if(e)c.drawImage(e,EY.x,EY.y,EY.w,EY.h)}}}
  /* clips load one after another, only once the page is up and the face is shown */
- function preload(){if(calm||!S.face||preload.on)return;preload.on=true;const all=[...new Set(Object.values(CLIPS).flat())];let i=0;const nx=()=>{if(i>=all.length)return;const v=load(all[i++]);let done=false;const go=()=>{if(!done){done=true;nx()}};v.addEventListener('canplaythrough',go,{once:true});setTimeout(go,6000);v.load()};nx()}
+ function preload(){if(calm||!S.face||LITE||preload.on)return;preload.on=true;const all=[...new Set(Object.values(CLIPS).flat())];let i=0;const nx=()=>{if(i>=all.length)return;const v=load(all[i++]);let done=false;const go=()=>{if(!done){done=true;nx()}};v.addEventListener('canplaythrough',go,{once:true});setTimeout(go,6000);v.load()};nx()}
  ready.then(()=>setTimeout(preload,1500));
- return {begin,end,heardMs,real,play,preload,CLIPS,soon:k=>{want=CLIPS[k]?{k,until:performance.now()+5000}:null},listen:on=>{listening=on;nextListen=0;if(!on)stopClip()},state:()=>({mouth:nm,clip:cur?last:'',unit,track:!!track})}})();
+ const perf=()=>({lite:LITE,power,fps:PERF.ms?Math.round(PERF.f/PERF.ms*1000):0,stalls:PERF.stalls,calmed:PERF.drops,hungVideos:PERF.stuck});
+ return {begin,end,heardMs,real,perf,calmReset(){power=2;PERF.stuck=0;PERF.stalls=[];lsSet('calm',null)},play,preload,CLIPS,soon:k=>{want=CLIPS[k]?{k,until:performance.now()+5000}:null},listen:on=>{listening=on;nextListen=0;if(!on)stopClip()},state:()=>({mouth:nm,clip:cur?last:'',unit,track:!!track})}})();
 const showFace=()=>{document.body.classList.toggle('noface',!S.face);$('faceb').textContent='🙂 face: '+(S.face?'on':'off')};
-$('faceb').onclick=()=>{S.face=!S.face;saveS();showFace();FACE.preload()};
+$('faceb').onclick=()=>{S.face=!S.face;if(S.face)FACE.calmReset();saveS();showFace();FACE.preload()};
 
 const DAY=864e5,GAP=[0,1,3,7,21,60];/* days until a sentence comes back after n good repeats */
 let D=null;
@@ -585,8 +609,8 @@ $('nextb').onclick=()=>{if(!D||D.over)return;GEN++;if(TTS)try{Promise.resolve(TT
 
 /* ---------- the web page around her: song, handover, settings ---------- */
 if(window.KLD){document.documentElement.classList.add('web');
- const mv=$('mv'),v=$('mvv'),shut=()=>{v.pause();mv.classList.remove('on');const h=[...lines()].reverse().find(x=>x.who==='her');if(h&&MODE==='talk'&&!shut.said){shut.said=true;speak(h.t)}};
- const song=play=>{mv.classList.add('on');$('mvgo').hidden=!!play;$('mvx').textContent=play?'Close':'Skip, start talking';if(play){v.currentTime=0;v.play().catch(()=>{$('mvgo').hidden=false})}};
+ const mv=$('mv'),v=$('mvv'),shut=()=>{v.pause();mv.classList.remove('on');/* give the video memory back */v.onerror=null;v.removeAttribute('src');v.load();const h=[...lines()].reverse().find(x=>x.who==='her');if(h&&MODE==='talk'&&!shut.said){shut.said=true;speak(h.t)}};
+ const song=play=>{mv.classList.add('on');if(!v.getAttribute('src'))v.src='../media/keledi/sing-along.mp4';$('mvgo').hidden=!!play;$('mvx').textContent=play?'Close':'Skip, start talking';if(play){v.currentTime=0;v.play().catch(()=>{$('mvgo').hidden=false})}};
  $('mvgo').onclick=()=>{$('mvgo').hidden=true;v.play().catch(()=>{})};$('mvx').onclick=shut;v.onended=shut;v.onclick=()=>{v.paused?v.play():v.pause()};
  v.onerror=()=>shut();
  if(KLD.hosted&&lsGet('song',true))song(false);

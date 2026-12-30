@@ -20,7 +20,12 @@ const hosted = CONFIG.host.pages.includes(location.hostname);
 const key = () => stored('kld.key') || (hosted ? stored('ex1.orkey') : '');
 const fail = (code, message) => Object.assign(new Error(message || code), {code});
 
+const calls = [];
 async function call(path, body, ms) {
+  const t0 = performance.now(), log = r => { calls.push([path.split('/').pop(), Math.round(performance.now() - t0), r]); if (calls.length > 30) calls.shift() };
+  try { const r = await call1(path, body, ms); log('ok'); return r } catch (e) { log(e.code || 'error'); throw e }
+}
+async function call1(path, body, ms) {
   const k = key(); if (!k && !hosted) throw fail('no_key');
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms || 20000);
   try {
@@ -58,10 +63,12 @@ sample.json = (i, o) => ask(i, o, true);
 sample.limits = async () => ({images: true});
 
 /* ---------- ears: tap to start, tap when done ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* phones give the microphone to one listener only, so the browser's own recogniser stays off there */
+const SR = matchMedia('(pointer:coarse)').matches ? null : window.SpeechRecognition || window.webkitSpeechRecognition;
+/* decoding needs no loudspeaker, so it uses the light kind of audio context */
+const decode = async (blob, sr) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, sr).decodeAudioData(await blob.arrayBuffer());
 async function wav(blob) {
-  const AC = window.AudioContext || window.webkitAudioContext, c = new AC(), b = await c.decodeAudioData(await blob.arrayBuffer()); c.close && c.close();
-  const sr = 16000, off = new OfflineAudioContext(1, Math.max(1, Math.ceil(b.duration * sr)), sr), src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
+  const sr = 16000, b = await decode(blob, sr), off = new OfflineAudioContext(1, Math.max(1, Math.ceil(b.duration * sr)), sr), src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
   const d = (await off.startRendering()).getChannelData(0); let pk = 0; for (const x of d) pk = Math.max(pk, Math.abs(x));
   const g = pk > .004 && pk < .5 ? Math.min(12, .8 / pk) : 1, out = new DataView(new ArrayBuffer(44 + d.length * 2)), w = (o, s) => [...s].forEach((ch, i) => out.setUint8(o + i, ch.charCodeAt(0)));
   w(0, 'RIFF'); out.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, d.length * 2, true);
@@ -117,7 +124,7 @@ async function clip(text) {
     const blob = await call('audio/speech', {model: CONFIG.voice, input: text, voice: CONFIG.voiceName, response_format: 'mp3', speed: 1}, 15000);
     const c = {url: URL.createObjectURL(blob), v: [], dur: 0, sps: 0};
     try {
-      const AC = window.AudioContext || window.webkitAudioContext, a = new AC(), b = await a.decodeAudioData(await blob.arrayBuffer()); a.close && a.close();
+      const b = await decode(blob, 24000);
       const d = b.getChannelData(0), hop = Math.round(b.sampleRate * .02), env = []; for (let i = 0; i + hop <= d.length; i += hop) { let q = 0; for (let k = i; k < i + hop; k++) q += d[k] * d[k]; env.push(Math.sqrt(q / hop)) }
       const th = Math.max(...env) * .08, on = env.map(x => x > th), py = syl(text), n = py.length, per = on.filter(Boolean).length / Math.max(1, n); let acc = 0, ci = -1, sil = 0;
       env.forEach((_, f) => { const t = f * 20; if (!on[f]) { if (++sil === 6) c.v.push([t - 60, 'R']); return } sil = 0; const k = Math.min(n - 1, Math.floor(acc++ / per)); if (k !== ci) { ci = k; const q = shapes(py[k] || 'e'); q.forEach((x, i) => c.v.push([Math.round(t + per * 20 * i / q.length), x])) } });
@@ -125,7 +132,7 @@ async function clip(text) {
     } catch (e) {}
     return c;
   })();
-  clips.set(text, p); if (clips.size > 60) clips.delete(clips.keys().next().value); p.catch(() => clips.delete(text)); return p;
+  clips.set(text, p); if (clips.size > 40) { const k = clips.keys().next().value; clips.get(k).then(c => URL.revokeObjectURL(c.url), () => {}); clips.delete(k) }; p.catch(() => clips.delete(text)); return p;
 }
 const heard = {pos: [], state: [], track: []}; let turn = 0, endNow = null;
 const tts = {
@@ -136,8 +143,9 @@ const tts = {
     player.src = c.url; player.defaultPlaybackRate = player.playbackRate = pr; player.preservesPitch = true;
     if (c.v.length) heard.track.forEach(f => f({v: c.v, dur: c.dur}));
     await new Promise((res, rej) => {
-      let raf = 0; const done = e => { cancelAnimationFrame(raf); player.onended = player.onerror = null; endNow = null; heard.state.forEach(f => f({state: 'idle', reason: 'completed'})); e ? rej(e) : res() };
+      let raf = 0, end = 0; const done = e => { cancelAnimationFrame(raf); clearTimeout(end); player.onended = player.onerror = null; endNow = null; heard.state.forEach(f => f({state: 'idle', reason: 'completed'})); e ? rej(e) : res() };
       endNow = () => done(); player.onended = () => done(); player.onerror = () => done(fail('upstream_error'));
+      if (c.dur) end = setTimeout(() => done(), c.dur / pr + 5000); // a sound that hangs must not block the talk
       const tick = () => { heard.pos.forEach(f => f({ms: player.currentTime * 1000})); raf = requestAnimationFrame(tick) };
       player.play().then(() => { heard.state.forEach(f => f({state: 'speaking'})); tick() }, e => done(fail(e.name === 'NotAllowedError' ? 'no_gesture' : 'upstream_error', e.message)));
     });
@@ -147,6 +155,6 @@ const tts = {
   onPosition: f => heard.pos.push(f), onState: f => heard.state.push(f), onTrack: f => heard.track.push(f)
 };
 
-window.KLD = {web: true, hosted, hasKey: () => !!key(), setKey: k => localStorage.setItem('kld.key', JSON.stringify(String(k || '').trim()))};
+window.KLD = {web: true, hosted, calls, hasKey: () => !!key(), setKey: k => localStorage.setItem('kld.key', JSON.stringify(String(k || '').trim()))};
 window.claude = {use: async n => ({sample, tts, dictation: canHear ? dictation : null}[n] || null)};
 })();
