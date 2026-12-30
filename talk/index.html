@@ -28,12 +28,13 @@ header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius
 .st{display:flex;gap:8px;margin-top:8px}.st .mb{flex:1}.tk.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
 .lt{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.lt button[aria-pressed=true]{outline:3px solid var(--ink)}
 .mb b{font-weight:600;display:block}.mb small{color:var(--mut);display:block;line-height:1.3;margin-top:2px}.mb.cur{border:2px solid var(--red)}
-.cue{margin-top:6px;font-size:15px}.note{margin-top:7px;font-size:14px}.endc{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cue{margin-top:6px;font-size:15px}.cue.mine{border-left:4px solid var(--red);padding:2px 0 2px 10px;margin:8px 0}.cue.mine .zh{font-size:20px}.ways{position:sticky;top:0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--bg);padding:6px 0}.ways .cur{border-color:var(--red);color:var(--red);font-weight:600}.ways small{color:var(--mut)}.note{margin-top:7px;font-size:14px}.endc{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .show{border:1px dashed var(--mut);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font:15px Inter,sans-serif;cursor:pointer}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column}
 #fw{flex:0 0 auto;height:clamp(170px,29vh,270px);background:#74b7ad;overflow:hidden;display:flex;justify-content:center}
 #face{height:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .noface #fw{display:none}
+@media(max-width:899px){.lesson #fw{height:150px}.ways .chip{padding-left:9px;padding-right:9px}}
 @media(max-width:899px) and (max-height:540px){#fw{display:none}}
 @media(min-width:900px){#stage{flex-direction:row}#fw{height:auto;width:min(38vw,520px);align-items:center}#face{height:auto;max-height:100%;width:100%;aspect-ratio:3/4;object-position:50% 40%;-webkit-mask-image:none;mask-image:none}}
 #chat{flex:1;min-height:0;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto}
@@ -186,11 +187,11 @@ const PY=t=>{try{return window.pinyinPro?pinyinPro.pinyin(t,{type:'string',nonZh
 function bubble(x,last){
  if(x.who==='me'){return `<div class="b me">${x.img?`<img src="${esc(x.img)}" alt="your photo">`:''}<div class="zh" style="font-size:18px">${esc(x.t)}</div>${x.typed?'<div class="ok">⌨️ typed</div>':''}${x.fix?`<div class="fix">✏️ <b>${esc(x.fix)}</b>${S.py?`<div class="py">${esc(PY(x.fix))}</div>`:''}${x.fixen?`<div class="en">${esc(x.fixen)}</div>`:''}</div>`:''}${x.note?`<div class="note">💡 ${esc(x.note)}</div>`:''}${x.ok?`<div class="ok">${esc(x.ok)}</div>`:''}</div>`}
  const body=x.hid?`<button type="button" class="show" data-show="${esc(x.id)}">🎧 Listen first · tap to show the text</button>`:`<div class="zh">${esc(x.t)}</div><div class="py${S.py?'':' hide'}">${esc(x.py||PY(x.t))}</div><div class="en${S.en?'':' hide'}">${esc(x.en||'')}</div>`;
- return `<div class="b her${last?'':' old'}" data-id="${esc(x.id)}">${body}${x.word?`<div class="cue">🔤 <b>${esc(x.word)}</b></div>`:''}${x.cue?`<div class="cue">💡 Say: <b>${esc(x.cue)}</b></div>`:''}<div class="tools"><button type="button" data-say="${esc(x.id)}">🔁 again</button><button type="button" data-slow="${esc(x.id)}">🐢 slower</button></div></div>`}
+ const last0=last&&!(D&&D.over);return `<div class="b her${last?'':' old'}" data-id="${esc(x.id)}">${body}${x.word?`<div class="cue">🔤 <b>${esc(x.word)}</b></div>`:''}${x.cue?`<div class="cue">💬 Say: <b>${esc(x.cue)}</b></div>`:''}${x.read?`<div class="cue mine"><small>📖 Your line, just read it:</small><div class="zh">${esc(x.read)}</div><div class="py">${esc(PY(x.read))}</div><i>${esc(x.reade||'')}</i><div><button type="button" class="chip" data-line="${esc(x.read)}">🔊 hear my line</button></div></div>`:''}${x.hint?`<div class="cue mine"><small>💡 ${x.hint===x.full?'The whole sentence. Say it now:':'It starts like this:'}</small><div class="zh">${esc(x.hint)}${x.hint===x.full?'':' …'}</div><div class="py">${esc(PY(x.hint))}</div></div>`:''}${x.canhint&&!last0?'':x.canhint&&x.hint!==x.full?`<button type="button" class="chip" data-act="hint">💡 ${x.heart&&!x.cue?'What do I say?':x.hint?'Show it all':"I'm stuck"}</button>`:''}<div class="tools"><button type="button" data-say="${esc(x.id)}">🔁 again</button><button type="button" data-slow="${esc(x.id)}">🐢 slower</button></div></div>`}
 function draw(){const all=lines(),L=all.slice(-60);let lastHer=-1;L.forEach((x,i)=>{if(x.who==='her')lastHer=i});
- $('chat').innerHTML=(all.length>60?'<div class="sys">earlier lines are saved</div>':'')+L.map((x,i)=>bubble(x,i===lastHer)).join('')+TAIL.join('');
+ $('chat').innerHTML=waysRow()+(all.length>60?'<div class="sys">earlier lines are saved</div>':'')+L.map((x,i)=>bubble(x,i===lastHer)).join('')+TAIL.join('');
  $('chat').scrollTop=$('chat').scrollHeight;
- $('hsub').textContent=`level ${S.lvl}/5`;$('modet').textContent=MODES[MODE].n;$('nextb').hidden=!MODES[MODE].drill;$('cam').hidden=!!MODES[MODE].drill;
+ $('hsub').textContent=`level ${S.lvl}/5`;$('modet').textContent=MODES[MODE].n;document.body.classList.toggle('lesson',MODES[MODE].drill==='lesson');$('nextb').hidden=!MODES[MODE].drill;$('cam').hidden=!!MODES[MODE].drill;
  $('fixb').textContent='✏️ corrections: '+(S.fix?'on':'off');$('pyb').textContent='拼 pinyin: '+(S.py?'on':'off');$('enb').textContent='EN: '+(S.en?'on':'off')}
 const stat=t=>{$('stat').textContent=t||''};
 function sys(t){TAIL.push(`<div class="sys">${esc(t)}</div>`);draw()}
@@ -281,7 +282,9 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  let ok=false;try{ok=SAMPLE&&(await SAMPLE.limits()).images}catch(e){}
  if(!ok){sys('She can\'t look at photos in this view.');return}
  const t=$('txt').value.trim();$('txt').value='';turn(t,{img:f,imgUrl:URL.createObjectURL(f)})};
-$('chat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.say||b.dataset.slow;if(b.dataset.act){const a=b.dataset.act;if(a==='notes')$('notes').click();else if(a==='plan')menu();else if(a==='pnext')planStep(CUR.d,nextStep());else{if(a==='redo'&&S.pos)S.pos[MODE]=0;setMode(a==='redo'?MODE:'talk',a==='redo'?CUR:null)}return}
+$('chat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.say||b.dataset.slow;if(b.dataset.act){const a=b.dataset.act;if(a==='notes')$('notes').click();else if(a==='plan')menu();else if(a==='pnext')planStep(CUR.d,nextStep());else{if(a==='hint'){hint();return}if(a==='real'){setMode(MODES[MODE].next,null);return}if(a==='redo'&&S.pos)S.pos[MODE]=0;setMode(a==='redo'?MODE:'talk',a==='redo'?CUR:null,a==='redo'&&D?D.way:'')}return}
+ if(b.dataset.line){speak(b.dataset.line,Math.min(.75,S.rate));return}
+ if(b.dataset.way){setMode(MODE,CUR,b.dataset.way);return}
  if(b.dataset.show){const h=lines().find(y=>y.id===b.dataset.show);if(h){h.hid=false;draw()}return}const x=lines().find(y=>y.id===id);if(x)speak(x.t,b.dataset.slow?Math.min(.7,S.rate-.1):S.rate)});
 $('fixb').onclick=()=>{S.fix=!S.fix;saveS();draw()};
 $('pyb').onclick=()=>{S.py=!S.py;saveS();draw()};
@@ -399,7 +402,7 @@ for(const [k,n,s,ctx,q,e] of [
  ['xmas','🎄 Christmas, here and in China','教堂, 礼物, 烤箱','Christmas in the learner’s country and in China: church, singing, presents, baking, visiting family. In China it is not a public holiday; many young people go out with friends, eat something nice and give small presents. '+NEWW+'教堂, 祈祷, 拜访, 包装, 烤箱, 烤, 坚果, 香草, 食谱.','你怎么过圣诞节？','How do you spend Christmas?'],
  ['tech','🚗 Tech chat','防火长城, 付费订阅, 自动驾驶','everyday technology: the Great Firewall and which apps work in China, paid AI apps, private information, self-driving taxis. Stay light and personal, no political debate. '+NEWW+'防火长城, 付费订阅, 信息, 私人, 监控, 训练, 收集, 自动驾驶, 无人驾驶, 小心.','你坐过无人驾驶的车吗？','Have you ever been in a driverless car?']])
  MODES['l26-'+k]={g:'lesson',n,s,go:()=>({ctx:'You are yourself, the learner’s friend. Talk about '+ctx+' Build on the learner’s answers, tell a little of your own, do not invent facts about the learner.',q,e})};
-for(const l of DATA.lessons)MODES['lesson-'+l.id]={g:'lesson',drill:'lesson',n:'🔄 '+l.title,s:l.items.length+' lines',items:l.items};
+for(const l of DATA.lessons)MODES['lesson-'+l.id]={g:'lesson',drill:'lesson',n:'🔄 '+l.title,s:l.items.length+' lines',items:l.items,...(l.id==='ordering-food'?{play:11,next:'order'}:{})};
 const GROUPS=[['talk',''],['meet','👋 Meeting people'],['china','🇨🇳 In China'],['topic','🗣️ Talk about…'],['lesson','🔄 Lessons and stories'],['drill','👂 Repeat and Ladder']];
 
 /* 8点 and 八点 count as the same */
@@ -499,29 +502,43 @@ function pickRep(){const now=Date.now(),P=S.prog;D.step++;const free=x=>x.id!==D
  const due=D.items.filter(x=>P[x.id]&&P[x.id][1]<=now&&free(x)),fresh=D.items.filter(x=>!P[x.id]&&free(x));
  return (D.step%3===0&&due[0])||fresh[0]||due[0]||D.items.filter(free).sort((a,b)=>(P[a.id]||[0,0])[1]-(P[b.id]||[0,0])[1])[0]||D.items[0]}
 const seen=it=>{if(!S.prog[it.id])S.prog[it.id]=[0,Date.now()+15*6e4];saveS()};
-function nextItem(){if(!D)return;D.miss=0;const m=MODES[MODE];
- if(D.kind==='lesson'){if(D.i>=D.queue.length){D.over=true;D.item=null;S.pos={...(S.pos||{}),[MODE]:0};saveS();sys('🎉 Lesson done!');FACE.soon('praise');endCard();return}
-  D.item=D.queue[D.i++];S.pos={...(S.pos||{}),[MODE]:D.i<=D.items.length?D.i-1:0};saveS();VIEW.push({id:'d'+(++D.n),who:'her',t:D.item.q,py:PY(D.item.q),en:'',cue:D.item.en})}
+/* a lesson has three ways: try it (stuck is fine), read the whole thing together, and by heart. Rounds are counted. */
+const WAYS={try:'🧗 Try it',read:'📖 Read together',heart:'🧠 By heart'};
+const whole=m=>m.items.slice(0,m.play||m.items.length),rounds=k=>(S.rounds||{})[k]||0;
+const waysRow=()=>D&&D.kind==='lesson'?`<div class="ways">${Object.entries(WAYS).map(([w,t])=>`<button type="button" class="chip${D.way===w?' cur':''}" data-way="${w}">${t}</button>`).join('')}<small>${rounds(MODE)?'🔁 '+rounds(MODE)+'×':''}</small></div>`:'';
+/* the first words of a sentence: up to the first comma, or the first word or two */
+function firstWords(t){const i=t.search(/[，。！？；]/);if(i>0&&i<t.length-1)return t.slice(0,i+1);let o='';try{for(const w of new Intl.Segmenter('zh',{granularity:'word'}).segment(t)){o+=w.segment;if(hanzi(o).length>=Math.max(2,hanzi(t).length/3))break}}catch(e){o=t.slice(0,3)}return hanzi(o).length>=hanzi(t).length?t.slice(0,1):o}
+function hint(){const x=[...VIEW].reverse().find(y=>y.who==='her');if(!x||!D||!D.item||BUSY)return;D.help=true;const it=D.item;
+ if(x.heart&&!x.cue)x.cue=it.en;else if(!x.hint)x.hint=firstWords(it.zh);else x.hint=it.zh;draw();if(x.hint)speak(x.hint,Math.min(.75,S.rate))}
+function lessonEnd(){const m=MODES[MODE],g=GEN;D.over=true;D.item=null;S.rounds={...(S.rounds||{}),[MODE]:rounds(MODE)+1};if(D.way==='try')S.pos={...(S.pos||{}),[MODE]:0};saveS();FACE.soon('praise');
+ if(D.way==='try'){planDone();sys('🎉 Every line done! Now the whole thing once more, together. Just read your lines.');draw();setTimeout(()=>{if(g===GEN)setMode(MODE,CUR,'read')},3200);return}
+ sys(D.way==='read'?'🎉 The whole thing, together! Read it again, or try it by heart.':'🧠 By heart! 太棒了！');endCard()}
+function nextItem(){if(!D)return;D.miss=0;D.help=false;const m=MODES[MODE];
+ if(D.kind==='lesson'){if(D.i>=D.queue.length){lessonEnd();return}
+  D.item=D.queue[D.i++];if(D.way==='try'){S.pos={...(S.pos||{}),[MODE]:D.i<=D.items.length?D.i-1:0};saveS()}const w=D.way;
+  VIEW.push({id:'d'+(++D.n),who:'her',t:D.item.q,py:PY(D.item.q),en:'',full:D.item.zh,cue:w==='try'?D.item.en:'',read:w==='read'?D.item.zh:'',reade:w==='read'?D.item.en:'',heart:w==='heart',canhint:w!=='read'})}
  else{D.item=pickRep();VIEW.push({id:'d'+(++D.n),who:'her',t:D.item.h,py:D.item.p,en:D.item.e,word:D.item.w||'',hid:!!m.hid})}
  draw();speak(D.kind==='lesson'?D.item.q:D.item.h)}
 const known=()=>D.items.filter(x=>S.prog[x.id]&&S.prog[x.id][0]>0).length;
 async function drillTurn(text,typed){if(BUSY||!D||!D.item)return;const g=GEN,it=D.item,lesson=D.kind==='lesson',target=lesson?it.zh:it.h;BUSY=true;setBusy(true);TAIL=[];
  const her=[...VIEW].reverse().find(x=>x.who==='her'),me={id:'d'+(++D.n),who:'me',t:text,typed};VIEW.push(me);
  try{
-  const c=compare(target,lesson?PY(target):it.p,text);let ok=c.r>=(lesson?.8:.85)||(c.r>=.8&&hanzi(target).length<=5);let judged=null;
+  const c=compare(target,lesson?PY(target):it.p,text);const reading=lesson&&D.way==='read';let ok=c.r>=(reading?.6:lesson?.8:.85)||(c.r>=.8&&hanzi(target).length<=5);let judged=null;
   if(!lesson&&!ok&&!typed&&SAMPLE&&c.r>=.5){draw();stat('柯乐笛 is thinking…');
    try{judged=await SAMPLE.json(`A Mandarin learner repeats this sentence aloud: ${it.h}\nSpeech recognition wrote: ${text}\nRead both aloud. Did the learner most likely say the whole sentence, with the difference only a sound-alike or a wrong word cut by the recognition? A missing or different word means no. Answer ONLY with JSON: {"ok":true|false,"tip":""}`,{modelTier:'default',cache:false})}catch(e){}
    if(g!==GEN)return;stat('');ok=!!(judged&&judged.ok===true)}
-  if(lesson&&!ok&&SAMPLE){draw();stat('柯乐笛 is thinking…');
-   try{judged=await SAMPLE.json(`A Mandarin learner practises a dialogue. The other person says: ${it.q}\nThe idea to express: ${it.en}\nModel answer: ${it.zh}\nThe learner said (through speech recognition, so odd characters may be sound-alikes; read them aloud): ${text}\nIs the learner’s answer understandable, and does it express that idea? Other correct wording is fine. Answer ONLY with JSON: {"ok":true|false,"tip":"" or one short friendly English tip (max 14 words)}`,{modelTier:'default',cache:false})}catch(e){if(e&&e.code==='not_granted')sys('Allow her to think if you want free answers to count too.')}
-   if(g!==GEN)return;stat('');ok=!!(judged&&judged.ok===true)}
+  if(lesson&&!reading&&!ok&&SAMPLE){draw();stat('柯乐笛 is thinking…');
+   try{judged=await SAMPLE.json(`A Mandarin learner practises a dialogue. The other person says: ${it.q}\nThe idea to express: ${it.en}\nModel answer: ${it.zh}\nThe learner said (through speech recognition, so odd characters may be sound-alikes; read them aloud): ${text}\nIs the learner’s answer understandable, and does it express that idea? Other correct wording is fine. If the learner does not answer but asks for help instead (how do I say…, what is…, I don't know; often in English, German or garbled), set ok to false and fill ask_zh with only the Chinese words the learner needs and ask_en with their English meaning; otherwise leave both empty. Answer ONLY with JSON: {"ok":true|false,"tip":"" or one short friendly English tip (max 14 words),"ask_zh":"","ask_en":""}`,{modelTier:'default',cache:false})}catch(e){if(e&&e.code==='not_granted')sys('Allow her to think if you want free answers to count too.')}
+   if(g!==GEN)return;stat('');ok=!!(judged&&judged.ok===true);
+   const az=judged&&!ok&&hanzi(String(judged.ask_zh||'')).length?String(judged.ask_zh).slice(0,40):'';if(az){D.help=true;me.ok='💡 good question';sys(`💡 ${az} · ${PY(az)} · ${String(judged.ask_en||'').slice(0,60)}. Now try the whole sentence.`);draw();await speak(az,Math.min(.75,S.rate));return}}
   her.hid=false;
   if(ok){me.ok=c.miss&&!judged?`✓ good · listen again to: ${c.miss}`:'✓ '+(judged?'understood':'very good');
-   if(lesson){me.fix=c.r>=.99?'':it.zh;me.fixen=judged&&judged.tip||''}
+   if(reading){}else if(lesson){me.fix=c.r>=.99?'':it.zh;me.fixen=judged&&judged.tip||'';if((D.help||D.miss)&&!it.again){D.queue.push({...it,again:true});me.ok+=' · comes back at the end'}}
    else{const p=S.prog[it.id]||[0,0],n=D.miss?p[0]:Math.min(5,p[0]+1);S.prog[it.id]=[Math.max(1,n),Date.now()+GAP[Math.max(1,n)]*DAY-DAY/3];D.good++;saveS();if(D.good===10)planDone();stat(`✓ ${D.good} today · ${known()}/${D.items.length} known`)}
-   D.last=it.id;draw();ding();await wait(500);if(g===GEN&&lesson&&me.fix)await speak(it.zh,S.rate-.05);if(g!==GEN)return;await wait(lesson?500:300);if(g!==GEN)return;nextItem();return}
+   D.last=it.id;draw();if(reading){await wait(250);if(g===GEN)nextItem();return}ding();await wait(500);if(g===GEN&&lesson&&me.fix)await speak(it.zh,S.rate-.05);if(g!==GEN)return;await wait(lesson?500:300);if(g!==GEN)return;nextItem();return}
   D.miss++;me.ok=(c.miss&&c.r>=.4?'nearly · missing: '+c.miss:'not quite yet')+(judged&&judged.tip?' · '+judged.tip:'');
-  if(D.miss<2){if(lesson){me.fix=it.zh;me.fixen=it.en}FACE.soon(D.miss===1?'nohear':'cheer');sys(/[a-z]{3}/i.test(text)&&!typed?'She heard English words, so it may not be you. Say it once more.':'Listen once more, slowly, and say it again.');draw();await speak(target,Math.min(.7,S.rate))}
+  if(reading&&D.miss>=2){me.ok='';draw();await wait(300);if(g===GEN)nextItem();return}
+  if(D.miss<2){if(reading){}else if(lesson){me.fix=it.zh;me.fixen=it.en}FACE.soon(D.miss===1?'nohear':'cheer');sys(/[a-z]{3}/i.test(text)&&!typed?'She heard English words, so it may not be you. Say it once more.':'Listen once more, slowly, and say it again.');draw();await speak(target,Math.min(.7,S.rate))}
   else{D.last=it.id;if(lesson){if(!it.again)D.queue.push({...it,again:true})}else{D.rest[it.id]=D.step+8;seen(it)}draw();sys('没关系！It comes back later.');await wait(1200);if(g===GEN)nextItem()}
  }finally{if(g===GEN){BUSY=false;setBusy(false)}}}
 
@@ -591,14 +608,14 @@ $('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 for(const d of DAYS)for(const k of PLAN[d][2])if(!MODES[k])console.error('plan: no exercise '+k);
 
 /* ---------- choosing and starting an exercise ---------- */
-function endCard(){planDone();TAIL.push('<div class="sys endc">'+(CUR?nextChip():'')+'<button type="button" class="chip" data-act="notes">📝 How did it go?</button><button type="button" class="chip" data-act="redo">🔁 Once more</button><button type="button" class="chip" data-act="talk">💬 Just talk</button></div>');draw()}
-function menu(stay){if(stay!==true)PDAY=CUR?CUR.d:planToday();$('mlist').innerHTML=planCard()+GROUPS.map(([g,t])=>`${t?`<h3>${esc(t)}</h3>`:''}<div class="mg">${Object.entries(MODES).filter(([,m])=>m.g===g).map(([k,m])=>`<button type="button" class="mb${k===MODE?' cur':''}" data-mode="${esc(k)}"><b>${esc(m.n)}</b>${m.s?`<small>${esc(m.s)}</small>`:''}</button>`).join('')}</div>`).join('');if(!$('md').open)$('md').showModal();if(stay!==true)$('md').scrollTop=0}
-function setMode(k,cur){const m=MODES[k];if(!m)return;CUR=cur||null;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}
+function endCard(){planDone();const L=D&&D.kind==='lesson',x=L&&MODES[MODE].next;TAIL.push('<div class="sys endc">'+(CUR?nextChip():'')+(L&&D.way!=='heart'?'<button type="button" class="chip" data-way="heart">🧠 By heart</button>':'')+(x?`<button type="button" class="chip" data-act="real">${esc(MODES[x].n)}: now for real</button>`:'')+'<button type="button" class="chip" data-act="notes">📝 How did it go?</button><button type="button" class="chip" data-act="redo">🔁 Once more</button><button type="button" class="chip" data-act="talk">💬 Just talk</button></div>');draw()}
+function menu(stay){if(stay!==true)PDAY=CUR?CUR.d:planToday();$('mlist').innerHTML=planCard()+GROUPS.map(([g,t])=>`${t?`<h3>${esc(t)}</h3>`:''}<div class="mg">${Object.entries(MODES).filter(([,m])=>m.g===g).map(([k,m])=>`<button type="button" class="mb${k===MODE?' cur':''}" data-mode="${esc(k)}"><b>${esc(m.n)}</b>${m.s?`<small>${esc(m.s)}${rounds(k)?' · 🔁 '+rounds(k):''}</small>`:''}</button>`).join('')}</div>`).join('');if(!$('md').open)$('md').showModal();if(stay!==true)$('md').scrollTop=0}
+function setMode(k,cur,way){const m=MODES[k];if(!m)return;way=WAYS[way]?way:'try';CUR=cur||null;GEN++;if(TTS)try{Promise.resolve(TTS.stop()).catch(()=>{})}catch(e){}
  if(DICT&&$('talk').classList.contains('on')){DROP=true;$('talk').classList.remove('on');FACE.listen(false);$('talk').innerHTML='🎤<br>Talk';DICT.stop().catch(()=>{}).then(()=>{DROP=false})}
  heard=[];partial='';$('live').textContent='';BUSY=false;MODE=k;TAIL=[];VIEW=[];D=null;SCN=null;stat('');setBusy(false);
  if(k==='talk'){start(true);return}
- if(m.drill){D={kind:m.drill,items:m.items,queue:[...m.items],i:m.drill==='lesson'&&(S.pos||{})[k]<m.items.length?(S.pos||{})[k]:0,step:0,n:0,good:0,miss:0,rest:{},last:'',item:null};
-  $('live').textContent=m.drill==='lesson'?'She speaks, you answer. The English line tells you what to say.':'Listen, then say the same sentence.';nextItem();return}
+ if(m.drill){D={kind:m.drill,items:m.items,way,queue:way==='try'?[...m.items]:[...whole(m)],i:m.drill==='lesson'&&way==='try'&&(S.pos||{})[k]<m.items.length?(S.pos||{})[k]:0,step:0,n:0,good:0,miss:0,rest:{},last:'',item:null};
+  $('live').textContent=m.drill==='lesson'?{try:'She speaks, you answer. Stuck? Tap 💡, or just ask her: how do I say…?',read:'Say it together: she speaks, you read your line aloud.',heart:'No help this time. If you get stuck, tap 💡.'}[way]:'Listen, then say the same sentence.';nextItem();return}
  SCN={...m.go(),over:false,run:Date.now().toString(36)};
  const her=addLog({who:'her',t:SCN.q,en:SCN.e,mode:k,run:SCN.run,hid:!!(m.voice&&TTS)});her.py=PY(her.t);updLog(her);draw();
  $('live').textContent=DICT?(KEYS?'Space bar or 🎤 Talk to answer.':'Tap 🎤 Talk to answer.'):'Type your answer below.';micless();speak(her.t)}
