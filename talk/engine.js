@@ -84,8 +84,25 @@ async function hear(blob, target, browser) {
   if (target) return all.filter(Boolean).sort((a, b) => close(target, b) - close(target, a))[0] || '';
   return all.find(t => /[\u4e00-\u9fff]/.test(t)) || all.find(Boolean) || '';
 }
-const on = {partial: [], final: [], state: []}, emit = (k, v) => on[k].forEach(f => { try { f(v) } catch (e) { console.error(e) } }), sub = k => f => { on[k].push(f); return () => { on[k] = on[k].filter(x => x !== f) } };
+const on = {partial: [], final: [], state: [], quiet: []}, emit = (k, v) => on[k].forEach(f => { try { f(v) } catch (e) { console.error(e) } }), sub = k => f => { on[k].push(f); return () => { on[k] = on[k].filter(x => x !== f) } };
 let ses = null, target = '';
+/* hands-free: says when the speaker has finished, from the loudness alone */
+let ears = null;
+function watch(s) {
+  try {
+    ears = ears || new (window.AudioContext || window.webkitAudioContext)(); ears.resume().catch(() => {});
+    const src = ears.createMediaStreamSource(s.stream), an = ears.createAnalyser(), buf = new Float32Array(an.fftSize = 1024); src.connect(an);
+    let floor = .02, loud = 0, said = false, still = 0, n = 0; const t0 = Date.now();
+    s.meter = setInterval(() => {
+      an.getFloatTimeDomainData(buf); let q = 0; for (const x of buf) q += x * x; const v = Math.sqrt(q / buf.length);
+      if (!v && n < 40) { n++; return } /* the microphone is still warming up */
+      floor = v < floor ? v : Math.min(.03, floor * 1.01 + .00001);
+      if (v > Math.max(.008, floor * 3)) { still = 0; if (++loud >= 3) said = true } else { still++; if (!said) loud = 0 }
+      if ((said && still >= 26) || Date.now() - t0 > 25000) { clearInterval(s.meter); emit('quiet') }
+    }, 50);
+    s.unwatch = () => { clearInterval(s.meter); src.disconnect() };
+  } catch (e) {}
+}
 const dictation = {
   hint: t => { target = t || '' }, active: () => !!ses,
   async start() {
@@ -93,13 +110,13 @@ const dictation = {
     try { s.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}) }
     catch (e) { ses = null; emit('state', {state: 'idle', reason: 'not_granted'}); throw fail(e.name === 'NotAllowedError' ? 'not_granted' : 'upstream_error', e.message) }
     if (ses !== s) { s.stream.getTracks().forEach(t => t.stop()); throw fail('stopped') }
-    s.mr = new MediaRecorder(s.stream); s.mr.ondataavailable = e => e.data.size && s.chunks.push(e.data); s.mr.start();
+    s.mr = new MediaRecorder(s.stream); s.mr.ondataavailable = e => e.data.size && s.chunks.push(e.data); s.mr.start(); if (on.quiet.length) watch(s);
     /* the browser's own recogniser only shows live text and is the backup */
     if (SR) try { const r = s.sr = new SR(); r.lang = 'zh-CN'; r.continuous = true; r.interimResults = true; r.onerror = () => {}; r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; s.text = t; if (s.live) emit('partial', {text: t}) }; r.start() } catch (e) {}
     emit('state', {state: 'listening'});
   },
   async stop() {
-    const s = ses; if (!s) return; ses = null; s.live = false; emit('state', {state: 'finishing'});
+    const s = ses; if (!s) return; ses = null; s.live = false; if (s.unwatch) s.unwatch(); emit('state', {state: 'finishing'});
     if (s.mr) {
       const blob = await new Promise(r => { s.mr.onstop = () => r(new Blob(s.chunks, {type: s.mr.mimeType || 'audio/webm'})); try { s.mr.stop() } catch (e) { r(null) } });
       try { s.sr && s.sr.stop() } catch (e) {} s.stream.getTracks().forEach(t => t.stop());
@@ -108,7 +125,7 @@ const dictation = {
     }
     emit('state', {state: 'idle', reason: 'stopped'});
   },
-  onPartial: sub('partial'), onFinal: sub('final'), onState: sub('state')
+  onPartial: sub('partial'), onFinal: sub('final'), onState: sub('state'), onQuiet: sub('quiet')
 };
 const canHear = !!(navigator.mediaDevices && window.MediaRecorder);
 
@@ -132,7 +149,7 @@ async function clip(text) {
     } catch (e) {}
     return c;
   })();
-  clips.set(text, p); if (clips.size > 40) { const k = clips.keys().next().value; clips.get(k).then(c => URL.revokeObjectURL(c.url), () => {}); clips.delete(k) }; p.catch(() => clips.delete(text)); return p;
+  clips.set(text, p); if (clips.size > 150) { const k = clips.keys().next().value; clips.get(k).then(c => URL.revokeObjectURL(c.url), () => {}); clips.delete(k) }; p.catch(() => clips.delete(text)); return p;
 }
 const heard = {pos: [], state: [], track: []}; let turn = 0, endNow = null;
 const tts = {
@@ -151,6 +168,7 @@ const tts = {
     });
     return {playedMs: Math.round(player.currentTime * 1000)};
   },
+  prep: t => { clip(String(t)).catch(() => {}) },
   stop() { turn++; if (endNow) { player.pause(); endNow() } },
   onPosition: f => heard.pos.push(f), onState: f => heard.state.push(f), onTrack: f => heard.track.push(f)
 };
