@@ -173,6 +173,8 @@ const tts = {
   onPosition: f => heard.pos.push(f), onState: f => heard.state.push(f), onTrack: f => heard.track.push(f)
 };
 
-window.KLD = {web: true, hosted, calls, hasKey: () => !!key(), setKey: k => localStorage.setItem('kld.key', JSON.stringify(String(k || '').trim()))};
+/* car mode builds longer sounds from single sentences: samples at 24 kHz, and the voice's own pace */
+const pcm = async t => { const c = await clip(String(t)), b = await decode(await (await fetch(c.url)).blob(), 24000); return {d: b.getChannelData(0), sps: c.n ? c.sps : 0} };
+window.KLD = {web: true, pcm, pace: CONFIG.pace, hosted, calls, hasKey: () => !!key(), setKey: k => localStorage.setItem('kld.key', JSON.stringify(String(k || '').trim()))};
 window.claude = {use: async n => ({sample, tts, dictation: canHear ? dictation : null}[n] || null)};
 })();
